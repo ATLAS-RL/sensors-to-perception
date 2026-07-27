@@ -1,0 +1,53 @@
+# DQN Agent Hyperparameters (exp-4)
+
+# Network architecture
+network:
+  encoder:
+    input_channels: 3
+    input_height: 63
+    input_width: 63
+    conv_channels: [32, 64, 64]
+    kernel_sizes: [8, 4, 3]
+    strides: [4, 2, 1]
+    feature_dim: 512
+
+  q_network:
+    hidden_dims: [256, 128]
+    dueling: true
+    noisy: false
+
+# Learning parameters
+learning:
+  learning_rate: 3.0e-4
+  gamma: 0.99
+  batch_size: 64
+  buffer_size: 20000
+  learning_starts: 300
+  train_frequency: 4
+  gradient_steps: 1
+
+# Target network
+target:
+  update_frequency: 500
+  tau: 1.0
+
+# Exploration
+exploration:
+  epsilon_start: 1.0
+  epsilon_end: 0.05
+  epsilon_decay_steps: 10000
+
+# Double DQN
+double_dqn: true
+
+# Mask head (exp-4). See src/agents/dqn_agent.py / src/sensory/attention_wrapper.py.
+mask:
+  policy: learned            # one of: learned, uniform, onehot_center, none
+  beta: 1.0e-3               # entropy penalty weight for "learned"
+  sigma_max: 4.0             # peripheral (max) blur sigma at mask=0
+  pyramid_levels: 5          # discrete blur levels; level 0 identity
+  head_hidden: 256           # hidden dim of the mask head
+
+# Prioritized replay disabled (avoid interaction with soft-mask path)
+per:
+  enabled: false

@@ -1,0 +1,33 @@
+# uv
+.venv/
+uv.lock
+
+# python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# local scratch
+tmp/
+!tmp/.gitkeep
+*.log
+.DS_Store
+
+# WandB
+wandb/
+
+# hydra runtime dumps
+outputs/
+multirun/
+
+# editor
+.vscode/
+.idea/
+
+# runs (per-campaign outputs are tracked, but checkpoints / seeds are not auto-tracked)
+runs/*/seeds/*/checkpoints/
+runs/*/seeds/*/logs/*.log

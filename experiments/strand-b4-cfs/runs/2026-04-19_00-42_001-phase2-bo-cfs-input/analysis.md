@@ -1,0 +1,52 @@
+# Phase 2 trials
+
+| Rank | Trial | Fitness | Spread | Params |
+|---:|---:|---:|---:|---|
+| 1 | 24 | 0.6397 | 0.0221 | k=2.814, midpoint=0.118, freq_cutoff_start=0.463, freq_cutoff_end=0.841 |
+| 2 | 15 | 0.6336 | 0.0174 | k=2.579, midpoint=0.524, freq_cutoff_start=0.465, freq_cutoff_end=0.991 |
+| 3 | 21 | 0.6328 | 0.0120 | k=2.468, midpoint=0.374, freq_cutoff_start=0.488, freq_cutoff_end=0.878 |
+| 4 | 47 | 0.6311 | 0.0058 | k=3.811, midpoint=0.657, freq_cutoff_start=0.416, freq_cutoff_end=0.947 |
+| 5 | 29 | 0.6308 | 0.0023 | k=10.230, midpoint=0.166, freq_cutoff_start=0.307, freq_cutoff_end=0.712 |
+| 6 | 23 | 0.6290 | 0.0096 | k=2.970, midpoint=0.514, freq_cutoff_start=0.438, freq_cutoff_end=0.986 |
+| 7 | 27 | 0.6276 | 0.0202 | k=4.455, midpoint=0.126, freq_cutoff_start=0.499, freq_cutoff_end=0.863 |
+| 8 | 40 | 0.6270 | 0.0076 | k=9.954, midpoint=0.172, freq_cutoff_start=0.127, freq_cutoff_end=0.877 |
+| 9 | 22 | 0.6266 | 0.0057 | k=2.836, midpoint=0.644, freq_cutoff_start=0.377, freq_cutoff_end=0.819 |
+| 10 | 4 | 0.6253 | 0.0171 | k=2.364, midpoint=0.766, freq_cutoff_start=0.411, freq_cutoff_end=0.935 |
+| 11 | 33 | 0.6241 | 0.0153 | k=13.974, midpoint=0.195, freq_cutoff_start=0.264, freq_cutoff_end=0.626 |
+| 12 | 18 | 0.6236 | 0.0195 | k=3.889, midpoint=0.418, freq_cutoff_start=0.493, freq_cutoff_end=0.925 |
+| 13 | 10 | 0.6229 | 0.0039 | k=4.151, midpoint=0.803, freq_cutoff_start=0.226, freq_cutoff_end=0.808 |
+| 14 | 1 | 0.6225 | 0.0102 | k=9.626, midpoint=0.617, freq_cutoff_start=0.275, freq_cutoff_end=0.946 |
+| 15 | 28 | 0.6212 | 0.0072 | k=2.127, midpoint=0.386, freq_cutoff_start=0.445, freq_cutoff_end=0.807 |
+| 16 | 36 | 0.6208 | 0.0402 | k=7.572, midpoint=0.104, freq_cutoff_start=0.310, freq_cutoff_end=0.696 |
+| 17 | 30 | 0.6208 | 0.0180 | k=4.338, midpoint=0.238, freq_cutoff_start=0.455, freq_cutoff_end=0.985 |
+| 18 | 2 | 0.6207 | 0.0296 | k=19.346, midpoint=0.407, freq_cutoff_start=0.417, freq_cutoff_end=0.764 |
+| 19 | 38 | 0.6203 | 0.0069 | k=2.421, midpoint=0.139, freq_cutoff_start=0.378, freq_cutoff_end=0.917 |
+| 20 | 45 | 0.6198 | 0.0164 | k=11.300, midpoint=0.349, freq_cutoff_start=0.294, freq_cutoff_end=0.763 |
+| 21 | 25 | 0.6189 | 0.0099 | k=3.235, midpoint=0.110, freq_cutoff_start=0.395, freq_cutoff_end=0.812 |
+| 22 | 46 | 0.6186 | 0.0130 | k=2.468, midpoint=0.304, freq_cutoff_start=0.468, freq_cutoff_end=0.904 |
+| 23 | 26 | 0.6165 | 0.0315 | k=4.095, midpoint=0.371, freq_cutoff_start=0.494, freq_cutoff_end=0.711 |
+| 24 | 6 | 0.6156 | 0.0263 | k=4.129, midpoint=0.612, freq_cutoff_start=0.157, freq_cutoff_end=0.972 |
+| 25 | 11 | 0.6139 | 0.0175 | k=2.879, midpoint=0.888, freq_cutoff_start=0.190, freq_cutoff_end=0.786 |
+| 26 | 8 | 0.6124 | 0.0094 | k=4.254, midpoint=0.747, freq_cutoff_start=0.496, freq_cutoff_end=0.867 |
+| 27 | 9 | 0.6097 | 0.0060 | k=5.494, midpoint=0.361, freq_cutoff_start=0.389, freq_cutoff_end=0.899 |
+| 28 | 17 | 0.6087 | 0.0288 | k=3.440, midpoint=0.467, freq_cutoff_start=0.325, freq_cutoff_end=0.998 |
+| 29 | 7 | 0.6074 | 0.0188 | k=11.393, midpoint=0.432, freq_cutoff_start=0.206, freq_cutoff_end=0.887 |
+| 30 | 37 | 0.6055 | 0.0304 | k=2.637, midpoint=0.547, freq_cutoff_start=0.447, freq_cutoff_end=0.981 |
+| 31 | 34 | 0.6049 | 0.0230 | k=11.822, midpoint=0.195, freq_cutoff_start=0.349, freq_cutoff_end=0.864 |
+| 32 | 32 | 0.6044 | 0.0210 | k=8.491, midpoint=0.275, freq_cutoff_start=0.234, freq_cutoff_end=0.673 |
+| 33 | 19 | 0.6038 | 0.0111 | k=5.166, midpoint=0.895, freq_cutoff_start=0.371, freq_cutoff_end=0.772 |
+| 34 | 16 | 0.6000 | 0.0211 | k=11.879, midpoint=0.673, freq_cutoff_start=0.492, freq_cutoff_end=0.911 |
+| 35 | 41 | 0.6000 | 0.0361 | k=7.078, midpoint=0.544, freq_cutoff_start=0.419, freq_cutoff_end=0.949 |
+| 36 | 14 | 0.5968 | 0.0403 | k=5.237, midpoint=0.594, freq_cutoff_start=0.309, freq_cutoff_end=0.726 |
+| 37 | 39 | 0.5964 | 0.0396 | k=18.050, midpoint=0.126, freq_cutoff_start=0.267, freq_cutoff_end=0.795 |
+| 38 | 35 | 0.5945 | 0.0495 | k=5.555, midpoint=0.181, freq_cutoff_start=0.101, freq_cutoff_end=0.515 |
+| 39 | 42 | 0.5931 | 0.0477 | k=4.878, midpoint=0.465, freq_cutoff_start=0.487, freq_cutoff_end=0.994 |
+| 40 | 31 | 0.5904 | 0.0205 | k=11.741, midpoint=0.159, freq_cutoff_start=0.362, freq_cutoff_end=0.699 |
+| 41 | 3 | 0.5878 | 0.0383 | k=12.225, midpoint=0.840, freq_cutoff_start=0.128, freq_cutoff_end=0.544 |
+| 42 | 20 | 0.5866 | 0.0385 | k=4.005, midpoint=0.208, freq_cutoff_start=0.416, freq_cutoff_end=0.520 |
+| 43 | 44 | 0.5829 | 0.0278 | k=2.087, midpoint=0.703, freq_cutoff_start=0.139, freq_cutoff_end=0.523 |
+| 44 | 43 | 0.5783 | 0.0487 | k=2.276, midpoint=0.474, freq_cutoff_start=0.458, freq_cutoff_end=0.883 |
+| 45 | 5 | 0.5777 | 0.0407 | k=19.615, midpoint=0.739, freq_cutoff_start=0.285, freq_cutoff_end=0.890 |
+| 46 | 12 | 0.5673 | 0.0361 | k=5.321, midpoint=0.850, freq_cutoff_start=0.367, freq_cutoff_end=0.982 |
+| 47 | 13 | 0.5651 | 0.0245 | k=6.297, midpoint=0.598, freq_cutoff_start=0.160, freq_cutoff_end=0.676 |
+| 48 | 0 | 0.5447 | 0.0554 | k=11.879, midpoint=0.672, freq_cutoff_start=0.341, freq_cutoff_end=0.772 |

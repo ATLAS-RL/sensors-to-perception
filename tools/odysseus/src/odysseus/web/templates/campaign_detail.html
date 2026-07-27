@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ campaign_id }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1><a href="/" style="color:inherit;text-decoration:none">odysseus</a> · {{ campaign_id }}</h1>
+    <div class="stats">
+      done={{ progress.done }} · failed={{ progress.failed }} ·
+      run={{ progress.running }} · queued={{ progress.queued }}
+      {% if progress.success_pct is not none %}
+        · {{ '%.0f' % progress.success_pct }}% success
+      {% endif %}
+    </div>
+    <div class="actions">
+      <a href="/?campaign={{ campaign_id }}"><button type="button">filter dashboard</button></a>
+      {% if has_running_unfrozen %}
+        <form method="post" action="/actions/freeze-campaign/{{ campaign_id }}"
+              style="display:inline" onsubmit="return confirm('Freeze all running tasks in {{ campaign_id }}? (SIGSTOP — slots and GPU memory stay held)')">
+          <button type="submit">freeze campaign</button>
+        </form>
+      {% endif %}
+      {% if has_frozen %}
+        <form method="post" action="/actions/thaw-campaign/{{ campaign_id }}"
+              style="display:inline" onsubmit="return confirm('Thaw all frozen tasks in {{ campaign_id }}?')">
+          <button type="submit">thaw campaign</button>
+        </form>
+      {% endif %}
+      {% if queued_count %}
+        <form method="post" action="/actions/cancel-campaign/{{ campaign_id }}"
+              style="display:inline" onsubmit="return confirm('Cancel all {{ queued_count }} queued tasks in {{ campaign_id }}?')">
+          <button type="submit" class="warn">cancel rest of campaign</button>
+        </form>
+      {% endif %}
+      <a href="/"><button type="button">back</button></a>
+    </div>
+  </header>
+
+  {% if alerts %}
+    <section>
+      <div class="alerts-banner">
+        <h3>⚠ failure patterns detected in this campaign</h3>
+        <ul>
+        {% for a in alerts %}
+          <li>
+            <strong>{{ a.count }}</strong> tasks share
+            <code>{{ a.error_signature }}</code>
+            <span class="muted">first {{ a.first_seen }} · last {{ a.last_seen }}</span>
+          </li>
+        {% endfor %}
+        </ul>
+      </div>
+    </section>
+  {% endif %}
+
+  <section>
+    <h2>resource totals</h2>
+    <table class="ledger-table">
+      <thead><tr><th>metric</th><th>value</th></tr></thead>
+      <tbody>
+        <tr><td>GPU energy</td><td class="ledger-num">{{ '%.2f' % (power.gpu_wh / 1000.0) }} kWh</td></tr>
+        <tr><td>CPU energy</td><td class="ledger-num">{{ '%.2f' % (power.cpu_wh / 1000.0) }} kWh</td></tr>
+        <tr><td>tasks attributed</td><td class="ledger-num">{{ power.n_tasks }}</td></tr>
+        {% if progress.median_runtime_s is not none %}
+        <tr><td>median runtime</td><td class="ledger-num">{{ fmt_seconds(progress.median_runtime_s) }}</td></tr>
+        {% endif %}
+        {% if progress.eta_seconds is not none %}
+        <tr><td>ETA to drain</td><td class="ledger-num">{{ fmt_seconds(progress.eta_seconds) }}</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>tasks</h2>
+    <table class="ledger-table">
+      <thead><tr><th>state</th><th>id</th><th>worker</th><th>last error</th></tr></thead>
+      <tbody>
+      {% for task, state in tasks %}
+        <tr>
+          <td><span class="badge state-{{ state.value }}">{{ state.value }}</span></td>
+          <td><a href="/tasks/{{ task.id }}">{{ task.id }}</a></td>
+          <td>{{ task.worker or '—' }}</td>
+          <td>{% if task.last_error %}<code>{{ task.last_error[:80] }}</code>{% else %}—{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">no tasks</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</body>
+</html>

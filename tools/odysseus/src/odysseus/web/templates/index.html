@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>odysseus</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/bulk.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>odysseus</h1>
+    <div class="stats">
+      q={{ stats.queued }} · run={{ stats.running }} · done={{ stats.done }} · fail={{ stats.failed }}
+    </div>
+    <div class="actions">
+      <form id="find-task" action="/tasks" method="get" style="display:inline">
+        <input type="search" name="id" placeholder="task id…" autocomplete="off">
+      </form>
+      {% if draining %}
+        <span class="badge warn" title="new admissions stopped; in-flight finishing">draining</span>
+        <form method="post" action="/actions/undrain" style="display:inline">
+          <button type="submit" class="warn">undrain</button>
+        </form>
+      {% else %}
+        <form method="post" action="/actions/drain" style="display:inline">
+          <button type="submit">drain</button>
+        </form>
+      {% endif %}
+      {% if paused %}
+        <form method="post" action="/actions/resume" style="display:inline">
+          <button type="submit" class="warn">resume</button>
+        </form>
+      {% else %}
+        <form method="post" action="/actions/pause" style="display:inline">
+          <button type="submit">pause</button>
+        </form>
+      {% endif %}
+      <button onclick="document.getElementById('enqueue').showModal()">+ enqueue</button>
+      <a href="/sweep"><button type="button">+ sweep</button></a>
+      <button onclick="document.getElementById('bump-project').showModal()">bump project</button>
+      <button onclick="document.getElementById('cancel-project').showModal()" class="warn">cancel project</button>
+      <a href="/timeline"><button type="button">timeline</button></a>
+      <a href="/usage"><button type="button">usage</button></a>
+      <a href="/campaigns/compare"><button type="button">compare</button></a>
+      <a href="/settings"><button type="button">settings</button></a>
+    </div>
+  </header>
+
+  <form id="filter-bar" class="filter-bar" onsubmit="return false">
+    <input name="project" placeholder="project…" autocomplete="off">
+    <input name="worker" placeholder="worker…" autocomplete="off">
+    <input name="campaign" placeholder="campaign…" autocomplete="off">
+    <select name="state">
+      <option value="">state: any</option>
+      <option value="done">done</option>
+      <option value="failed">failed</option>
+    </select>
+    <select name="exit_code">
+      <option value="">exit: any</option>
+      <option value="zero">zero</option>
+      <option value="nonzero">nonzero</option>
+    </select>
+    <button type="button" onclick="document.getElementById('filter-bar').reset();htmx.trigger('#filter-bar','filter-reset')">clear</button>
+  </form>
+
+  <div class="bulk-toolbar" id="bulk-toolbar">
+    <span class="selcount">0 selected</span>
+    <button type="button" data-bulk="/actions/bulk/bump">bump +5</button>
+    <button type="button" data-bulk="/actions/bulk/freeze">freeze</button>
+    <button type="button" data-bulk="/actions/bulk/thaw">thaw</button>
+    <button type="button" data-bulk="/actions/bulk/cancel" class="warn">cancel</button>
+    <button type="button" data-bulk="/actions/bulk/requeue">requeue</button>
+    <button type="button" id="bulk-clear">clear</button>
+  </div>
+
+  <form id="bulk-form" method="post">
+    <section>
+      <div hx-get="/partials/alerts" hx-trigger="load, every 30s" hx-swap="innerHTML"></div>
+    </section>
+
+    <section>
+      <div hx-get="/partials/ledger" hx-trigger="load, every 30s" hx-swap="innerHTML">
+        loading ledger…
+      </div>
+    </section>
+
+    <section>
+      <h2>workers</h2>
+      <div hx-get="/partials/workers" hx-trigger="load, every 2s" hx-swap="innerHTML">
+        loading…
+      </div>
+    </section>
+
+    <section data-section="running">
+      <h2>running</h2>
+      <div hx-get="/partials/running"
+           hx-trigger="load, every 2s, input changed delay:300ms from:#filter-bar, filter-reset from:#filter-bar"
+           hx-include="#filter-bar"
+           hx-swap="innerHTML">
+        loading…
+      </div>
+    </section>
+
+    <section data-section="queued">
+      <h2>queued</h2>
+      <div hx-get="/partials/queued"
+           hx-trigger="load, every 3s, input changed delay:300ms from:#filter-bar, filter-reset from:#filter-bar"
+           hx-include="#filter-bar"
+           hx-swap="innerHTML">
+        loading…
+      </div>
+    </section>
+
+    <section data-section="recent">
+      <h2>recent</h2>
+      <div hx-get="/partials/recent"
+           hx-trigger="load, every 5s, input changed delay:300ms from:#filter-bar, filter-reset from:#filter-bar"
+           hx-include="#filter-bar"
+           hx-swap="innerHTML">
+        loading…
+      </div>
+    </section>
+  </form>
+
+  <dialog id="enqueue">
+    <form method="post" action="/actions/enqueue">
+      <h3>enqueue task</h3>
+      <label>project <input name="project" required list="queued-projects"></label>
+      <label>priority <input name="priority" type="number" value="5"></label>
+      <label>device <input name="device" placeholder="cuda or cpu"></label>
+      <label>name (optional) <input name="name" placeholder="short label"></label>
+      <label>description (optional)
+        <textarea name="description" rows="2" placeholder="free-text shown on the task page"></textarea>
+      </label>
+      <label>command <textarea name="command" rows="4" required
+        placeholder=".venv/bin/python scripts/run_x.py seed=0"></textarea></label>
+      <p class="muted" style="margin:0;font-size:12px">
+        For sweeps with worker constraints / depends-on / dedup, use
+        <a href="/sweep">+ sweep</a>.
+      </p>
+      <div class="row">
+        <button type="submit">enqueue</button>
+        <button type="button" onclick="document.getElementById('enqueue').close()">cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="bump-project">
+    <form method="post" action="/actions/bump-project">
+      <h3>bump every queued task in a project</h3>
+      <label>project <input name="project" required list="queued-projects"></label>
+      <label>delta <input name="delta" type="number" value="5"></label>
+      <label>campaign (optional)
+        <input name="campaign" placeholder="leave blank for all campaigns">
+      </label>
+      <div class="row">
+        <button type="submit">bump</button>
+        <button type="button" onclick="document.getElementById('bump-project').close()">cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="cancel-project">
+    <form method="post" action="/actions/cancel-project"
+          onsubmit="return confirm('Cancel every queued task in this project?')">
+      <h3>cancel every queued task in a project</h3>
+      <p class="muted">running tasks are left alone.</p>
+      <label>project <input name="project" required list="queued-projects"></label>
+      <label>campaign (optional)
+        <input name="campaign" placeholder="leave blank for all campaigns">
+      </label>
+      <div class="row">
+        <button type="submit" class="warn">cancel</button>
+        <button type="button" onclick="document.getElementById('cancel-project').close()">close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <datalist id="queued-projects"></datalist>
+  <script>
+    fetch('/projects/queued')
+      .then(r => r.ok ? r.json() : [])
+      .then(projects => {
+        const dl = document.getElementById('queued-projects');
+        if (!dl) return;
+        for (const p of projects) {
+          const opt = document.createElement('option');
+          opt.value = p;
+          dl.appendChild(opt);
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

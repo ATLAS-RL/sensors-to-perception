@@ -1,0 +1,10 @@
+# Phase 2: BO-TPE over fovea hyperparameters
+# 48 trials × 3 seeds each × 50k steps; learned gaze only
+
+name: phase2_hp_search
+optimizer: tpe
+design_space: fovea
+total_timesteps: 50000
+eval_seeds: [42, 123, 456]       # seeds used in each BO trial
+gaze_policies: [learned]
+conditions: [hp_search]

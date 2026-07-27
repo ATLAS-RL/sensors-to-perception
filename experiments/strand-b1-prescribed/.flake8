@@ -1,0 +1,12 @@
+[flake8]
+max-line-length = 100
+extend-ignore = E203,W503
+exclude = .git,__pycache__,.venv,build,dist,wandb,runs,tmp
+per-file-ignores =
+    scripts/*:E402,E731
+    scripts/analyze_phase1.py:E402,E731,E501
+    scripts/analyze_phase2.py:E402,E731,E501
+    scripts/analyze_phase3.py:E402,E731,E501
+    scripts/run_tile_grid_ablation.py:E402,E731,E501
+    scripts/autopsy.py:E402,E731,E501
+    exp3/analysis/visualization.py:E402

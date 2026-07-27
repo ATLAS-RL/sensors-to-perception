@@ -1,0 +1,24 @@
+commit 87047a56ec540d9d0af3b3ffecf5dc7c19524e4a
+Author: Oshan Mudannayake <oshan.ivantha@gmail.com>
+Date:   Sun Jul 12 11:38:41 2026 +0530
+
+    fix: centre tile 32->36 on the 8x8 grid (audit F3) + regression tests
+    
+    num_tiles // 2 is the geometric centre only for odd grids (9x9 -> 40); on
+    Crafter's even 8x8 grid it yields 32 = (row 4, col 0), the left edge. The
+    fixed_centre arm of the 2026-06-20 campaign therefore foveated the left edge,
+    not the centre. Corrected to (g//2)*g + g//2 (= 36 on 8x8, 40 on 9x9) in the
+    foveation core, configs/default.yaml, and the agent/trainer fallbacks; tests
+    pin the formula on both grid parities and lock config/agent defaults to the
+    core value.
+    
+    Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01NtcJAWWZPGenGeGSVYUaRq
+
+ configs/default.yaml         |  4 ++-
+ src/agents/dqn_agent.py      |  4 ++-
+ src/sensory/crafter_fovea.py |  7 +++++-
+ src/training/trainer.py      |  2 +-
+ tests/test_center_tile.py    | 58 ++++++++++++++++++++++++++++++++++++++++++++
+ tests/test_gaze_geometry.py  |  6 ++---
+ 6 files changed, 74 insertions(+), 7 deletions(-)

@@ -1,0 +1,97 @@
+# Strand B.2 — Emergent soft-mask foveation
+
+Thesis Strand B.2 of *From Sensors to Perception: Prescription, Search, and the Winner's Curse in
+Pixel-Based Reinforcement Learning*.
+
+## What this tests
+
+Strand B.1 *prescribed* foveation: a hand-designed Gaussian blur around a discretely chosen
+fixation tile. This strand inverts that. It asks whether foveation-like structure — a single peak
+with radial falloff — **emerges on its own** under a bandwidth bottleneck, with no spatial prior
+anywhere in the loss or the architecture.
+
+The agent emits an 81-dimensional softmax mask over a 9×9 tile grid on the 63×63 Craftax-Classic
+observation. The observation becomes a continuous per-tile modulated blur,
+`σ(tile) = σ_max · (1 − mask[tile])`: high mask means sharp, low mask means maximally blurred.
+Training adds an entropy penalty `−β · H(mask)`, which is the *only* pressure toward peakedness.
+
+There is no REINFORCE here. The Gaussian-pyramid blur path is fully differentiable, so the TD
+gradient flows directly into the mask head.
+
+The stake is conceptual: if the mask self-organises into a fovea, that is evidence foveation is
+task-optimal rather than a neuroscience-inspired design choice.
+
+## Canonical result
+
+**Negative, and decisively so.**
+
+At Phase 1, the unmodified `pixel_baseline` reaches **68.0%** and beats **every** masked condition
+by at least **20 pp**.
+
+The Phase 2 β-sweep is monotone worse than pixel across six orders of magnitude,
+β ∈ {0, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2}. Phase 3's winner's-curse reevaluation on the top-3 β values
+confirms that **no β recovers the pixel baseline**.
+
+Emergent soft-mask foveation does not reproduce Strand B.1's prescribed-fovea gain. Read alongside
+B.1, the pair forms the thesis's prescription-versus-learnability dissociation: the hand-specified
+geometry produced a small (unconfirmed) positive, while the learned mask produced a large negative.
+
+The learned soft mask is also the most expensive transform tested in the programme — roughly 1.5×
+to 2× the pixel baseline's cost. A *fixed* mask of the same shape costs about a sixth, so it is
+learning the mask that is expensive, not applying one.
+
+## Conditions
+
+- **Phase 1 comparison:** `pixel_baseline`, `onehot_center`, `uniform_mask`, `learned_b1e-5`,
+  `learned_b1e-3`.
+- **Phase 2 sweep:** β ∈ {0, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2}, a five-value log-spaced grid plus the
+  β=0 control, for six conditions in total.
+- **Phase 3 reevaluation:** top-3 β × paired offsets +10,000 / +20,000 × 3 base seeds, directly
+  comparable to Strand B.1's reevaluation table.
+
+`prescribed_fovea_trial9` and `learned_beta_default` appear in the planning document but were not
+executed. In particular, this study contains no matched B.1-versus-B.2 arm.
+
+## Layout
+
+- `exp4/sensory/attention_wrapper.py` — `LearnedAttentionWrapper.set_mask()` accepts a continuous
+  81-d softmax vector or a discrete one-hot, applying per-tile modulated Gaussian blur via a
+  precomputed 5-level pyramid with bilinear interpolation along the level axis.
+  `apply_mask_torch(obs_batch, mask_batch)` is the differentiable path the training loop uses.
+- `exp4/agents/networks/q_network.py` — `DuelingQNetwork` with a third head producing 81 logits.
+- `exp4/agents/dqn_agent.py` — `select_action` returns `(action, mask)`. `_update_network`
+  recomputes the mask from raw observations with the online network, applies the differentiable
+  blur, then computes Q, so the TD gradient reaches the mask head through the blur.
+- `exp4/training/trainer.py` — calls `wrapper.set_mask(mask)` before `env.step`. **Raw, unblurred**
+  observations go into the replay buffer; masks are recomputed from raw observations at training
+  time.
+- `runs/` — per-seed outputs under `runs/<campaign>/seeds/<condition>_seed_<NNNN>/results.json`.
+
+Phase-by-phase execution and exit criteria are in [`PLAN.md`](PLAN.md).
+
+## Running it
+
+```bash
+uv sync && uv sync --all-extras
+
+uv run python scripts/quick_test.py    # no-JAX smoke: mask entropy drops, loss non-NaN
+uv run pytest tests/ -v
+
+uv run python scripts/run_one.py condition=<cond> seed=<N>
+# cond ∈ {pixel_baseline, uniform_mask, onehot_center, learned_b{0, 1e-6 .. 1e-2}}
+
+uv run python scripts/analyze_phase{1,2}.py
+```
+
+## Fitness
+
+```
+fitness = 0.4 * success_rate + 0.3 * efficiency + 0.3 * normalized_reward
+```
+
+Shared across Strands A, B.1, B.2, B.4, and C for comparability.
+
+## Provenance
+
+Source repository `exp-4-emergent-foveation` at commit `deaef49`, which is also the thesis's
+audited pin. See [`../../PROVENANCE.md`](../../PROVENANCE.md).

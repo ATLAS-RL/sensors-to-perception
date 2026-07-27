@@ -1,0 +1,8 @@
+# hyperband_tpe optimizer config — two-stage Hyperband-style TPE
+name: hyperband_tpe
+budget: 50
+eta: 3
+# Stage-2 survivor count; defaults to floor(budget / eta) when null.
+survivors_high: null
+# Low-fidelity training-episodes count for stage 1; null = single-stage TPE.
+training_episodes_low: null

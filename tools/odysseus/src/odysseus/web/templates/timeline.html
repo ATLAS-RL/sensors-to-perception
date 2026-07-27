@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>odysseus — timeline</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1><a href="/">odysseus</a> · timeline</h1>
+    <form method="get" class="actions">
+      <label class="muted">days
+        <input name="days" type="number" min="1" max="30" value="{{ days }}" style="width:60px;margin-left:6px">
+      </label>
+      <button type="submit">refresh</button>
+    </form>
+  </header>
+
+  <section class="gantt">
+    {% if not lanes %}
+      <p class="muted">no tasks in the last {{ days }} day{% if days != 1 %}s{% endif %}</p>
+    {% else %}
+    <div class="gantt-axis">
+      {% for tick in ticks %}
+        <span class="gantt-tick" style="left:{{ tick.left_pct }}%">{{ tick.label }}</span>
+      {% endfor %}
+      <span class="gantt-now" style="left:{{ now_left_pct }}%" title="now"></span>
+    </div>
+    {% for lane in lanes %}
+    <div class="gantt-row">
+      <div class="gantt-row-label"><a href="/workers/{{ lane.worker }}">{{ lane.worker }}</a></div>
+      <div class="gantt-row-track">
+        {% for tick in ticks %}
+          <span class="gantt-grid" style="left:{{ tick.left_pct }}%"></span>
+        {% endfor %}
+        {% for bar in lane.bars %}
+          {% set t = bar.task %}
+          <a class="gantt-bar {{ bar.color_class }}{% if bar.ongoing %} gantt-bar-ongoing{% endif %}{% if t.exit_code is not none and t.exit_code != 0 %} gantt-bar-failed{% endif %}"
+             href="/tasks/{{ t.id }}"
+             style="left:{{ bar.left_pct }}%; width:{{ bar.width_pct }}%"
+             title="{{ t.id }} · {{ t.project }}{% if t.campaign %} · {{ t.campaign }}{% endif %} · {{ fmt_seconds(bar.duration_s) }}{% if bar.ongoing %} (running){% elif t.exit_code is not none %} · exit {{ t.exit_code }}{% endif %}"></a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+  </section>
+</body>
+</html>

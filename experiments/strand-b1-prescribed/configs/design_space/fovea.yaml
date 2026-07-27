@@ -1,0 +1,22 @@
+# Fovea 4-D continuous search space for BO-TPE
+# Decoded into FoveaHP in src/design_spaces/fovea.py
+
+name: fovea
+dim: 4
+bounds:
+  fovea_radius:
+    low: 4.0
+    high: 16.0
+    scale: linear
+  base_blur:
+    low: 0.1
+    high: 1.5
+    scale: linear
+  peripheral_blur:
+    low: 2.0
+    high: 6.0
+    scale: linear
+  gaze_loss_weight:
+    low: 1.0e-4
+    high: 1.0e-2
+    scale: log

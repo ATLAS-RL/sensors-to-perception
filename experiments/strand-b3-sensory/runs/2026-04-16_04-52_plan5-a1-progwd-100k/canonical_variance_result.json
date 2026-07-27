@@ -1,0 +1,28 @@
+{
+  "status": "canonical_thesis_export",
+  "n_paired": 25,
+  "sigma_ratio": 0.6268674716118472,
+  "bootstrap_95_ci_sigma_ratio": [
+    0.43693997894168274,
+    0.8532156598546737
+  ],
+  "pitman_morgan_p": 0.02943469731349713,
+  "procedure": {
+    "implementation": "scripts/build_thesis_csvs.py::_bootstrap_sigma_ratio_ci",
+    "resamples": 1000,
+    "rng": "numpy.random.default_rng",
+    "rng_seed": 42,
+    "sd": "numpy.std(ddof=1)",
+    "quantiles": "numpy.percentile([2.5, 97.5], method='linear')",
+    "numpy_version": "2.4.2",
+    "scipy_version": "1.17.0",
+    "sampling_unit": "paired seed label"
+  },
+  "supersedes": {
+    "interval": [
+      0.4440665361397965,
+      0.9085864330712335
+    ],
+    "procedure": "scripts/analyze_variance.py: random.Random(42), statistics.pstdev, integer order statistics, 1000 resamples"
+  }
+}

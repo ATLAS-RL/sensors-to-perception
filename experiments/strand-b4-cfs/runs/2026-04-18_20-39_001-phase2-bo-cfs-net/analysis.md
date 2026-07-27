@@ -1,0 +1,52 @@
+# Phase 2 trials
+
+| Rank | Trial | Fitness | Spread | Params |
+|---:|---:|---:|---:|---|
+| 1 | 0 | 0.6459 | 0.0078 | k=11.879, midpoint=0.672, kernel_radius_start=1.706, kernel_radius_end=3.862 |
+| 2 | 4 | 0.6429 | 0.0099 | k=2.364, midpoint=0.766, kernel_radius_start=2.056, kernel_radius_end=4.675 |
+| 3 | 2 | 0.6421 | 0.0100 | k=19.346, midpoint=0.407, kernel_radius_start=2.083, kernel_radius_end=3.822 |
+| 4 | 18 | 0.6375 | 0.0129 | k=10.278, midpoint=0.897, kernel_radius_start=2.056, kernel_radius_end=4.450 |
+| 5 | 7 | 0.6356 | 0.0132 | k=11.393, midpoint=0.432, kernel_radius_start=1.029, kernel_radius_end=4.436 |
+| 6 | 8 | 0.6346 | 0.0157 | k=9.725, midpoint=0.717, kernel_radius_start=1.745, kernel_radius_end=3.221 |
+| 7 | 19 | 0.6339 | 0.0175 | k=4.286, midpoint=0.875, kernel_radius_start=2.380, kernel_radius_end=3.408 |
+| 8 | 23 | 0.6338 | 0.0168 | k=18.131, midpoint=0.571, kernel_radius_start=1.860, kernel_radius_end=3.664 |
+| 9 | 24 | 0.6329 | 0.0094 | k=19.965, midpoint=0.407, kernel_radius_start=1.119, kernel_radius_end=4.284 |
+| 10 | 37 | 0.6326 | 0.0015 | k=15.580, midpoint=0.796, kernel_radius_start=2.315, kernel_radius_end=3.001 |
+| 11 | 31 | 0.6324 | 0.0106 | k=13.493, midpoint=0.803, kernel_radius_start=2.500, kernel_radius_end=4.972 |
+| 12 | 45 | 0.6324 | 0.0176 | k=12.104, midpoint=0.880, kernel_radius_start=2.127, kernel_radius_end=4.328 |
+| 13 | 12 | 0.6317 | 0.0040 | k=5.401, midpoint=0.652, kernel_radius_start=2.432, kernel_radius_end=4.757 |
+| 14 | 9 | 0.6316 | 0.0164 | k=9.394, midpoint=0.309, kernel_radius_start=1.846, kernel_radius_end=3.935 |
+| 15 | 39 | 0.6311 | 0.0118 | k=10.582, midpoint=0.715, kernel_radius_start=1.987, kernel_radius_end=4.394 |
+| 16 | 34 | 0.6306 | 0.0111 | k=12.798, midpoint=0.568, kernel_radius_start=1.432, kernel_radius_end=3.564 |
+| 17 | 32 | 0.6273 | 0.0116 | k=10.778, midpoint=0.868, kernel_radius_start=1.595, kernel_radius_end=4.919 |
+| 18 | 10 | 0.6265 | 0.0098 | k=17.146, midpoint=0.508, kernel_radius_start=1.269, kernel_radius_end=3.100 |
+| 19 | 28 | 0.6265 | 0.0141 | k=2.027, midpoint=0.841, kernel_radius_start=1.767, kernel_radius_end=4.859 |
+| 20 | 14 | 0.6259 | 0.0280 | k=2.159, midpoint=0.457, kernel_radius_start=1.928, kernel_radius_end=3.737 |
+| 21 | 43 | 0.6258 | 0.0131 | k=7.440, midpoint=0.153, kernel_radius_start=1.256, kernel_radius_end=4.500 |
+| 22 | 21 | 0.6253 | 0.0223 | k=19.579, midpoint=0.323, kernel_radius_start=2.276, kernel_radius_end=4.123 |
+| 23 | 13 | 0.6252 | 0.0192 | k=13.954, midpoint=0.798, kernel_radius_start=1.858, kernel_radius_end=3.968 |
+| 24 | 42 | 0.6239 | 0.0209 | k=10.576, midpoint=0.463, kernel_radius_start=1.391, kernel_radius_end=4.310 |
+| 25 | 6 | 0.6222 | 0.0223 | k=4.129, midpoint=0.612, kernel_radius_start=0.787, kernel_radius_end=4.862 |
+| 26 | 11 | 0.6201 | 0.0108 | k=2.959, midpoint=0.849, kernel_radius_start=1.857, kernel_radius_end=4.347 |
+| 27 | 5 | 0.6200 | 0.0336 | k=19.615, midpoint=0.739, kernel_radius_start=1.423, kernel_radius_end=4.451 |
+| 28 | 40 | 0.6198 | 0.0306 | k=8.839, midpoint=0.795, kernel_radius_start=1.325, kernel_radius_end=3.963 |
+| 29 | 47 | 0.6180 | 0.0239 | k=9.338, midpoint=0.364, kernel_radius_start=0.860, kernel_radius_end=3.649 |
+| 30 | 44 | 0.6179 | 0.0418 | k=12.664, midpoint=0.208, kernel_radius_start=1.120, kernel_radius_end=4.135 |
+| 31 | 33 | 0.6162 | 0.0152 | k=10.122, midpoint=0.870, kernel_radius_start=2.260, kernel_radius_end=3.860 |
+| 32 | 30 | 0.6161 | 0.0215 | k=7.108, midpoint=0.647, kernel_radius_start=1.964, kernel_radius_end=3.883 |
+| 33 | 38 | 0.6156 | 0.0105 | k=5.566, midpoint=0.866, kernel_radius_start=2.286, kernel_radius_end=4.675 |
+| 34 | 20 | 0.6152 | 0.0269 | k=13.475, midpoint=0.262, kernel_radius_start=2.455, kernel_radius_end=2.582 |
+| 35 | 29 | 0.6150 | 0.0322 | k=16.233, midpoint=0.217, kernel_radius_start=1.528, kernel_radius_end=3.503 |
+| 36 | 26 | 0.6125 | 0.0428 | k=4.182, midpoint=0.397, kernel_radius_start=0.776, kernel_radius_end=2.681 |
+| 37 | 1 | 0.6099 | 0.0448 | k=9.626, midpoint=0.617, kernel_radius_start=1.375, kernel_radius_end=4.729 |
+| 38 | 25 | 0.6088 | 0.0278 | k=14.713, midpoint=0.530, kernel_radius_start=2.125, kernel_radius_end=4.861 |
+| 39 | 16 | 0.5983 | 0.0277 | k=11.119, midpoint=0.171, kernel_radius_start=1.146, kernel_radius_end=3.129 |
+| 40 | 22 | 0.5981 | 0.0345 | k=19.715, midpoint=0.429, kernel_radius_start=2.443, kernel_radius_end=2.869 |
+| 41 | 17 | 0.5963 | 0.0292 | k=2.682, midpoint=0.788, kernel_radius_start=0.539, kernel_radius_end=3.491 |
+| 42 | 36 | 0.5959 | 0.0544 | k=18.534, midpoint=0.340, kernel_radius_start=2.088, kernel_radius_end=3.608 |
+| 43 | 27 | 0.5958 | 0.0360 | k=17.182, midpoint=0.551, kernel_radius_start=2.494, kernel_radius_end=3.977 |
+| 44 | 35 | 0.5949 | 0.0085 | k=3.659, midpoint=0.665, kernel_radius_start=2.065, kernel_radius_end=4.608 |
+| 45 | 41 | 0.5948 | 0.0095 | k=10.908, midpoint=0.541, kernel_radius_start=0.749, kernel_radius_end=4.400 |
+| 46 | 15 | 0.5933 | 0.0111 | k=3.763, midpoint=0.610, kernel_radius_start=1.593, kernel_radius_end=4.902 |
+| 47 | 3 | 0.5933 | 0.0284 | k=12.225, midpoint=0.840, kernel_radius_start=0.642, kernel_radius_end=2.718 |
+| 48 | 46 | 0.5923 | 0.0363 | k=15.642, midpoint=0.635, kernel_radius_start=0.620, kernel_radius_end=3.611 |

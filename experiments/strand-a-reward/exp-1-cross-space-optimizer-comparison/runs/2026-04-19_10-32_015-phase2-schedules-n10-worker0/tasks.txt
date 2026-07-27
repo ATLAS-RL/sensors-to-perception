@@ -1,0 +1,30 @@
+# Phase 2 dispatch manifest — 7 methods × 10 seeds = 70 tasks.
+# All enqueued through `scripts/enqueue_phase2.sh` on 2026-04-19.
+# Worker-0 pinned via --exclude-worker ivantha-worker-1.
+#
+# Search methods (budget=92):
+#   ga, random_search, bayesian_opt, cma_es
+# Fixed baselines (budget=1; sensory analogues — see run.md):
+#   extrinsic_only → full_perception
+#   uniform        → all 13 genes = 0.5
+#   hand_tuned     → early_clearing(0.2)
+#
+# Seed list: 42, 123, 456, 789, 1337, 2026, 7, 99, 314, 1618
+
+Task template (per (method, seed)):
+    odysseus enqueue \
+        --project exp-1-cross-space-optimizer-comparison \
+        --priority 5 \
+        --condition "phase2_<method>_seed_<seed>" \
+        --device cuda \
+        --exclude-worker ivantha-worker-1 \
+        -- \
+        OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 \
+        uv run python scripts/run_phase0_single.py \
+            --method <method> --seed <seed> \
+            --env craftax --space sensory_schedules --budget <92|1> \
+            --training-episodes 100 --eval-episodes 80 --max-steps 500 \
+            --device cuda \
+            --output-dir tmp/phase2 \
+            --wandb --wandb-project exp-1-cross-space-optimizer-comparison \
+            --wandb-tags "phase2-schedules-n10,<method>,seed-<seed>,worker-0"

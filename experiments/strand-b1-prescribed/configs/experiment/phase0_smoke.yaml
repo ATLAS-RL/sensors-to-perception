@@ -1,0 +1,9 @@
+# Phase 0: infra + CUDA deadlock check
+# 1 seed on CPU, 1 seed on CUDA, each 5k steps, learned-gaze policy
+
+name: phase0_smoke
+total_timesteps: 5000
+seeds: [42]
+gaze_policies: [learned]
+devices: [cuda, cpu]           # runner iterates both
+conditions: [smoke]

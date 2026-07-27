@@ -1,0 +1,643 @@
+diff --git a/configs/design_space/sensory_schedules.yaml b/configs/design_space/sensory_schedules.yaml
+index 63a22c8..bb50082 100644
+--- a/configs/design_space/sensory_schedules.yaml
++++ b/configs/design_space/sensory_schedules.yaml
+@@ -1 +1,66 @@
+-# Sensory-schedule design space (13 mixed genes)
++# 13-gene sensory-schedule design space.
++#
++# The authoritative implementation is `exp1/design_spaces/sensory_schedules.py`
++# (SENSORY_GENE_CONFIGS). This YAML is the human-readable spec — edit both
++# or neither if bounds change. Each gene is normalized to [0, 1] during
++# optimization and scaled to its native range via `GeneConfig.min_scaled`
++# / `max_scaled`.
++
++dimensionality: 13
++
++genes:
++  # Blur (3 genes): Gaussian blur sigma, 0 = sharp.
++  - name: blur_start_sigma
++    min_scaled: 0.0
++    max_scaled: 4.0
++  - name: blur_end_sigma
++    min_scaled: 0.0
++    max_scaled: 4.0
++  - name: blur_midpoint
++    min_scaled: 0.05
++    max_scaled: 0.95
++
++  # Resolution (3 genes): downsample target in pixels, 63 = native.
++  - name: resolution_start
++    min_scaled: 8.0
++    max_scaled: 63.0
++  - name: resolution_end
++    min_scaled: 8.0
++    max_scaled: 63.0
++  - name: resolution_midpoint
++    min_scaled: 0.05
++    max_scaled: 0.95
++
++  # FOV (3 genes): fraction of full field-of-view, 1.0 = full vision.
++  - name: fov_start
++    min_scaled: 0.2
++    max_scaled: 1.0
++  - name: fov_end
++    min_scaled: 0.2
++    max_scaled: 1.0
++  - name: fov_midpoint
++    min_scaled: 0.05
++    max_scaled: 0.95
++
++  # Color (3 genes): alpha between grayscale (0) and full color (1).
++  - name: color_start_alpha
++    min_scaled: 0.0
++    max_scaled: 1.0
++  - name: color_end_alpha
++    min_scaled: 0.0
++    max_scaled: 1.0
++  - name: color_midpoint
++    min_scaled: 0.05
++    max_scaled: 0.95
++
++  # Shared sigmoid steepness for all four dimensions.
++  - name: sigmoid_k
++    min_scaled: 4.0
++    max_scaled: 20.0
++
++# Fixed-baseline sensory analogues of Phase 1 fixed baselines.
++# Implemented by `SensoryScheduleSpace.fixed_chromosome(name)`.
++fixed_baselines:
++  extrinsic_only: full_perception      # no sensory degradation
++  uniform: midpoint_normalized         # all 13 genes = 0.5
++  hand_tuned: early_clearing_0.2       # exp-2 bio-inspired curriculum
+diff --git a/configs/experiment/phase2_schedules.yaml b/configs/experiment/phase2_schedules.yaml
+index 5bac093..c2156f5 100644
+--- a/configs/experiment/phase2_schedules.yaml
++++ b/configs/experiment/phase2_schedules.yaml
+@@ -1 +1,47 @@
+-# phase2_schedules experiment config — to be populated
++# Phase 2 — 13-gene sensory-schedule design space campaign.
++#
++# This YAML documents the operational configuration; the actual dispatch
++# happens via `scripts/enqueue_phase2.sh`, which passes the same values on
++# the CLI to `scripts/run_phase0_single.py`. Keep this file in sync with
++# the enqueue script so `runs/<campaign>/config.yaml` captures a faithful
++# snapshot of what was submitted.
++
++space: sensory_schedules
++env: craftax
++craftax_variant: classic
++device: cuda
++
++# Search and fixed-baseline methods. PBT is deferred to Tier 2 per PLAN §10.
++methods:
++  - ga
++  - random_search
++  - bayesian_opt
++  - cma_es
++  - extrinsic_only   # sensory analogue: full_perception schedule
++  - uniform          # all 13 normalized genes = 0.5
++  - hand_tuned       # sensory analogue: exp-2 early_clearing(0.2)
++
++seeds: [42, 123, 456, 789, 1337, 2026, 7, 99, 314, 1618]
++
++# Budget: matches Phase 1 run 014 so cross-space comparisons are at parity.
++budget_search: 92  # applied to ga, random_search, bayesian_opt, cma_es
++budget_fixed: 1    # extrinsic_only, uniform, hand_tuned are single evaluations
++
++# Per-evaluation DQN training/eval config (matches Phase 1 run 014).
++training_episodes: 100
++eval_episodes: 80
++max_steps_per_episode: 500
++
++# Reward weights are frozen to extrinsic_only across all 70 training runs —
++# Phase 2 varies the sensory schedule, not the rewards. This isolates the
++# sensory variable so H2 is testable.
++reward_weights_policy: extrinsic_only
++
++# Worker targeting (via odysseus `--exclude-worker`).
++worker: ivantha-worker-0
++excluded_workers: [ivantha-worker-1]
++max_per_worker: 4  # current ~/.odysseus/config.yaml setting for worker-0
++
++output_dir: tmp/phase2
++wandb_project: exp-1-cross-space-optimizer-comparison
++wandb_tags: [phase2-schedules-n10, worker-0]
+diff --git a/exp1/baselines/_fixed.py b/exp1/baselines/_fixed.py
+index 7483c1c..79cb6c7 100644
+--- a/exp1/baselines/_fixed.py
++++ b/exp1/baselines/_fixed.py
+@@ -10,7 +10,6 @@ from __future__ import annotations
+ import time
+ from typing import Callable
+ 
+-from src.baselines.fixed_weights import get_fixed_chromosome
+ from src.ga.chromosome import RewardWeightChromosome
+ from src.ga.evolution import FitnessResult
+ 
+@@ -24,7 +23,9 @@ def run_fixed(
+     space,
+     seed: int,
+ ) -> OptimizerResult:
+-    chromosome = get_fixed_chromosome(fixed_config, gene_configs=space.gene_configs)
++    # Route through the space so reward-weight and sensory-schedule spaces
++    # can provide their own fixed-baseline semantics.
++    chromosome = space.fixed_chromosome(fixed_config)
+ 
+     tracer = _Tracer(eval_fn)
+     t0 = time.monotonic()
+diff --git a/exp1/design_spaces/reward_weights.py b/exp1/design_spaces/reward_weights.py
+index 0723e58..96a4b3e 100644
+--- a/exp1/design_spaces/reward_weights.py
++++ b/exp1/design_spaces/reward_weights.py
+@@ -12,6 +12,7 @@ from typing import List
+ 
+ import numpy as np
+ 
++from src.baselines.fixed_weights import get_fixed_chromosome
+ from src.ga.chromosome import ChromosomeFactory, GeneConfig, RewardWeightChromosome
+ 
+ 
+@@ -46,3 +47,11 @@ class RewardWeightSpace:
+ 
+     def encode(self, chromosome: RewardWeightChromosome) -> np.ndarray:
+         return np.asarray(chromosome.to_array(), dtype=float)
++
++    def fixed_chromosome(self, name: str) -> RewardWeightChromosome:
++        """Return a named fixed-weight chromosome (extrinsic_only, uniform, hand_tuned, …).
++
++        Mirrors `SensoryScheduleSpace.fixed_chromosome()` so
++        `exp1/baselines/_fixed.py` can route through the space uniformly.
++        """
++        return get_fixed_chromosome(name, gene_configs=self._gene_configs)
+diff --git a/exp1/design_spaces/sensory_schedules.py b/exp1/design_spaces/sensory_schedules.py
+index 529cfe4..3267dbd 100644
+--- a/exp1/design_spaces/sensory_schedules.py
++++ b/exp1/design_spaces/sensory_schedules.py
+@@ -1,8 +1,165 @@
+-"""13-gene sensory-schedule design space (visual acuity, resolution, FOV, colour schedules)."""
++"""13-gene sensory-schedule design space.
+ 
++The 13 genes map 1:1 to exp-2's `SensorySchedule` fields:
+ 
++    1  blur_start_sigma       in [0.0, 4.0]   — Gaussian blur sigma at p=0
++    2  blur_end_sigma         in [0.0, 4.0]   — Gaussian blur sigma at p=1
++    3  blur_midpoint          in [0.05, 0.95] — sigmoid center for blur
++    4  resolution_start       in [8.0, 63.0]  — downsample target at p=0
++    5  resolution_end         in [8.0, 63.0]  — downsample target at p=1
++    6  resolution_midpoint    in [0.05, 0.95] — sigmoid center for resolution
++    7  fov_start              in [0.2, 1.0]   — FOV fraction at p=0
++    8  fov_end                in [0.2, 1.0]   — FOV fraction at p=1
++    9  fov_midpoint           in [0.05, 0.95] — sigmoid center for FOV
++    10 color_start_alpha      in [0.0, 1.0]   — color-mix at p=0 (0 = grayscale)
++    11 color_end_alpha        in [0.0, 1.0]   — color-mix at p=1
++    12 color_midpoint         in [0.05, 0.95] — sigmoid center for color
++    13 sigmoid_k              in [4.0, 20.0]  — shared transition steepness
++
++Bounds encompass exp-2's 50+ named conditions with headroom. An optimizer
++that places `end < start` is expressing an anti-curriculum (degradation
++over training) — deliberately kept in the search space so the paper can
++distinguish curricular from anti-curricular optima.
++
++The 13-gene vector rides on exp-0's generic `RewardWeightChromosome`
++container (which is gene-count-agnostic). The sensory-space-specific
++fixed baselines live on `SensoryScheduleSpace.fixed_chromosome()` so
++`exp1/baselines/_fixed.py` can stay space-agnostic.
++"""
++
++from __future__ import annotations
++
++from copy import deepcopy
++from dataclasses import dataclass, field
++from typing import List, TYPE_CHECKING
++
++import numpy as np
++
++from src.ga.chromosome import ChromosomeFactory, GeneConfig, RewardWeightChromosome
++
++if TYPE_CHECKING:
++    from exp1.sensory import SensorySchedule
++
++
++SENSORY_GENE_CONFIGS: List[GeneConfig] = [
++    # Blur (3): higher sigma = more blur
++    GeneConfig("blur_start_sigma", min_scaled=0.0, max_scaled=4.0, initial_mean=0.5, initial_std=0.2),
++    GeneConfig("blur_end_sigma",   min_scaled=0.0, max_scaled=4.0, initial_mean=0.0, initial_std=0.15),
++    GeneConfig("blur_midpoint",    min_scaled=0.05, max_scaled=0.95, initial_mean=0.3, initial_std=0.2),
++
++    # Resolution (3): 8 px (heavy downsample) → 63 px (native)
++    GeneConfig("resolution_start",    min_scaled=8.0, max_scaled=63.0, initial_mean=0.5, initial_std=0.2),
++    GeneConfig("resolution_end",      min_scaled=8.0, max_scaled=63.0, initial_mean=1.0, initial_std=0.15),
++    GeneConfig("resolution_midpoint", min_scaled=0.05, max_scaled=0.95, initial_mean=0.3, initial_std=0.2),
++
++    # FOV (3): 0.2 (tunnel) → 1.0 (full)
++    GeneConfig("fov_start",    min_scaled=0.2, max_scaled=1.0, initial_mean=0.5, initial_std=0.2),
++    GeneConfig("fov_end",      min_scaled=0.2, max_scaled=1.0, initial_mean=1.0, initial_std=0.15),
++    GeneConfig("fov_midpoint", min_scaled=0.05, max_scaled=0.95, initial_mean=0.3, initial_std=0.2),
++
++    # Color (3): 0 (grayscale) → 1 (full color)
++    GeneConfig("color_start_alpha", min_scaled=0.0, max_scaled=1.0, initial_mean=0.5, initial_std=0.2),
++    GeneConfig("color_end_alpha",   min_scaled=0.0, max_scaled=1.0, initial_mean=1.0, initial_std=0.15),
++    GeneConfig("color_midpoint",    min_scaled=0.05, max_scaled=0.95, initial_mean=0.3, initial_std=0.2),
++
++    # Shared sigmoid steepness
++    GeneConfig("sigmoid_k", min_scaled=4.0, max_scaled=20.0, initial_mean=0.5, initial_std=0.2),
++]
++
++
++# Sensory-space analogues of Phase 1's fixed baselines. Reward-weight
++# analogies don't carry over (rewards are frozen to extrinsic-only during
++# Phase 2), so the mapping uses exp-2's named schedules as the natural
++# domain-expert anchors.
++#
++#   extrinsic_only → full_perception  (no sensory degradation at any p)
++#   uniform        → all 13 normalized genes = 0.5 (midpoint schedule)
++#   hand_tuned     → exp-2 early_clearing(0.2) (bio-inspired curriculum)
++#
++# Reported in results.json under the Phase-1 method names so anytime
++# curves and per-method tables stay directly comparable across spaces.
++_FULL_PERCEPTION_SCALED = {
++    "blur_start_sigma": 0.0, "blur_end_sigma": 0.0, "blur_midpoint": 0.5,
++    "resolution_start": 63.0, "resolution_end": 63.0, "resolution_midpoint": 0.5,
++    "fov_start": 1.0, "fov_end": 1.0, "fov_midpoint": 0.5,
++    "color_start_alpha": 1.0, "color_end_alpha": 1.0, "color_midpoint": 0.5,
++    "sigmoid_k": 10.0,
++}
++_EARLY_CLEARING_SCALED = {
++    # Bio-inspired midpoints: FOV first, then resolution, blur, color last.
++    # Matches exp-2/src/sensory/conditions.py:early_clearing(clear_by=0.2).
++    "blur_start_sigma": 2.0, "blur_end_sigma": 0.0, "blur_midpoint": 0.2 * 0.65,
++    "resolution_start": 48.0, "resolution_end": 63.0, "resolution_midpoint": 0.2 * 0.45,
++    "fov_start": 0.7, "fov_end": 1.0, "fov_midpoint": 0.2 * 0.25,
++    "color_start_alpha": 0.5, "color_end_alpha": 1.0, "color_midpoint": 0.2 * 0.85,
++    "sigmoid_k": 15.0,
++}
++
++
++@dataclass
+ class SensoryScheduleSpace:
+-    dimensionality = 13
++    """13-gene continuous space over exp-2's sensory-schedule parameterization."""
++
++    dimensionality: int = 13
++    _gene_configs: List[GeneConfig] = field(init=False, repr=False)
++
++    def __post_init__(self):
++        self._gene_configs = deepcopy(SENSORY_GENE_CONFIGS)
++
++    @property
++    def gene_configs(self) -> List[GeneConfig]:
++        return self._gene_configs
++
++    def bounds(self):
++        """Native [0, 1] bounds for normalized genes."""
++        return np.zeros(self.dimensionality), np.ones(self.dimensionality)
++
++    def sample(self, rng: np.random.Generator) -> RewardWeightChromosome:
++        genes = rng.random(self.dimensionality)
++        return RewardWeightChromosome.from_array(genes, self._gene_configs)
++
++    def decode(self, x: np.ndarray) -> RewardWeightChromosome:
++        """Convert a normalized vector into a chromosome."""
++        x = np.clip(np.asarray(x, dtype=float), 0.0, 1.0)
++        return RewardWeightChromosome.from_array(x, self._gene_configs)
++
++    def encode(self, chromosome: RewardWeightChromosome) -> np.ndarray:
++        return np.asarray(chromosome.to_array(), dtype=float)
++
++    def materialize(self, chromosome: RewardWeightChromosome) -> "SensorySchedule":
++        """Decode a 13-gene chromosome into an exp-2 `SensorySchedule`.
++
++        Imports exp-2's vendored dataclass locally so optimizer modules
++        never pay the cv2 import cost at collection time.
++        """
++        from exp1.sensory import SensorySchedule
++
++        scaled = chromosome.get_scaled_weights()
++        return SensorySchedule(**scaled)
++
++    def fixed_chromosome(self, name: str) -> RewardWeightChromosome:
++        """Return the Phase-1-named fixed baseline as a sensory-space chromosome.
++
++        See module docstring for the mapping. Unknown names raise KeyError
++        with the full list of supported fixed configs.
++        """
++        if name == "extrinsic_only":
++            scaled = _FULL_PERCEPTION_SCALED
++        elif name == "hand_tuned":
++            scaled = _EARLY_CLEARING_SCALED
++        elif name == "uniform":
++            # Direct-set normalized genes at 0.5 — bypasses the scaled lookup
++            # because uniform has no natural scaled dict (each gene has its
++            # own bounds, and "midpoint" means different things across them).
++            factory = ChromosomeFactory(gene_configs=deepcopy(self._gene_configs))
++            chromosome = factory.create_random()
++            chromosome.genes = np.full(self.dimensionality, 0.5, dtype=float)
++            return chromosome
++        else:
++            raise KeyError(
++                f"Unknown sensory fixed config '{name}'. "
++                f"Available: extrinsic_only, uniform, hand_tuned"
++            )
+ 
+-    def __init__(self):
+-        raise NotImplementedError("Stub — implement in Phase 2")
++        factory = ChromosomeFactory(gene_configs=deepcopy(self._gene_configs))
++        return factory.create_from_weights(scaled)
+diff --git a/exp1/evaluation/mock.py b/exp1/evaluation/mock.py
+index 5dc8f82..8e96cdb 100644
+--- a/exp1/evaluation/mock.py
++++ b/exp1/evaluation/mock.py
+@@ -14,24 +14,48 @@ from src.ga.evolution import FitnessResult
+ 
+ 
+ class MockEvaluator:
+-    """Synthetic fitness: a tilted parabola peaked at genes ≈ [0.6, 0.4, 0.5, 0.3, 0.5].
++    """Synthetic fitness: a tilted parabola peaked at a dim-dependent optimum.
+ 
+-    Adds small per-call Gaussian noise so the space looks realistic to BO/GA/CMA-ES.
+-    Useful for local smoke testing; never use for real results.
++    The 5-D optimum `[0.6, 0.4, 0.5, 0.3, 0.5]` matches Phase-1 smoke tests.
++    For other dimensionalities (e.g. Phase 2's 13-gene sensory space) an
++    optimum vector is derived deterministically from the evaluator seed so
++    repeated calls with the same seed produce identical smoke results.
++
++    Adds small per-call Gaussian noise so the space looks realistic to
++    BO/GA/CMA-ES. Useful for local smoke testing; never use for real
++    results.
+     """
+ 
+-    OPTIMUM = np.array([0.6, 0.4, 0.5, 0.3, 0.5])
++    OPTIMUM_5D = np.array([0.6, 0.4, 0.5, 0.3, 0.5])
+ 
+-    def __init__(self, noise_std: float = 0.02, seed: int = 0):
++    def __init__(
++        self,
++        noise_std: float = 0.02,
++        seed: int = 0,
++        dimensionality: int = 5,
++    ):
+         self._rng = np.random.default_rng(seed)
+         self.noise_std = noise_std
+         self.evaluations_count = 0
++        self.dimensionality = int(dimensionality)
++        if self.dimensionality == 5:
++            self._optimum = self.OPTIMUM_5D
++        else:
++            # Deterministic optimum from the evaluator seed so smoke tests
++            # are reproducible across runs at the same seed+dim.
++            opt_rng = np.random.default_rng(seed + 17 * self.dimensionality)
++            self._optimum = opt_rng.uniform(0.2, 0.8, size=self.dimensionality)
+ 
+     def __call__(self, chromosome: RewardWeightChromosome) -> FitnessResult:
+         self.evaluations_count += 1
+         x = np.asarray(chromosome.to_array(), dtype=float)
+-        distance = float(np.linalg.norm(x - self.OPTIMUM))
+-        base = max(0.0, 1.0 - distance / np.sqrt(len(self.OPTIMUM)))
++        if x.shape[0] != self._optimum.shape[0]:
++            raise ValueError(
++                f"MockEvaluator dimensionality mismatch: chromosome has {x.shape[0]} "
++                f"genes, evaluator was built for {self._optimum.shape[0]}."
++            )
++        distance = float(np.linalg.norm(x - self._optimum))
++        base = max(0.0, 1.0 - distance / np.sqrt(len(self._optimum)))
+         noise = float(self._rng.normal(0.0, self.noise_std))
+         success_rate = float(np.clip(base + noise, 0.0, 1.0))
+ 
+diff --git a/exp1/sensory/__init__.py b/exp1/sensory/__init__.py
+index 04d8ed8..90764d7 100644
+--- a/exp1/sensory/__init__.py
++++ b/exp1/sensory/__init__.py
+@@ -1 +1,14 @@
+-"""sensory package."""
++"""Sensory-schedule package — vendored from exp-2, with exp-1 additions.
++
++See `schedule.py` and `wrapper.py` header comments for the exp-2 source
++commit SHA and drift policy.
++"""
++
++from .schedule import SensorySchedule
++from .wrapper import DevelopmentalObservationWrapper, StepCountingDevelopmentalWrapper
++
++__all__ = [
++    "SensorySchedule",
++    "DevelopmentalObservationWrapper",
++    "StepCountingDevelopmentalWrapper",
++]
+diff --git a/scripts/run_phase0_single.py b/scripts/run_phase0_single.py
+index c04c2be..c1b53a0 100644
+--- a/scripts/run_phase0_single.py
++++ b/scripts/run_phase0_single.py
+@@ -34,6 +34,8 @@ METHODS = [
+     "hand_tuned",
+ ]
+ 
++SPACES = ["reward_weights", "sensory_schedules"]
++
+ 
+ def _git_sha() -> str:
+     try:
+@@ -46,24 +48,52 @@ def _git_sha() -> str:
+         return "unknown"
+ 
+ 
+-def _make_evaluator(env_name: str, seed: int, training_episodes: int, eval_episodes: int,
+-                    max_steps: int, device: str):
++def _make_space(space_name: str):
++    if space_name == "reward_weights":
++        from exp1.design_spaces.reward_weights import RewardWeightSpace
++
++        return RewardWeightSpace()
++    if space_name == "sensory_schedules":
++        from exp1.design_spaces.sensory_schedules import SensoryScheduleSpace
++
++        return SensoryScheduleSpace()
++    raise ValueError(f"Unknown space: {space_name}")
++
++
++def _make_evaluator(env_name: str, space_name: str, seed: int,
++                    training_episodes: int, eval_episodes: int,
++                    max_steps: int, device: str, dimensionality: int):
+     if env_name == "mock":
+         from exp1.evaluation.mock import MockEvaluator
+ 
+-        return MockEvaluator(seed=seed), None
++        ev = MockEvaluator(seed=seed, dimensionality=dimensionality)
++        return ev, None
+     if env_name == "craftax":
+-        from exp1.evaluation.craftax import CraftaxEvaluator
+-
+-        ev = CraftaxEvaluator(
+-            variant=os.environ.get("CRAFTAX_VARIANT", "classic"),
+-            training_episodes=training_episodes,
+-            eval_episodes=eval_episodes,
+-            max_steps_per_episode=max_steps,
+-            device=device,
+-            verbose=False,
+-        )
+-        return ev, ev.close
++        if space_name == "reward_weights":
++            from exp1.evaluation.craftax import CraftaxEvaluator
++
++            ev = CraftaxEvaluator(
++                variant=os.environ.get("CRAFTAX_VARIANT", "classic"),
++                training_episodes=training_episodes,
++                eval_episodes=eval_episodes,
++                max_steps_per_episode=max_steps,
++                device=device,
++                verbose=False,
++            )
++            return ev, ev.close
++        if space_name == "sensory_schedules":
++            from exp1.evaluation.sensory import SensoryScheduleEvaluator
++
++            ev = SensoryScheduleEvaluator(
++                variant=os.environ.get("CRAFTAX_VARIANT", "classic"),
++                training_episodes=training_episodes,
++                eval_episodes=eval_episodes,
++                max_steps_per_episode=max_steps,
++                device=device,
++                verbose=False,
++            )
++            return ev, ev.close
++        raise ValueError(f"Unknown space for craftax env: {space_name}")
+     raise ValueError(f"Unknown env: {env_name}")
+ 
+ 
+@@ -72,6 +102,9 @@ def main() -> int:
+     parser.add_argument("--method", required=True, choices=METHODS)
+     parser.add_argument("--seed", type=int, default=42)
+     parser.add_argument("--env", choices=["mock", "craftax"], default="mock")
++    parser.add_argument("--space", choices=SPACES, default="reward_weights",
++                        help="Design space: reward_weights (Phase 1, 5-D) or "
++                             "sensory_schedules (Phase 2, 13-D).")
+     parser.add_argument("--budget", type=int, default=12,
+                         help="Total evaluations for search methods; ignored for fixed methods.")
+     parser.add_argument("--training-episodes", type=int, default=5,
+@@ -102,15 +135,18 @@ def main() -> int:
+ 
+     seed_dir.mkdir(parents=True, exist_ok=True)
+ 
+-    from exp1.design_spaces.reward_weights import RewardWeightSpace
+-
+-    space = RewardWeightSpace()
++    space = _make_space(args.space)
+     eval_fn, teardown = _make_evaluator(
+-        args.env, args.seed, args.training_episodes, args.eval_episodes,
++        args.env, args.space, args.seed,
++        args.training_episodes, args.eval_episodes,
+         args.max_steps, args.device,
++        dimensionality=space.dimensionality,
+     )
+ 
+-    print(f"[run] method={args.method} seed={args.seed} env={args.env} budget={args.budget}")
++    print(
++        f"[run] method={args.method} space={args.space} seed={args.seed} "
++        f"env={args.env} budget={args.budget}"
++    )
+     started_at = datetime.now(timezone.utc).isoformat()
+ 
+     wandb_run = None
+@@ -156,6 +192,7 @@ def main() -> int:
+ 
+     payload = result.to_dict()
+     payload["environment"] = args.env
++    payload["space"] = args.space
+     payload["started_at"] = started_at
+     payload["ended_at"] = ended_at
+     payload["hostname"] = socket.gethostname()
+diff --git a/tests/test_optimizers.py b/tests/test_optimizers.py
+index c897a3f..eaf60d8 100644
+--- a/tests/test_optimizers.py
++++ b/tests/test_optimizers.py
+@@ -1,4 +1,4 @@
+-"""Phase 0 exit gate: all 7 implemented optimizers import cleanly with an optimize() entry.
++"""Phase 0 exit gate: all 7 implemented optimizers run end-to-end on both design spaces.
+ 
+ PBT is deferred to Tier 2 per PLAN.md §4 and §Tier 1/2/3 cut points.
+ """
+@@ -6,6 +6,10 @@ import importlib
+ 
+ import pytest
+ 
++from exp1.design_spaces.reward_weights import RewardWeightSpace
++from exp1.design_spaces.sensory_schedules import SensoryScheduleSpace
++from exp1.evaluation.mock import MockEvaluator
++
+ OPTIMIZERS = [
+     "ga",
+     "random_search",
+@@ -16,8 +20,73 @@ OPTIMIZERS = [
+     "hand_tuned",
+ ]
+ 
++SPACES = [
++    ("reward_weights", RewardWeightSpace),
++    ("sensory_schedules", SensoryScheduleSpace),
++]
++
+ 
+ @pytest.mark.parametrize("name", OPTIMIZERS)
+ def test_optimizer_module_imports(name):
+     mod = importlib.import_module(f"exp1.baselines.{name}")
+     assert hasattr(mod, "optimize"), f"exp1.baselines.{name} must expose optimize()"
++
++
++@pytest.mark.parametrize("space_name,space_cls", SPACES)
++@pytest.mark.parametrize("name", OPTIMIZERS)
++def test_optimizer_runs_on_space(name, space_name, space_cls):
++    """Smoke: each optimizer completes a tiny budget against a MockEvaluator.
++
++    Covers both design spaces so Phase 2's 13-gene sensory space exercises
++    the same contracts (gene_configs, sample/decode/encode, fixed_chromosome)
++    that Phase 1 validated for the 5-gene reward-weight space.
++    """
++    space = space_cls()
++    assert space.dimensionality > 0
++
++    # Budget sized so CMA-ES's default popsize (4 + floor(3 ln d)) fits in one
++    # generation at both d=5 (popsize=8) and d=13 (popsize=11). Smaller budgets
++    # cause pycma's tell() to fail with fewer solutions than µ. GA clamps
++    # population_size to budget, so a budget of 16 still finishes quickly.
++    budget = 16
++    eval_fn = MockEvaluator(seed=0, dimensionality=space.dimensionality)
++
++    module = importlib.import_module(f"exp1.baselines.{name}")
++    result = module.optimize(eval_fn, space, budget=budget, seed=42)
++
++    assert result.best_chromosome is not None
++    assert result.n_evaluations >= 1
++    # RewardWeightChromosome is the generic container for both spaces.
++    genes = result.best_chromosome.to_array()
++    assert len(genes) == space.dimensionality
++
++
++@pytest.mark.parametrize("space_name,space_cls", SPACES)
++@pytest.mark.parametrize(
++    "fixed_name", ["extrinsic_only", "uniform", "hand_tuned"]
++)
++def test_fixed_baselines_resolve_on_both_spaces(fixed_name, space_name, space_cls):
++    """Each space must provide its own fixed-baseline chromosome without crashing.
++
++    This guards against the regression where exp-0's `get_fixed_chromosome`
++    raises `ValueError: Unknown gene name` on sensory space (reward-weight
++    names don't exist there).
++    """
++    space = space_cls()
++    chromo = space.fixed_chromosome(fixed_name)
++    assert chromo is not None
++    assert len(chromo.to_array()) == space.dimensionality
++
++
++def test_sensory_materialize_produces_valid_schedule():
++    """Sensory space must decode a chromosome into a usable `SensorySchedule`."""
++    import numpy as np
++
++    space = SensoryScheduleSpace()
++    rng = np.random.default_rng(0)
++    chromo = space.sample(rng)
++    schedule = space.materialize(chromo)
++    # 4 fidelity components at any progress, all finite.
++    fid = schedule.get_fidelity(0.5)
++    for key in ["blur_sigma", "resolution", "fov_pct", "color_alpha"]:
++        assert np.isfinite(fid[key]), f"{key} not finite at p=0.5"

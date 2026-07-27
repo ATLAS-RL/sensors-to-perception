@@ -1,0 +1,42 @@
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Virtual environment
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Outputs
+outputs/
+tmp/
+
+# pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Ruff
+.ruff_cache/
+
+# WandB
+wandb/
+
+# OS
+.DS_Store
+
+# Campaign runtime artifacts — useful for live debugging but bloat the repo
+# (tqdm progress bars, log rotation). The authoritative per-seed metrics
+# live in seeds/<cond>_seed_<NNNN>/results.json + metadata.json; campaign
+# narrative lives in run.md.
+runs/*/task-logs/
+

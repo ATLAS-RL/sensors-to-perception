@@ -1,0 +1,162 @@
+# Sensors to Perception
+
+Code, configurations, and raw per-seed results behind the MSc thesis *From Sensors to Perception:
+Prescription, Search, and the Winner's Curse in Pixel-Based Reinforcement Learning*.
+
+Eight studies ask whether training-time configuration changes — to what an agent sees, or to what it
+is rewarded for — reliably improve a pixel-based reinforcement-learning agent. A ninth cross-cutting
+thread asks a harder question: **when a search says it found an improvement, does the improvement
+survive being measured again?**
+
+## The headline finding
+
+**No configuration intervention tested here established a reliable mean improvement under its
+surviving comparison and gate.** Fresh-run reassessment repeatedly reduced selected estimates and
+changed illustrative rankings.
+
+That is the result, not a failure to find one. The interesting content is in *how* the positives
+dissolved:
+
+- A prescribed foveation geometry looked like +19.5 pp at n=6, +10.8 pp at n=18, and **+6.06 pp at
+  the registered n=36 — failing both pre-registered thresholds** (Holm *p* = 0.399). Transferred to
+  a second environment, it produced −1.1 pp (*p* = 0.98).
+- Reward-weight search lost to **not searching**: a fixed extrinsic-only reward beat every one of
+  four black-box optimisers after fresh-run reevaluation, and the four searchers were a statistical
+  tie beneath it. The same point ordering appeared under an 18-D joint reward × perception search,
+  but the registered matched test was not evaluable and no unmatched contrast survived correction.
+- A learned soft-attention mask, given only a bandwidth bottleneck, **did not discover foveation**.
+  The unmodified pixel baseline beat every masked condition by at least 20 pp across six orders of
+  magnitude of bottleneck strength.
+- Two published-looking "floor-lifting" effects turned out to be a **statistical artefact**. The
+  statistic correlated a baseline score with a delta computed from that same baseline; its null
+  expectation is about −0.71, so the effect was what noise alone produces. Both were retracted, and
+  the retractions are documented in place.
+
+## Map: strand → directory
+
+| Strand | Directory | What it varies |
+|---|---|---|
+| A — Reward design | [`experiments/strand-a-reward/`](experiments/strand-a-reward/) | Intrinsic reward weights, compared across four searchers and three fixed baselines in two design spaces |
+| B.1 — Prescribed foveation | [`experiments/strand-b1-prescribed/`](experiments/strand-b1-prescribed/) | Hand-designed foveal blur around a learned gaze point |
+| B.1 — Cross-environment | [`experiments/strand-b1-crossenv/`](experiments/strand-b1-crossenv/) | The same geometry, transferred Craftax → Crafter |
+| B.2 — Emergent foveation | [`experiments/strand-b2-emergent/`](experiments/strand-b2-emergent/) | A learned soft mask under a bandwidth bottleneck |
+| B.3 — Sensory curricula | [`experiments/strand-b3-sensory/`](experiments/strand-b3-sensory/) | Progressive sharpening of degraded early input |
+| B.4 — Frequency scaffolding | [`experiments/strand-b4-cfs/`](experiments/strand-b4-cfs/) | DCT band-pass input + receptive-field growth |
+| C — Coevolution | [`experiments/strand-c-coevo/`](experiments/strand-c-coevo/) | Reward weights and sensory schedules searched jointly in 18-D |
+| T — Winner's-curse reevaluation | [`experiments/thread-t-reeval/`](experiments/thread-t-reeval/) | The paired-offset protocol itself, across 5 substrates |
+
+Supporting directories: [`common/`](common/) holds shared utilities (plotting, statistics, run
+paths, canonical seed lists); [`tools/odysseus/`](tools/odysseus/) is the job dispatcher that
+scheduled the campaigns; [`analysis/strand-b1/`](analysis/strand-b1/) holds the B.1 per-seed data
+and the script that recomputes its statistics;
+[`analysis/compute-manifest/`](analysis/compute-manifest/) rebuilds the thesis compute table by
+walking every study's per-seed and search records;
+[`analysis/transform-overhead/`](analysis/transform-overhead/) rebuilds the per-step transform-cost
+table; and [`analysis/figure-data/`](analysis/figure-data/) holds checked-in tabular inputs behind
+figures and evidence-state checks. [`scripts/`](scripts/) carries two complementary release
+validators: `verify_snapshot.sh` checks source-export faithfulness, while
+`verify_thesis_inputs.py` checks the thesis inputs explicitly enumerated in its coverage
+manifests, including minimum record scales and three final-audit files. It cannot detect an
+unenumerated thesis input.
+
+Every experiment directory has its own `README.md` with that study's canonical result, audit
+findings, and superseded states.
+
+## Reproduction tiers
+
+**Tier 1 — recompute the B.1 statistics from cached data.** Minutes, no GPU.
+
+```bash
+cd analysis/strand-b1 && python3 perrung_stats.py
+```
+
+Recomputes the registered 36/36 H1 result, the n=126 sensitivity, the fresh-120
+prescribed-versus-learned contrast, and the sign tests, cross-checking all 21 values against the
+shipped evidence ledger.
+
+**Tier 1b — rebuild the thesis compute manifest.** Seconds, no GPU.
+
+```bash
+cd analysis/compute-manifest && python3 build_compute_manifest.py
+```
+
+Walks the per-seed trees and outer-loop search records across every study and reprints the current
+thesis compute-manifest table: all ten rows, the total, and the Strand A inner-loop cost model.
+
+**Tier 1c — rebuild the transform-overhead table.** Seconds, no GPU.
+
+```bash
+cd analysis/transform-overhead && python3 build_transform_overhead.py
+```
+
+Measures the per-step wall-clock cost of each perception transform from the same per-seed records,
+grouped by worker so the two machines' different clocks are never pooled, and reprints the thesis
+transform-overhead table.
+
+**Tier 2 — one headline retrain.** About 10 minutes on a consumer GPU.
+
+```bash
+cd experiments/thread-t-reeval && pip install -e . && python scripts/quick_test.py
+```
+
+Retrains a fresh agent with the search-winning reward weights and prints the paired gap between
+search-phase fitness and fresh-run fitness — one draw from the winner's-curse distribution.
+
+**Tier 3 — full retraining.** The source trees and retained campaign records are bundled, but a
+one-click rerun of the complete programme is not. The accounted programme used about 1,706
+cumulative compute-hours, mixing GPU and CPU wall time, across a two-worker RTX 3090 fleet. Most
+studies retain resolved configurations, lockfiles, and per-seed
+metadata in `runs/`. Strand A's cross-space study instead retains its outer-loop records under
+`tmp/`, and Strand C combines campaign narratives in `runs/` with its complete per-trial records
+under `tmp/`. [`PROVENANCE.md`](PROVENANCE.md) maps each exception. Thread T's README gives the
+compatibility mapping needed by its aggregation scripts.
+
+## Installing
+
+Each experiment installs independently from its own directory:
+
+```bash
+cd experiments/strand-b1-prescribed
+uv sync --all-extras
+```
+
+`uv` reads each experiment's `[tool.uv.sources]` table and resolves `atlas-commons` to the in-repo
+[`common/`](common/) tree, so no external or private dependency is needed. Plain
+`pip install -e .` does not read that table; a pip-only installation must install the appropriate
+in-repo sibling dependencies first. Training requires PyTorch and a CUDA-matched JAX for the
+Craftax backend; the analysis layer runs CPU-only.
+
+## What is here, and what is not
+
+This is a curated snapshot assembled from nine private study repositories at fixed commits, plus
+the pinned shared-utilities and dispatcher and the release-native analysis adaptations listed in
+[`PROVENANCE.md`](PROVENANCE.md). It includes all surviving raw per-seed records and documents the
+historical campaigns that retained only summary or results-only forms. At this release state the
+tracked payload contains 5,782 files, because several thesis tables are computed by walking those
+trees and a reproducibility claim that cannot be checked is not worth much.
+
+It excludes post-thesis work, unsubmitted manuscripts, and third-party PDFs.
+
+Three things worth knowing before reading:
+
+1. **Historical documents are frozen.** `runs/*/run.md` campaign narratives and `PLAN.md` documents
+   are contemporaneous records, left exactly as written. Some cite an earlier working title for the
+   thesis, name internal GPU workers, or link to repositories that are not published. Tidying them
+   would falsify the audit trail.
+2. **The unflattering material was kept on purpose.** Retracted statistics, superseded result
+   states, and a search that optimised the wrong objective are documented in the relevant
+   `README.md` rather than quietly dropped.
+3. **Some evidence was recovered after the first publish.** Four trees the thesis cites had been
+   left untracked in their development repositories, so the initial snapshot silently omitted
+   them. They include 277 per-seed metric pairs behind Strand B.1's registered result and Strand
+   C's per-trial phase records, the sole input to every reported Strand C table. They ship now, and
+   `scripts/verify_thesis_inputs.py` now guards the recovered paths explicitly listed in its
+   coverage manifests; additions still require the manifests to be updated. See
+   [`PROVENANCE.md`](PROVENANCE.md) under "Recovered payload".
+
+Full detail: [`PROVENANCE.md`](PROVENANCE.md) for sources, commits, and every declared patch;
+[`PRESERVED.md`](PRESERVED.md) for the claim-by-claim record of what was relocated and where.
+
+## Licence
+
+MIT. See [`LICENSE`](LICENSE).

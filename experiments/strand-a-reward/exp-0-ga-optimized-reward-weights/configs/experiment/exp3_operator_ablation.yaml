@@ -1,0 +1,44 @@
+# Experiment 3: GA Operator Ablation (7 configs × 5 seeds)
+experiment:
+  name: "exp3_operator_ablation"
+  output_dir: "/Users/ivantha/workspace/atlas-rl/exp-0-ga-optimized-reward-weights/tmp/exp3"
+  seeds: [42, 123, 456, 789, 1337]
+
+ga_defaults:
+  population_size: 12
+  elite_size: 2
+  generations: 30
+  crossover_prob: 0.7
+  mutation_prob: 0.3
+  tournament_size: 3
+  mutation_sigma: 0.1
+
+variants:
+  default:
+    selection: "tournament"
+    crossover: "uniform"
+    mutation: "gaussian"
+  roulette_sel:
+    selection: "roulette"
+    crossover: "uniform"
+    mutation: "gaussian"
+  rank_sel:
+    selection: "rank"
+    crossover: "uniform"
+    mutation: "gaussian"
+  one_point_cx:
+    selection: "tournament"
+    crossover: "one_point"
+    mutation: "gaussian"
+  blend_cx:
+    selection: "tournament"
+    crossover: "blend"
+    mutation: "gaussian"
+  polynomial_mut:
+    selection: "tournament"
+    crossover: "uniform"
+    mutation: "polynomial"
+  adaptive_mut:
+    selection: "tournament"
+    crossover: "uniform"
+    mutation: "adaptive"

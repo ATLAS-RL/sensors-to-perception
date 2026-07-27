@@ -1,0 +1,45 @@
+{% if not rows %}
+  <p class="muted">no running tasks</p>
+{% else %}
+<table class="tasks">
+  <thead><tr>
+    <th class="sel"><input type="checkbox" class="select-all" data-section="running"></th>
+    <th>id</th><th>project</th><th>worker</th><th>try</th>
+    <th>elapsed</th><th>progress</th><th>ETA</th><th></th>
+  </tr></thead>
+  <tbody>
+  {% for row in rows %}
+    {% set t = row.task %}
+    {% set p = row.progress %}
+    <tr>
+      <td class="sel"><input type="checkbox" class="row-select" data-section="running" name="task_ids" value="{{ t.id }}" form="bulk-form"></td>
+      <td>
+        {% if t.frozen %}<span class="badge frozen" title="frozen at {{ t.frozen_at or '' }}">❄ frozen</span>{% endif %}
+        <a href="/tasks/{{ t.id }}">{{ t.id }}</a>
+        {% if t.name %}<div class="task-name muted">{{ t.name }}</div>{% endif %}
+        {% if t.description %}<div class="task-description">{{ t.description }}</div>{% endif %}
+      </td>
+      <td>{{ t.project }}</td>
+      <td>{{ t.worker }}</td>
+      <td>{{ t.attempts + 1 }}</td>
+      <td>{{ p.elapsed }}</td>
+      <td class="progress-cell{% if p.is_stale %} stale{% endif %}">
+        {% if p.percent is not none %}
+          <progress max="100" value="{{ p.percent }}"></progress>
+          <span class="progress-text">{{ p.progress_text }} <span class="progress-pct">{{ p.percent_str }}</span></span>
+        {% else %}
+          —
+        {% endif %}
+      </td>
+      <td>{{ p.eta }}</td>
+      <td>
+        <a href="/tasks/{{ t.id }}">log</a>
+        {% if t.wandb_run_url %}
+          &middot; <a href="{{ t.wandb_run_url }}" target="_blank" rel="noopener" title="open WandB run">W</a>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}

@@ -1,0 +1,161 @@
+{
+  "method": "ga",
+  "seed": 42,
+  "best_chromosome": {
+    "genes": [
+      0.9283295201740922,
+      0.23903774754230767,
+      0.39755145418569254,
+      0.3372454543504244,
+      0.3923969133863243
+    ],
+    "gene_configs": [
+      {
+        "name": "curiosity_weight",
+        "min_scaled": 0.0,
+        "max_scaled": 2.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "exploration_bonus",
+        "min_scaled": 0.0,
+        "max_scaled": 1.0,
+        "initial_mean": 0.3,
+        "initial_std": 0.15
+      },
+      {
+        "name": "skill_completion_bonus",
+        "min_scaled": 0.0,
+        "max_scaled": 5.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "death_penalty_scale",
+        "min_scaled": 0.0,
+        "max_scaled": 10.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "action_entropy_weight",
+        "min_scaled": 0.0,
+        "max_scaled": 0.1,
+        "initial_mean": 0.3,
+        "initial_std": 0.15
+      }
+    ],
+    "fitness": [
+      0.2915001687012938
+    ],
+    "scaled_weights": {
+      "curiosity_weight": 1.8566590403481844,
+      "exploration_bonus": 0.23903774754230767,
+      "skill_completion_bonus": 1.9877572709284628,
+      "death_penalty_scale": 3.372454543504244,
+      "action_entropy_weight": 0.039239691338632435
+    }
+  },
+  "best_fitness": 0.2915001687012938,
+  "best_fitness_result": {
+    "success_rate": 0.0,
+    "efficiency": 0.47916666666666663,
+    "average_reward": 0.492500562337646,
+    "episodes_completed": 3,
+    "total_steps": 575,
+    "extra_metrics": {
+      "average_loss": 0.0,
+      "average_td_error": 0.0,
+      "average_episode_length": 191.66666666666666,
+      "extrinsic": -0.6000000089406967,
+      "intrinsic": -154.82756304524142
+    }
+  },
+  "n_evaluations": 12,
+  "wall_time_s": 27.863215730001684,
+  "history": [
+    {
+      "i": 1,
+      "fitness": 0.19037500358893383,
+      "success_rate": 0.0
+    },
+    {
+      "i": 2,
+      "fitness": 0.2653751984111541,
+      "success_rate": 0.0
+    },
+    {
+      "i": 3,
+      "fitness": 0.24812503850026213,
+      "success_rate": 0.0
+    },
+    {
+      "i": 4,
+      "fitness": 0.25112556936567765,
+      "success_rate": 0.0
+    },
+    {
+      "i": 5,
+      "fitness": 0.2712501184802941,
+      "success_rate": 0.0
+    },
+    {
+      "i": 6,
+      "fitness": 0.26000039989132473,
+      "success_rate": 0.0
+    },
+    {
+      "i": 7,
+      "fitness": 0.2915001687012938,
+      "success_rate": 0.0
+    },
+    {
+      "i": 8,
+      "fitness": 0.26412519841115406,
+      "success_rate": 0.0
+    },
+    {
+      "i": 9,
+      "fitness": 0.2783750210765125,
+      "success_rate": 0.0
+    },
+    {
+      "i": 10,
+      "fitness": 0.24287519841115407,
+      "success_rate": 0.0
+    },
+    {
+      "i": 11,
+      "fitness": 0.2066255693656776,
+      "success_rate": 0.0
+    },
+    {
+      "i": 12,
+      "fitness": 0.23899999977224404,
+      "success_rate": 0.0
+    }
+  ],
+  "extra": {
+    "population_size": 12,
+    "generations": 1,
+    "elite_size": 2
+  },
+  "environment": "craftax",
+  "started_at": "2026-04-13T22:03:00.900951+00:00",
+  "ended_at": "2026-04-13T22:03:28.835240+00:00",
+  "hostname": "ivantha-worker-1",
+  "git_sha": "9181004c00ab978f562454135d893b81bd4e12ae",
+  "args": {
+    "method": "ga",
+    "seed": 42,
+    "env": "craftax",
+    "budget": 12,
+    "training_episodes": 5,
+    "eval_episodes": 3,
+    "max_steps": 200,
+    "device": "cuda",
+    "output_dir": "tmp/phase0-smoke",
+    "force": false
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "seed": 789,
+  "method": "fixed_uniform",
+  "best_chromosome": {
+    "genes": [
+      0.5,
+      1.0,
+      0.2,
+      0.1,
+      1.0
+    ],
+    "gene_configs": [
+      {
+        "name": "curiosity_weight",
+        "min_scaled": 0.0,
+        "max_scaled": 2.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "exploration_bonus",
+        "min_scaled": 0.0,
+        "max_scaled": 1.0,
+        "initial_mean": 0.3,
+        "initial_std": 0.15
+      },
+      {
+        "name": "skill_completion_bonus",
+        "min_scaled": 0.0,
+        "max_scaled": 5.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "death_penalty_scale",
+        "min_scaled": 0.0,
+        "max_scaled": 10.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "action_entropy_weight",
+        "min_scaled": 0.0,
+        "max_scaled": 0.1,
+        "initial_mean": 0.3,
+        "initial_std": 0.15
+      }
+    ],
+    "fitness": null,
+    "scaled_weights": {
+      "curiosity_weight": 1.0,
+      "exploration_bonus": 1.0,
+      "skill_completion_bonus": 1.0,
+      "death_penalty_scale": 1.0,
+      "action_entropy_weight": 0.1
+    }
+  },
+  "best_fitness": 0.5711801177692111,
+  "best_fitness_result": {
+    "success_rate": 0.4125,
+    "efficiency": 0.8561212121212121,
+    "average_reward": 0.49781251377615854,
+    "episodes_completed": 80,
+    "total_steps": 13434,
+    "extra_metrics": {
+      "average_loss": 0.7337678631510534,
+      "average_td_error": 0.5732233759928757,
+      "average_episode_length": 167.925,
+      "extrinsic": -0.1750000144354999,
+      "intrinsic": 246.2864628245557
+    }
+  },
+  "wall_time": 135.08621906099143,
+  "n_evaluations": 1,
+  "generation_stats": null,
+  "all_fitnesses": [
+    0.5711801177692111
+  ]
+}

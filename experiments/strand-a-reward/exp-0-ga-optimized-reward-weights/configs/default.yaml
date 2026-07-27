@@ -1,0 +1,47 @@
+# Main Hydra configuration for GA Reward Weight Experiments
+
+defaults:
+  - agent: dqn
+  - ga: default
+  - reward: intrinsic
+  - task: craftax_classic
+  - _self_
+
+# Experiment settings
+experiment:
+  name: ga_reward_optimization
+  seed: 42
+  device: auto
+  num_gpus: 1
+  output_dir: tmp/${experiment.name}/${now:%Y-%m-%d_%H-%M-%S}
+
+# Training settings
+training:
+  total_timesteps: 200000
+  episodes_per_eval: 80
+  max_steps_per_episode: 500
+  eval_frequency: 10000
+  checkpoint_frequency: 25000
+
+# Logging settings
+logging:
+  use_tensorboard: true
+  use_wandb: true
+  wandb_project: ga-reward-weights-exp
+  wandb_entity: null
+  wandb_notes: null
+  wandb_tags: []
+  log_frequency: 200
+
+# Parallel evaluation settings
+parallel:
+  num_workers: 6
+  worker_gpus: []
+  queue_timeout: 3600
+
+hydra:
+  run:
+    dir: ${experiment.output_dir}
+  sweep:
+    dir: ${experiment.output_dir}
+    subdir: ${hydra.job.num}

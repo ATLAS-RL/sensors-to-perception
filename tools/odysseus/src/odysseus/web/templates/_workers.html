@@ -1,0 +1,60 @@
+<table class="workers">
+  <thead><tr><th>worker</th><th>health</th><th>gpu</th><th>cpu temp</th><th>gpu temp</th><th>vram</th><th>slots</th><th></th></tr></thead>
+  <tbody>
+  {% for w in workers %}
+    {% set s = statuses[w.name] %}
+    {% set slots = slots_by_worker.get(w.name, 0) %}
+    {% set h = health.get(w.name, 'down') %}
+    {% set is_paused = paused.get(w.name, False) if paused is defined else False %}
+    {% set cpu_over = s.cpu_temp is not none and s.cpu_temp >= w.max_cpu_temp_c %}
+    {% set gpu_over = s.gpu_temp is not none and s.gpu_temp >= w.max_gpu_temp_c %}
+    {% set cpu_warn = s.cpu_temp is not none and s.cpu_temp >= (w.max_cpu_temp_c - 5) %}
+    {% set gpu_warn = s.gpu_temp is not none and s.gpu_temp >= (w.max_gpu_temp_c - 5) %}
+    <tr class="{{ 'offline' if h == 'down' else '' }}">
+      <td><a href="/workers/{{ w.name }}">{{ w.name }}</a></td>
+      <td>
+        <span class="pill pill-{{ h }}">{{ h|upper }}</span>
+        {% if is_paused %}
+          <span class="pill pill-paused" title="admissions paused for this worker">PAUSED</span>
+        {% endif %}
+        {% if cpu_over or gpu_over %}
+          <span class="pill pill-throttled" title="thermal throttle — new tasks paused until temp drops">THROTTLED</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if s.gpu_util is not none %}
+          <span class="bar"><span style="width: {{ s.gpu_util }}%"></span></span>
+          {{ '%.0f' % s.gpu_util }}%
+        {% else %}—{% endif %}
+      </td>
+      <td class="{{ 'hot' if cpu_warn else '' }}" title="max_cpu_temp_c = {{ '%.0f' % w.max_cpu_temp_c }}°C">
+        {% if s.cpu_temp is not none %}{{ '%.0f' % s.cpu_temp }}°{% else %}—{% endif %}
+      </td>
+      <td class="{{ 'hot' if gpu_warn else '' }}" title="max_gpu_temp_c = {{ '%.0f' % w.max_gpu_temp_c }}°C">
+        {% if s.gpu_temp is not none %}{{ '%.0f' % s.gpu_temp }}°{% else %}—{% endif %}
+      </td>
+      <td>
+        {% if s.gpu_mem_used_mb is not none and s.gpu_mem_total_mb %}
+          {{ s.gpu_mem_used_mb }} / {{ s.gpu_mem_total_mb }} MB
+        {% else %}—{% endif %}
+      </td>
+      <td>{{ slots }} / {{ w.max_per_worker }}</td>
+      <td>
+        {% if is_paused %}
+          <form method="post" action="/actions/resume-worker/{{ w.name }}" style="display:inline">
+            <button type="submit" title="resume admissions">resume</button>
+          </form>
+        {% else %}
+          <form method="post" action="/actions/pause-worker/{{ w.name }}" style="display:inline">
+            <button type="submit" title="stop new admissions; let in-flight finish">pause</button>
+          </form>
+          <form method="post" action="/actions/pause-worker/{{ w.name }}" style="display:inline">
+            <input type="hidden" name="evict" value="1">
+            <button type="submit" class="warn" title="pause and SIGTERM all in-flight tasks (kill-and-requeue)">pause + evict</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>

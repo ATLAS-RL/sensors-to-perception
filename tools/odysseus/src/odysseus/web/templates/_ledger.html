@@ -1,0 +1,43 @@
+<div class="ledger">
+  <h2 class="ledger-header">
+    GPU-hour ledger
+    <span class="muted">last {{ days }} day{% if days != 1 %}s{% endif %}</span>
+    <span class="muted">·</span>
+    <span class="muted">queue ETA</span>
+    {% if eta_seconds is none %}
+      <span class="muted" title="no historical median for any queued task's project">—</span>
+    {% else %}
+      <span>{{ fmt_seconds(eta_seconds) }}</span>
+    {% endif %}
+    <span class="muted">({{ queued_count }} queued, {{ running_count }} running, {{ n_workers }} slots)</span>
+  </h2>
+  <div class="ledger-cols">
+    <table class="ledger-table">
+      <thead><tr><th>project</th><th>GPU-h</th></tr></thead>
+      <tbody>
+      {% for project, hours in proj_rows %}
+        <tr>
+          <td>{{ project }}</td>
+          <td class="ledger-num">{{ '%.1f' % hours }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="2" class="muted">no completed runs in window</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <table class="ledger-table">
+      <thead><tr><th>active campaign</th><th>GPU-h</th><th>open</th></tr></thead>
+      <tbody>
+      {% for campaign, hours, open_count in camp_rows %}
+        <tr>
+          <td><a href="/?campaign={{ campaign }}">{{ campaign }}</a></td>
+          <td class="ledger-num">{{ '%.1f' % hours }}</td>
+          <td class="ledger-num">{{ open_count }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3" class="muted">no active campaigns</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,225 @@
+# Provenance
+
+This repository is a **curated snapshot**, not a working tree. Each directory below was exported
+from a separate private repository at a fixed commit using `git archive`, which yields exactly the
+tracked files at that commit — no history, no untracked state.
+
+This file records where every subtree came from, every deliberate deviation from a pristine export,
+and what was left out.
+
+`scripts/verify_snapshot.sh` re-derives each subtree from its source and checks that the only
+differences are the ones declared here.
+
+## Subtree provenance
+
+| Path in this repository | Source repository | Export commit | Thesis-cited pin | Pin type |
+|---|---|---|---|---|
+| `experiments/strand-a-reward/exp-0-ga-optimized-reward-weights/` | `exp-0-ga-optimized-reward-weights` | `192d91a` | `192d91a` | audited |
+| `experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/` | `exp-1-cross-space-optimizer-comparison` | `e8f6376` | `e8f6376` | audited |
+| `experiments/strand-b1-prescribed/` | `exp-3-foveated-vision` | `d103760` | `b071196` | canonical |
+| `experiments/strand-b1-crossenv/` | `exp-3-crafter-crossenv` | `6eabcd2` | `87047a5`, `eca6def` | producing |
+| `experiments/strand-b2-emergent/` | `exp-4-emergent-foveation` | `deaef49` | `deaef49` | audited |
+| `experiments/strand-b3-sensory/` | `exp-2-progressive-sensory-development` | `710b8bf` | `710b8bf` | canonical |
+| `experiments/strand-b4-cfs/` | `exp-6-cortical-frequency-scaffolding` | `c6e55b7` | `c6e55b7` | audited |
+| `experiments/strand-c-coevo/` | `exp-5-reward-sensory-coevolution` | `d9afe6c` | `d9afe6c` | audited |
+| `experiments/thread-t-reeval/` | `paired-offset-reevaluation` | `e865778` | `e865778` | released |
+| `common/` | `atlas-commons` | `8d46079` | — | shared utilities |
+| `tools/odysseus/` | `odysseus` | `0c3df22` | — | job dispatcher |
+| `analysis/strand-b1/` | `papers` (two files only) | `f33ee1b` | `f33ee1b` | analysis |
+
+**Pin types**, as the thesis defines them. A *producing* pin is recorded in the campaign or
+canonical release. An *audited* pin identifies the clean source state the thesis appendix was
+checked against — it is not proof that every historical run used that commit. *Canonical*,
+*released*, and *analysis* identify a named result-bearing release or analysis state.
+
+### Where the export commit differs from the thesis pin
+
+Seven of nine experiment subtrees were exported at exactly the commit the thesis cites. Two differ:
+
+**`experiments/strand-b1-prescribed/`** — exported at `d103760`, thesis cites `b071196`. The three
+intervening commits are: a package rename from `src/` to `exp3/`, an agent-instructions commit
+(since stripped), and an unrelated negative-result autopsy document. The rename is
+behaviour-preserving.
+
+**`experiments/strand-b1-crossenv/`** — exported at `6eabcd2`, thesis cites `87047a5` and `eca6def`.
+The four intervening commits are: the same `src/` → `exp3/` rename, a hatchling packaging migration,
+an agent-instructions commit (stripped), and a documentation commit recording the audit-F3
+corrected-centre campaign results. **`eca6def` is an ancestor of `87047a5`**, verified, so this
+single export covers both pinned arms.
+
+The later commit was exported in both cases so that every subtree in this release ships the same
+`expN/` package-naming convention. A reader trying to run the code benefits from that consistency
+more than from byte-matching a commit they cannot fetch anyway.
+
+## Declared patches
+
+Beyond the removals and recovered payload described below, twenty-one exported files were modified
+after export: eight `pyproject.toml` dependency declarations, nine experiment `README.md` files
+rewritten for external readers, and four `.gitignore` files narrowed to admit recovered evidence.
+The release-native Strand A umbrella README was added rather than exported. The snapshot verifier
+recognises these classes separately and rejects every undeclared difference.
+
+### Why this was necessary
+
+Five experiments declared:
+
+```toml
+"atlas-commons @ git+https://github.com/ATLAS-RL/atlas-commons.git@v0.4.0",
+```
+
+That repository is **private**. Anyone cloning this release and running `pip install -e .` would hit
+an authentication failure. Three more experiments used relative path sources such as
+`path = "../atlas-commons"`, which no longer resolve once each experiment sits under a strand
+directory.
+
+### The patches
+
+`common/` sits at the repository root. Experiments directly under `experiments/` are two levels
+deep; the two Strand A experiments are three levels deep.
+
+| File | Before | After |
+|---|---|---|
+| `experiments/strand-a-reward/exp-0-ga-optimized-reward-weights/pyproject.toml` | `atlas-commons = { path = "../atlas-commons", editable = true }` | `atlas-commons = { path = "../../../common", editable = true }` |
+| `experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/pyproject.toml` | `atlas-commons = { path = "../atlas-commons", editable = true }` | `atlas-commons = { path = "../../../common", editable = true }` |
+| `experiments/strand-c-coevo/pyproject.toml` | `atlas-commons = { path = "../atlas-commons", editable = true }` | `atlas-commons = { path = "../../common", editable = true }` |
+| `experiments/strand-c-coevo/pyproject.toml` | `exp-0-ga-optimized-reward-weights = { path = "../exp-0-ga-optimized-reward-weights", editable = true }` | `exp-0-ga-optimized-reward-weights = { path = "../strand-a-reward/exp-0-ga-optimized-reward-weights", editable = true }` |
+| `experiments/strand-b1-prescribed/pyproject.toml` | `"atlas-commons @ git+https://github.com/ATLAS-RL/atlas-commons.git@v0.4.0",` | `"atlas-commons>=0.4.0",` plus a `[tool.uv.sources]` entry pointing at `../../common` |
+| `experiments/strand-b1-crossenv/pyproject.toml` | same | same |
+| `experiments/strand-b2-emergent/pyproject.toml` | same | same |
+| `experiments/strand-b3-sensory/pyproject.toml` | same | same |
+| `experiments/strand-b4-cfs/pyproject.toml` | same | same |
+
+`exp-1`'s reference to `../exp-0-ga-optimized-reward-weights` was **not** patched. Both Strand A
+directories keep their original repository names, so that path resolves natively.
+
+## Curation
+
+**Removed from every subtree:** `CLAUDE.md` and `AGENTS.md`. These were internal instructions for an
+AI coding assistant, addressed to a tool rather than a reader, and referencing repositories that are
+not published. Their substantive research content — audit findings, canonical results, superseded
+result states — was relocated into the per-experiment `README.md` files. See
+[`PRESERVED.md`](PRESERVED.md) for the claim-by-claim mapping.
+
+**Rewritten:** the nine source experiment `README.md` files, which previously linked to the
+removed `CLAUDE.md` files and in two cases cited a superseded thesis title. The release-native
+`experiments/strand-a-reward/README.md` was added above the two exported Strand A subtrees to
+explain their relationship.
+
+**Retained verbatim:** everything else, including all `runs/` trees, per-seed results, campaign
+`run.md` narratives, `PLAN.md` documents, resolved configurations, and lockfiles.
+
+## Recovered payload
+
+A `git archive` export carries only files the source repository **tracked**. Four trees that the
+thesis cites as evidence were untracked there, so the published snapshot did not contain
+them, and `verify_snapshot.sh` passed anyway: it compares the release against that same export, so
+it was structurally blind to the omission. They were recovered from the source working trees and
+now ship. Each corresponding release `.gitignore` was narrowed accordingly, which accounts for the
+four `.gitignore` modifications in the twenty-one-file deviation set above.
+
+| Recovered | Files | Was excluded by | Why it is needed |
+|---|---|---|---|
+| `experiments/strand-b1-prescribed/runs/**/seeds/*/{metadata,results}.json` | 554 | `runs/*/**/seeds/` | Per-seed evidence behind Strand B.1's registered H1 result, and the walked input to its two compute-manifest rows. |
+| `experiments/strand-b2-emergent/runs/**/seeds/*/{metadata,results}.json` | 240 | `runs/*/**/seeds/` | Per-seed evidence for Strand B.2 and its compute-manifest row. |
+| `experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/tmp/**/*.json` | 254 | `tmp/` | Outer-loop search records. This study writes no per-seed directories, so these are the *sole* input to its compute-manifest row. |
+| `experiments/strand-b1-prescribed/tmp/phase3/commands.txt` | 1 | `tmp/` | The 30 emitted Phase-3 commands, named by the thesis as part of B.1's surviving reproducibility record. |
+| `experiments/strand-c-coevo/tmp/` | 543 | `tmp/` | Per-trial phase records. This study's `runs/` tree carries campaign narratives only, so these are the *sole* input to every reported Strand C table. |
+
+The Strand C recovery was found the same way the first three were, and later: building the thesis
+table that maps each reported result table to its producing campaign is what surfaced it. Until
+then `experiments/strand-c-coevo/runs/` held seven `run.md` files and nothing else, and
+`verify_thesis_inputs.py` passed because it asserted nothing about Strand C. The release had also
+been shipping `experiments/strand-c-coevo/scripts/analyze_h3_power.py`, which the thesis cites and
+which defaults to `--phase1-dir tmp/phase1`: a script a reader could read but not run. Both are
+fixed here, and the coverage script now carries a Strand C entry so the gap cannot silently reopen.
+
+Selection is stated per tree so it is auditable. Two trees were filtered; one deliberately was not:
+
+- **Seed directories** ship `metadata.json`, `results.json`, and `logs/`, matching how every other
+  study's seed directories already shipped. Network weights (`checkpoints/`) and local WandB caches
+  (`wandb/`) are excluded; for Strand B.1 those account for roughly 211 MB against 18 MB of metrics.
+- **exp-1 search records** ship the JSON files carrying a `method` in the seven-method Craftax set
+  and an integer `n_evaluations`, which is exactly the filter
+  `analysis/compute-manifest/build_compute_manifest.py` applies when reading them. That is 254 of
+  the 2,882 JSON files under the source `tmp/` tree; the remainder is analysis scratch that the
+  script discards. Shipping the matched set reproduces the manifest byte-for-byte.
+- **Strand C phase records ship unfiltered**, and the absence of a filter is the deliberate choice.
+  The source tree is 4.5 MB with no weights, caches, or scratch to exclude: 441 JSON records, 12
+  Markdown analysis outputs, 9 figures, one campaign log, and 80 symlinks. The Markdown files are
+  not incidental. `phase1-analysis/results_table.md` and `phase1-analysis/gap_robustness.md` are
+  the direct sources of two reported tables, so a JSON-only filter of the kind applied to exp-1
+  would have dropped thesis evidence. The 80 symlinks are same-directory relative links
+  (`reevaluation.json` to `reevaluation_off10000.json`, `reevaluation_b.json` to
+  `reevaluation_off20000.json`); they encode the two Thread T re-evaluation offsets, resolve inside
+  the tree, and point nowhere outside it.
+
+## Regenerated analyses
+
+Three scripts documented by the thesis as regenerating reported artefacts resolve their inputs
+against sibling working directories, so none ran outside the author's machine. Self-contained
+copies ship here:
+
+| Released copy | Reproduces | Verified |
+|---|---|---|
+| `analysis/strand-b1/perrung_stats.py` | B.1 statistics, including the registered 36/36 H1 result | 21/21 cross-checked values, no arguments, no GPU |
+| `analysis/compute-manifest/build_compute_manifest.py` | The thesis compute-manifest table | All 10 rows, the total, and the Strand A inner-loop cost model, identical to the thesis-root script's output |
+| `analysis/transform-overhead/build_transform_overhead.py` | The thesis per-step transform-overhead table | `transform_overhead.csv` byte-identical to the thesis-root script's output; stdout differs only in the written path |
+
+`analysis/figure-data/` carries checked-in tabular inputs behind the thesis figures and
+evidence-state checks, including the B.1 per-seed comparison data and the final-audit Thread T and
+Strand A ledgers named by the appendix.
+
+These analysis paths are release-native adaptations, not additional archived subtrees. Their
+source state is thesis commit `61ef8a1`: `scripts/build_compute_manifest.py` and
+`scripts/build_transform_overhead.py` were adapted only to resolve the release's nested experiment
+paths, omit the out-of-scope post-thesis row, and write beside their released copies.
+`figures/data/*.csv` at that commit supplies `analysis/figure-data/*.csv`; the two final-audit
+ledgers and corrected Plan-3/4 intervals were copied from that same committed thesis state. The
+release validator checks their required schemas, cardinalities, and canonical row sets.
+
+### Historical documents are frozen
+
+`runs/*/run.md` and `PLAN.md` files are **contemporaneous records**, left exactly as written. They
+therefore contain things a reader should expect and not mistake for errors in the release:
+
+- References to a **superseded thesis title**, *"From Sensors to Perception: Evolving Open-World
+  Game Agents with Reinforcement Learning"*, which appears in four `PLAN.md` files. The current
+  title is *"From Sensors to Perception: Prescription, Search, and the Winner's Curse in
+  Pixel-Based Reinforcement Learning"*.
+- References to internal tooling and named GPU workers.
+- A small number of links to repositories that are not published, and to the removed `CLAUDE.md`
+  files.
+
+Editing these to tidy the links would falsify the audit trail, which is the main reason they are
+worth publishing at all. They are left alone deliberately.
+
+## Deliberate exclusions
+
+| Not included | Reason |
+|---|---|
+| `exp-7-foveated-world-model` | Not a thesis strand. The thesis strand map covers A, B.1–B.4, C, and Thread T. exp-7 appears in the thesis only as a single sentence describing a post-thesis probe that came back negative. |
+| `exp-8-tokens-absorb-perception` | Post-thesis work, targeting a future submission. |
+| `papers` | Contains unsubmitted manuscripts and submission planning. Two data files were extracted to `analysis/strand-b1/`; the repository itself is not published. |
+| `project`, `defense-prep` | Internal planning and private examination preparation. |
+| `related-work` | Third-party PDFs. Copyright. |
+| The thesis LaTeX source | Out of scope for a code release. |
+
+## Verifying this
+
+```bash
+./scripts/verify_snapshot.sh       # faithfulness: release == source + declared deviations
+python3 scripts/verify_thesis_inputs.py   # coverage: explicitly enumerated thesis inputs
+```
+
+**`verify_snapshot.sh`** re-exports each source repository at the commit listed above, diffs it
+against what shipped, and filters out only the deviations declared on this page. Anything else is
+reported as an unexpected difference. It additionally compares the recovered payload against the
+source *working* tree, by content and by path, since the export cannot see it. It requires access to
+the private source repositories, so it is a check the author can run, not a reader.
+
+**`verify_thesis_inputs.py`** asserts that the thesis inputs explicitly enumerated in its coverage
+manifests are present at their expected scales, and runs anywhere. It also enforces the schemas,
+content digests, and selected values of three final-audit files. It cannot detect an unenumerated
+thesis input. The two checks answer different questions, which is the lesson the recovered payload
+taught: a release can be a perfectly faithful export of its sources and still be missing evidence,
+if the sources never tracked that evidence. Faithfulness does not imply coverage.

@@ -1,0 +1,632 @@
+{
+  "method": "bayesian_opt",
+  "seed": 1618,
+  "best_chromosome": {
+    "genes": [
+      0.605160033004517,
+      0.30110790070971416,
+      0.1979762179246486,
+      0.7338836391895672,
+      0.45737746335180685,
+      0.02149741329614796,
+      0.4500192790150699,
+      0.6912271060893057,
+      0.15523095271203236,
+      0.7857035667138855,
+      0.09204509504363412,
+      0.5519406270321264,
+      0.19498417178108562
+    ],
+    "gene_configs": [
+      {
+        "name": "blur_start_sigma",
+        "min_scaled": 0.0,
+        "max_scaled": 4.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "blur_end_sigma",
+        "min_scaled": 0.0,
+        "max_scaled": 4.0,
+        "initial_mean": 0.0,
+        "initial_std": 0.15
+      },
+      {
+        "name": "blur_midpoint",
+        "min_scaled": 0.05,
+        "max_scaled": 0.95,
+        "initial_mean": 0.3,
+        "initial_std": 0.2
+      },
+      {
+        "name": "resolution_start",
+        "min_scaled": 8.0,
+        "max_scaled": 63.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "resolution_end",
+        "min_scaled": 8.0,
+        "max_scaled": 63.0,
+        "initial_mean": 1.0,
+        "initial_std": 0.15
+      },
+      {
+        "name": "resolution_midpoint",
+        "min_scaled": 0.05,
+        "max_scaled": 0.95,
+        "initial_mean": 0.3,
+        "initial_std": 0.2
+      },
+      {
+        "name": "fov_start",
+        "min_scaled": 0.2,
+        "max_scaled": 1.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "fov_end",
+        "min_scaled": 0.2,
+        "max_scaled": 1.0,
+        "initial_mean": 1.0,
+        "initial_std": 0.15
+      },
+      {
+        "name": "fov_midpoint",
+        "min_scaled": 0.05,
+        "max_scaled": 0.95,
+        "initial_mean": 0.3,
+        "initial_std": 0.2
+      },
+      {
+        "name": "color_start_alpha",
+        "min_scaled": 0.0,
+        "max_scaled": 1.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "color_end_alpha",
+        "min_scaled": 0.0,
+        "max_scaled": 1.0,
+        "initial_mean": 1.0,
+        "initial_std": 0.15
+      },
+      {
+        "name": "color_midpoint",
+        "min_scaled": 0.05,
+        "max_scaled": 0.95,
+        "initial_mean": 0.3,
+        "initial_std": 0.2
+      },
+      {
+        "name": "sigmoid_k",
+        "min_scaled": 4.0,
+        "max_scaled": 20.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      }
+    ],
+    "fitness": null,
+    "scaled_weights": {
+      "blur_start_sigma": 2.420640132018068,
+      "blur_end_sigma": 1.2044316028388566,
+      "blur_midpoint": 0.22817859613218372,
+      "resolution_start": 48.3636001554262,
+      "resolution_end": 33.15576048434937,
+      "resolution_midpoint": 0.06934767196653316,
+      "fov_start": 0.560015423212056,
+      "fov_end": 0.7529816848714446,
+      "fov_midpoint": 0.18970785744082913,
+      "color_start_alpha": 0.7857035667138855,
+      "color_end_alpha": 0.09204509504363412,
+      "color_midpoint": 0.5467465643289138,
+      "sigmoid_k": 7.11974674849737
+    }
+  },
+  "best_fitness": 0.8320051660223584,
+  "best_fitness_result": {
+    "success_rate": 1.0,
+    "efficiency": 0.9248500000000001,
+    "average_reward": 0.5151672200745278,
+    "episodes_completed": 80,
+    "total_steps": 11006,
+    "extra_metrics": {
+      "average_loss": 0.025559710897521154,
+      "average_td_error": 0.0777223921019524,
+      "average_episode_length": 137.575,
+      "extrinsic": 1.21374998614192,
+      "intrinsic": 0.0
+    }
+  },
+  "n_evaluations": 92,
+  "wall_time_s": 8400.505599696,
+  "history": [
+    {
+      "i": 1,
+      "fitness": 0.8320051660223584,
+      "success_rate": 1.0
+    },
+    {
+      "i": 2,
+      "fitness": 0.7828290433893297,
+      "success_rate": 0.9125
+    },
+    {
+      "i": 3,
+      "fitness": 0.6751359803827544,
+      "success_rate": 0.6625
+    },
+    {
+      "i": 4,
+      "fitness": 0.8228552670109224,
+      "success_rate": 1.0
+    },
+    {
+      "i": 5,
+      "fitness": 0.8227720350211165,
+      "success_rate": 1.0
+    },
+    {
+      "i": 6,
+      "fitness": 0.8178901312278406,
+      "success_rate": 1.0
+    },
+    {
+      "i": 7,
+      "fitness": 0.8168881849910483,
+      "success_rate": 1.0
+    },
+    {
+      "i": 8,
+      "fitness": 0.8186282703304474,
+      "success_rate": 1.0
+    },
+    {
+      "i": 9,
+      "fitness": 0.8261785109715589,
+      "success_rate": 1.0
+    },
+    {
+      "i": 10,
+      "fitness": 0.8238481793956685,
+      "success_rate": 1.0
+    },
+    {
+      "i": 11,
+      "fitness": 0.8246252339092287,
+      "success_rate": 1.0
+    },
+    {
+      "i": 12,
+      "fitness": 0.3088021438059505,
+      "success_rate": 0.0125
+    },
+    {
+      "i": 13,
+      "fitness": 0.705919615383023,
+      "success_rate": 0.7125
+    },
+    {
+      "i": 14,
+      "fitness": 0.8271285265597609,
+      "success_rate": 1.0
+    },
+    {
+      "i": 15,
+      "fitness": 0.7971642775844902,
+      "success_rate": 0.95
+    },
+    {
+      "i": 16,
+      "fitness": 0.8261190697275582,
+      "success_rate": 1.0
+    },
+    {
+      "i": 17,
+      "fitness": 0.8145680212843794,
+      "success_rate": 0.9875
+    },
+    {
+      "i": 18,
+      "fitness": 0.7507457403869232,
+      "success_rate": 0.8375
+    },
+    {
+      "i": 19,
+      "fitness": 0.7845335018571798,
+      "success_rate": 0.9125
+    },
+    {
+      "i": 20,
+      "fitness": 0.8051425330169183,
+      "success_rate": 0.9625
+    },
+    {
+      "i": 21,
+      "fitness": 0.8113513368336756,
+      "success_rate": 0.975
+    },
+    {
+      "i": 22,
+      "fitness": 0.5299007665547718,
+      "success_rate": 0.325
+    },
+    {
+      "i": 23,
+      "fitness": 0.825812133782058,
+      "success_rate": 1.0
+    },
+    {
+      "i": 24,
+      "fitness": 0.6927740315048354,
+      "success_rate": 0.6875
+    },
+    {
+      "i": 25,
+      "fitness": 0.784884838102179,
+      "success_rate": 0.9375
+    },
+    {
+      "i": 26,
+      "fitness": 0.8070545031202617,
+      "success_rate": 1.0
+    },
+    {
+      "i": 27,
+      "fitness": 0.8112162410755975,
+      "success_rate": 1.0
+    },
+    {
+      "i": 28,
+      "fitness": 0.8263097062926228,
+      "success_rate": 1.0
+    },
+    {
+      "i": 29,
+      "fitness": 0.7962943282262402,
+      "success_rate": 0.95
+    },
+    {
+      "i": 30,
+      "fitness": 0.7911176610460925,
+      "success_rate": 0.9125
+    },
+    {
+      "i": 31,
+      "fitness": 0.8119605282798766,
+      "success_rate": 0.975
+    },
+    {
+      "i": 32,
+      "fitness": 0.8201075150789305,
+      "success_rate": 1.0
+    },
+    {
+      "i": 33,
+      "fitness": 0.8249518319952848,
+      "success_rate": 1.0
+    },
+    {
+      "i": 34,
+      "fitness": 0.7994765789836681,
+      "success_rate": 0.975
+    },
+    {
+      "i": 35,
+      "fitness": 0.8249838057135933,
+      "success_rate": 1.0
+    },
+    {
+      "i": 36,
+      "fitness": 0.8198719974431901,
+      "success_rate": 1.0
+    },
+    {
+      "i": 37,
+      "fitness": 0.8194703839935759,
+      "success_rate": 1.0
+    },
+    {
+      "i": 38,
+      "fitness": 0.8259087491170315,
+      "success_rate": 1.0
+    },
+    {
+      "i": 39,
+      "fitness": 0.8208097612358779,
+      "success_rate": 1.0
+    },
+    {
+      "i": 40,
+      "fitness": 0.8052133164982465,
+      "success_rate": 0.9875
+    },
+    {
+      "i": 41,
+      "fitness": 0.8124939671438499,
+      "success_rate": 1.0
+    },
+    {
+      "i": 42,
+      "fitness": 0.8202314604173123,
+      "success_rate": 1.0
+    },
+    {
+      "i": 43,
+      "fitness": 0.7902460767449964,
+      "success_rate": 0.9375
+    },
+    {
+      "i": 44,
+      "fitness": 0.7168921436771339,
+      "success_rate": 0.725
+    },
+    {
+      "i": 45,
+      "fitness": 0.8067537491163336,
+      "success_rate": 1.0
+    },
+    {
+      "i": 46,
+      "fitness": 0.8266549830136432,
+      "success_rate": 1.0
+    },
+    {
+      "i": 47,
+      "fitness": 0.8093618771225022,
+      "success_rate": 0.9875
+    },
+    {
+      "i": 48,
+      "fitness": 0.8182718138790018,
+      "success_rate": 0.9875
+    },
+    {
+      "i": 49,
+      "fitness": 0.8191373642327264,
+      "success_rate": 0.975
+    },
+    {
+      "i": 50,
+      "fitness": 0.7960072294941568,
+      "success_rate": 0.925
+    },
+    {
+      "i": 51,
+      "fitness": 0.8206548492029069,
+      "success_rate": 1.0
+    },
+    {
+      "i": 52,
+      "fitness": 0.8077034644624009,
+      "success_rate": 1.0
+    },
+    {
+      "i": 53,
+      "fitness": 0.712816043803051,
+      "success_rate": 0.7625
+    },
+    {
+      "i": 54,
+      "fitness": 0.6118953122889825,
+      "success_rate": 0.5
+    },
+    {
+      "i": 55,
+      "fitness": 0.7842642415997298,
+      "success_rate": 0.9375
+    },
+    {
+      "i": 56,
+      "fitness": 0.8129278079755202,
+      "success_rate": 0.9875
+    },
+    {
+      "i": 57,
+      "fitness": 0.7879907328263316,
+      "success_rate": 0.9375
+    },
+    {
+      "i": 58,
+      "fitness": 0.7979691467094522,
+      "success_rate": 0.95
+    },
+    {
+      "i": 59,
+      "fitness": 0.8040808167493809,
+      "success_rate": 0.9375
+    },
+    {
+      "i": 60,
+      "fitness": 0.8095650080072825,
+      "success_rate": 0.9625
+    },
+    {
+      "i": 61,
+      "fitness": 0.8221494137697589,
+      "success_rate": 1.0
+    },
+    {
+      "i": 62,
+      "fitness": 0.8045905569305383,
+      "success_rate": 0.9625
+    },
+    {
+      "i": 63,
+      "fitness": 0.7919569131186297,
+      "success_rate": 0.9125
+    },
+    {
+      "i": 64,
+      "fitness": 0.8212815742463354,
+      "success_rate": 1.0
+    },
+    {
+      "i": 65,
+      "fitness": 0.8151159957795604,
+      "success_rate": 0.9875
+    },
+    {
+      "i": 66,
+      "fitness": 0.7968241023404117,
+      "success_rate": 0.9375
+    },
+    {
+      "i": 67,
+      "fitness": 0.823983396482945,
+      "success_rate": 1.0
+    },
+    {
+      "i": 68,
+      "fitness": 0.8168352948447192,
+      "success_rate": 0.9875
+    },
+    {
+      "i": 69,
+      "fitness": 0.8236369974445857,
+      "success_rate": 1.0
+    },
+    {
+      "i": 70,
+      "fitness": 0.8112082703328902,
+      "success_rate": 0.975
+    },
+    {
+      "i": 71,
+      "fitness": 0.814267954135875,
+      "success_rate": 1.0
+    },
+    {
+      "i": 72,
+      "fitness": 0.8147475017331154,
+      "success_rate": 1.0
+    },
+    {
+      "i": 73,
+      "fitness": 0.8208109255149825,
+      "success_rate": 0.9875
+    },
+    {
+      "i": 74,
+      "fitness": 0.8140257567475087,
+      "success_rate": 1.0
+    },
+    {
+      "i": 75,
+      "fitness": 0.8113248637231593,
+      "success_rate": 0.95
+    },
+    {
+      "i": 76,
+      "fitness": 0.827815482827697,
+      "success_rate": 1.0
+    },
+    {
+      "i": 77,
+      "fitness": 0.8188936443712679,
+      "success_rate": 1.0
+    },
+    {
+      "i": 78,
+      "fitness": 0.5953296052315853,
+      "success_rate": 0.475
+    },
+    {
+      "i": 79,
+      "fitness": 0.8228184265497804,
+      "success_rate": 1.0
+    },
+    {
+      "i": 80,
+      "fitness": 0.8213827796838807,
+      "success_rate": 1.0
+    },
+    {
+      "i": 81,
+      "fitness": 0.8158051043396221,
+      "success_rate": 0.9875
+    },
+    {
+      "i": 82,
+      "fitness": 0.8249099485841481,
+      "success_rate": 1.0
+    },
+    {
+      "i": 83,
+      "fitness": 0.8026437773810047,
+      "success_rate": 0.9625
+    },
+    {
+      "i": 84,
+      "fitness": 0.8164253631587486,
+      "success_rate": 0.9875
+    },
+    {
+      "i": 85,
+      "fitness": 0.4276052174799264,
+      "success_rate": 0.025
+    },
+    {
+      "i": 86,
+      "fitness": 0.7627740540242071,
+      "success_rate": 0.8625
+    },
+    {
+      "i": 87,
+      "fitness": 0.6906900038855264,
+      "success_rate": 0.6875
+    },
+    {
+      "i": 88,
+      "fitness": 0.5966838542034663,
+      "success_rate": 0.45
+    },
+    {
+      "i": 89,
+      "fitness": 0.8049421659604417,
+      "success_rate": 0.9625
+    },
+    {
+      "i": 90,
+      "fitness": 0.8261545924884053,
+      "success_rate": 1.0
+    },
+    {
+      "i": 91,
+      "fitness": 0.6454378873952166,
+      "success_rate": 0.5875
+    },
+    {
+      "i": 92,
+      "fitness": 0.816853954173975,
+      "success_rate": 0.975
+    }
+  ],
+  "extra": {},
+  "environment": "craftax",
+  "space": "sensory_schedules",
+  "started_at": "2026-04-20T09:55:10.698370+00:00",
+  "ended_at": "2026-04-20T12:15:13.949174+00:00",
+  "hostname": "ivantha-worker-0",
+  "git_sha": "unknown",
+  "args": {
+    "method": "bayesian_opt",
+    "seed": 1618,
+    "env": "craftax",
+    "space": "sensory_schedules",
+    "budget": 92,
+    "training_episodes": 100,
+    "eval_episodes": 80,
+    "max_steps": 500,
+    "device": "cuda",
+    "output_dir": "tmp/phase2",
+    "force": false,
+    "wandb": true,
+    "wandb_project": "exp-1-cross-space-optimizer-comparison",
+    "wandb_tags": "phase2-schedules-n10,bayesian_opt,seed-1618,worker-0"
+  }
+}

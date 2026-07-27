@@ -1,0 +1,10 @@
+[flake8]
+max-line-length = 100
+extend-ignore = E203,W503
+exclude = .git,__pycache__,.venv,build,dist,wandb,runs,tmp
+per-file-ignores =
+    scripts/*:E402,E731
+    scripts/analyze_plan3_a1.py:E402,E731,E501
+    scripts/analyze_trajectories.py:E402,E731,E501
+    exp2/analysis/visualization.py:E402
+    exp2/distillation/trainer.py:E402

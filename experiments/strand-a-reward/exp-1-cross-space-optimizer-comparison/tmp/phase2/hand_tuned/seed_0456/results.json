@@ -1,0 +1,179 @@
+{
+  "method": "hand_tuned",
+  "seed": 456,
+  "best_chromosome": {
+    "genes": [
+      0.5,
+      0.0,
+      0.0888888888888889,
+      0.7272727272727273,
+      1.0,
+      0.04444444444444446,
+      0.6249999999999999,
+      1.0,
+      0.0,
+      0.5,
+      1.0,
+      0.13333333333333336,
+      0.6875
+    ],
+    "gene_configs": [
+      {
+        "name": "blur_start_sigma",
+        "min_scaled": 0.0,
+        "max_scaled": 4.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "blur_end_sigma",
+        "min_scaled": 0.0,
+        "max_scaled": 4.0,
+        "initial_mean": 0.0,
+        "initial_std": 0.15
+      },
+      {
+        "name": "blur_midpoint",
+        "min_scaled": 0.05,
+        "max_scaled": 0.95,
+        "initial_mean": 0.3,
+        "initial_std": 0.2
+      },
+      {
+        "name": "resolution_start",
+        "min_scaled": 8.0,
+        "max_scaled": 63.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "resolution_end",
+        "min_scaled": 8.0,
+        "max_scaled": 63.0,
+        "initial_mean": 1.0,
+        "initial_std": 0.15
+      },
+      {
+        "name": "resolution_midpoint",
+        "min_scaled": 0.05,
+        "max_scaled": 0.95,
+        "initial_mean": 0.3,
+        "initial_std": 0.2
+      },
+      {
+        "name": "fov_start",
+        "min_scaled": 0.2,
+        "max_scaled": 1.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "fov_end",
+        "min_scaled": 0.2,
+        "max_scaled": 1.0,
+        "initial_mean": 1.0,
+        "initial_std": 0.15
+      },
+      {
+        "name": "fov_midpoint",
+        "min_scaled": 0.05,
+        "max_scaled": 0.95,
+        "initial_mean": 0.3,
+        "initial_std": 0.2
+      },
+      {
+        "name": "color_start_alpha",
+        "min_scaled": 0.0,
+        "max_scaled": 1.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "color_end_alpha",
+        "min_scaled": 0.0,
+        "max_scaled": 1.0,
+        "initial_mean": 1.0,
+        "initial_std": 0.15
+      },
+      {
+        "name": "color_midpoint",
+        "min_scaled": 0.05,
+        "max_scaled": 0.95,
+        "initial_mean": 0.3,
+        "initial_std": 0.2
+      },
+      {
+        "name": "sigmoid_k",
+        "min_scaled": 4.0,
+        "max_scaled": 20.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      }
+    ],
+    "fitness": null,
+    "scaled_weights": {
+      "blur_start_sigma": 2.0,
+      "blur_end_sigma": 0.0,
+      "blur_midpoint": 0.13,
+      "resolution_start": 48.0,
+      "resolution_end": 63.0,
+      "resolution_midpoint": 0.09000000000000001,
+      "fov_start": 0.7,
+      "fov_end": 1.0,
+      "fov_midpoint": 0.05,
+      "color_start_alpha": 0.5,
+      "color_end_alpha": 1.0,
+      "color_midpoint": 0.17,
+      "sigmoid_k": 15.0
+    }
+  },
+  "best_fitness": 0.8195869974417943,
+  "best_fitness_result": {
+    "success_rate": 1.0,
+    "efficiency": 0.8833,
+    "average_reward": 0.5153233248059811,
+    "episodes_completed": 80,
+    "total_steps": 12668,
+    "extra_metrics": {
+      "average_loss": 0.023985815209634893,
+      "average_td_error": 0.08216560403816402,
+      "average_episode_length": 158.35,
+      "extrinsic": 1.2262499856762588,
+      "intrinsic": 0.0
+    }
+  },
+  "n_evaluations": 1,
+  "wall_time_s": 88.23610824000207,
+  "history": [
+    {
+      "i": 1,
+      "fitness": 0.8195869974417943,
+      "success_rate": 1.0
+    }
+  ],
+  "extra": {
+    "fixed_config": "hand_tuned"
+  },
+  "environment": "craftax",
+  "space": "sensory_schedules",
+  "started_at": "2026-04-20T13:30:46.255088+00:00",
+  "ended_at": "2026-04-20T13:32:17.149546+00:00",
+  "hostname": "ivantha-worker-1",
+  "git_sha": "unknown",
+  "args": {
+    "method": "hand_tuned",
+    "seed": 456,
+    "env": "craftax",
+    "space": "sensory_schedules",
+    "budget": 1,
+    "training_episodes": 100,
+    "eval_episodes": 80,
+    "max_steps": 500,
+    "device": "cuda",
+    "output_dir": "tmp/phase2",
+    "force": false,
+    "wandb": true,
+    "wandb_project": "exp-1-cross-space-optimizer-comparison",
+    "wandb_tags": "phase2-schedules-n10,hand_tuned,seed-456,worker-0"
+  }
+}

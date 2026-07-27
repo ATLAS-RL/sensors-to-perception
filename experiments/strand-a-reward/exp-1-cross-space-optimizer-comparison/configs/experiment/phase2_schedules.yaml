@@ -1,0 +1,47 @@
+# Phase 2 — 13-gene sensory-schedule design space campaign.
+#
+# This YAML documents the operational configuration; the actual dispatch
+# happens via `scripts/enqueue_phase2.sh`, which passes the same values on
+# the CLI to `scripts/run_phase0_single.py`. Keep this file in sync with
+# the enqueue script so `runs/<campaign>/config.yaml` captures a faithful
+# snapshot of what was submitted.
+
+space: sensory_schedules
+env: craftax
+craftax_variant: classic
+device: cuda
+
+# Search and fixed-baseline methods. PBT is deferred to Tier 2 per PLAN §10.
+methods:
+  - ga
+  - random_search
+  - bayesian_opt
+  - cma_es
+  - extrinsic_only   # sensory analogue: full_perception schedule
+  - uniform          # all 13 normalized genes = 0.5
+  - hand_tuned       # sensory analogue: exp-2 early_clearing(0.2)
+
+seeds: [42, 123, 456, 789, 1337, 2026, 7, 99, 314, 1618]
+
+# Budget: matches Phase 1 run 014 so cross-space comparisons are at parity.
+budget_search: 92  # applied to ga, random_search, bayesian_opt, cma_es
+budget_fixed: 1    # extrinsic_only, uniform, hand_tuned are single evaluations
+
+# Per-evaluation DQN training/eval config (matches Phase 1 run 014).
+training_episodes: 100
+eval_episodes: 80
+max_steps_per_episode: 500
+
+# Reward weights are frozen to extrinsic_only across all 70 training runs —
+# Phase 2 varies the sensory schedule, not the rewards. This isolates the
+# sensory variable so H2 is testable.
+reward_weights_policy: extrinsic_only
+
+# Worker targeting (via odysseus `--exclude-worker`).
+worker: ivantha-worker-0
+excluded_workers: [ivantha-worker-1]
+max_per_worker: 4  # current ~/.odysseus/config.yaml setting for worker-0
+
+output_dir: tmp/phase2
+wandb_project: exp-1-cross-space-optimizer-comparison
+wandb_tags: [phase2-schedules-n10, worker-0]

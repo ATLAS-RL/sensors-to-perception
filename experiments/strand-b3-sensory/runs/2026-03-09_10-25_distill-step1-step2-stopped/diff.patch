@@ -1,0 +1,115 @@
+diff --git a/scripts/run_distill_step2.py b/scripts/run_distill_step2.py
+index 99718f6..24df31f 100644
+--- a/scripts/run_distill_step2.py
++++ b/scripts/run_distill_step2.py
+@@ -21,6 +21,7 @@ def _parse_ray_args():
+     parser.add_argument("--ray", action="store_true")
+     parser.add_argument("--gpus-per-task", type=float, default=1.0)
+     parser.add_argument("--ray-address", type=str, default="auto")
++    parser.add_argument("--target-worker", type=str, default=None, help="Worker IP to pin tasks to")
+     args, remaining = parser.parse_known_args()
+     sys.argv = sys.argv[:1] + remaining
+     return args
+@@ -53,9 +54,11 @@ def main(cfg: DictConfig) -> None:
+         resolve=True,
+     )["distillation"]
+ 
++    output_dir = "/Users/ivantha/workspace/atlas-rl/progressive-sensory-development-exp/tmp"
++
+     runner = DistillationExperimentRunner(
+         cfg=cfg,
+-        output_dir="tmp",
++        output_dir=output_dir,
+         device=device,
+         checkpoint_interval=5000,
+         checkpoint_eval_episodes=30,
+@@ -63,6 +66,7 @@ def main(cfg: DictConfig) -> None:
+         use_ray=_RAY_ARGS.ray,
+         num_gpus_per_task=_RAY_ARGS.gpus_per_task,
+         ray_address=_RAY_ARGS.ray_address,
++        target_node_ip=_RAY_ARGS.target_worker,
+         distill_cfg=distill_cfg,
+     )
+ 
+diff --git a/scripts/run_distill_step3.py b/scripts/run_distill_step3.py
+index 6ae6a52..e4afbb7 100644
+--- a/scripts/run_distill_step3.py
++++ b/scripts/run_distill_step3.py
+@@ -16,6 +16,7 @@ def _parse_ray_args():
+     parser.add_argument("--ray", action="store_true")
+     parser.add_argument("--gpus-per-task", type=float, default=1.0)
+     parser.add_argument("--ray-address", type=str, default="auto")
++    parser.add_argument("--target-worker", type=str, default=None, help="Worker IP to pin tasks to")
+     args, remaining = parser.parse_known_args()
+     sys.argv = sys.argv[:1] + remaining
+     return args
+@@ -48,9 +49,11 @@ def main(cfg: DictConfig) -> None:
+         resolve=True,
+     )["distillation"]
+ 
++    output_dir = "/Users/ivantha/workspace/atlas-rl/progressive-sensory-development-exp/tmp"
++
+     runner = DistillationExperimentRunner(
+         cfg=cfg,
+-        output_dir="tmp",
++        output_dir=output_dir,
+         device=device,
+         checkpoint_interval=5000,
+         checkpoint_eval_episodes=30,
+@@ -58,6 +61,7 @@ def main(cfg: DictConfig) -> None:
+         use_ray=_RAY_ARGS.ray,
+         num_gpus_per_task=_RAY_ARGS.gpus_per_task,
+         ray_address=_RAY_ARGS.ray_address,
++        target_node_ip=_RAY_ARGS.target_worker,
+         distill_cfg=distill_cfg,
+     )
+ 
+diff --git a/scripts/run_distill_step4.py b/scripts/run_distill_step4.py
+index a821647..380fbac 100644
+--- a/scripts/run_distill_step4.py
++++ b/scripts/run_distill_step4.py
+@@ -16,6 +16,7 @@ def _parse_ray_args():
+     parser.add_argument("--ray", action="store_true")
+     parser.add_argument("--gpus-per-task", type=float, default=1.0)
+     parser.add_argument("--ray-address", type=str, default="auto")
++    parser.add_argument("--target-worker", type=str, default=None, help="Worker IP to pin tasks to")
+     args, remaining = parser.parse_known_args()
+     sys.argv = sys.argv[:1] + remaining
+     return args
+@@ -48,9 +49,11 @@ def main(cfg: DictConfig) -> None:
+         resolve=True,
+     )["distillation"]
+ 
++    output_dir = "/Users/ivantha/workspace/atlas-rl/progressive-sensory-development-exp/tmp"
++
+     runner = DistillationExperimentRunner(
+         cfg=cfg,
+-        output_dir="tmp",
++        output_dir=output_dir,
+         device=device,
+         checkpoint_interval=5000,
+         checkpoint_eval_episodes=30,
+@@ -58,6 +61,7 @@ def main(cfg: DictConfig) -> None:
+         use_ray=_RAY_ARGS.ray,
+         num_gpus_per_task=_RAY_ARGS.gpus_per_task,
+         ray_address=_RAY_ARGS.ray_address,
++        target_node_ip=_RAY_ARGS.target_worker,
+         distill_cfg=distill_cfg,
+     )
+ 
+diff --git a/src/distillation/trainer.py b/src/distillation/trainer.py
+index 75a5e41..c8f37d1 100644
+--- a/src/distillation/trainer.py
++++ b/src/distillation/trainer.py
+@@ -174,10 +174,7 @@ def train_teacher(
+ 
+     agent = DQNAgent(dqn_config)
+ 
+-    # Create reward using a dummy pixel shape for intrinsic modules
+-    # (symbolic env doesn't have pixel obs shape)
+-    dummy_obs_shape = (64, 64, 3)
+-    composite_reward = _create_composite_reward(cfg, dummy_obs_shape, num_actions, device)
++    composite_reward = _create_composite_reward(cfg, obs_shape, num_actions, device)
+ 
+     total_timesteps = cfg.training.total_timesteps
+     max_steps_per_episode = cfg.training.max_steps_per_episode

@@ -1,0 +1,41 @@
+# Experiment 4: Gene Sensitivity Analysis (15 configs × 5 seeds)
+experiment:
+  name: "exp4_gene_sensitivity"
+  output_dir: "/Users/ivantha/workspace/atlas-rl/exp-0-ga-optimized-reward-weights/tmp/exp4"
+  seeds: [42, 123, 456, 789, 1337]
+
+ga_config:
+  population_size: 12
+  elite_size: 2
+  generations: 15
+  crossover_prob: 0.7
+  mutation_prob: 0.3
+
+# Base weights (hand-tuned, used for fixed genes)
+base_weights:
+  curiosity_weight: 1.0
+  exploration_bonus: 0.5
+  skill_completion_bonus: 2.0
+  death_penalty_scale: 5.0
+  action_entropy_weight: 0.05
+
+# Single-gene optimization (5 configs)
+single_gene:
+  - curiosity_weight
+  - exploration_bonus
+  - skill_completion_bonus
+  - death_penalty_scale
+  - action_entropy_weight
+
+# Gene-pair optimization (10 configs = C(5,2))
+gene_pairs:
+  - [curiosity_weight, exploration_bonus]
+  - [curiosity_weight, skill_completion_bonus]
+  - [curiosity_weight, death_penalty_scale]
+  - [curiosity_weight, action_entropy_weight]
+  - [exploration_bonus, skill_completion_bonus]
+  - [exploration_bonus, death_penalty_scale]
+  - [exploration_bonus, action_entropy_weight]
+  - [skill_completion_bonus, death_penalty_scale]
+  - [skill_completion_bonus, action_entropy_weight]
+  - [death_penalty_scale, action_entropy_weight]

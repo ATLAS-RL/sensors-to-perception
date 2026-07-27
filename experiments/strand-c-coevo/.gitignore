@@ -1,0 +1,64 @@
+# Byte-compiled
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual envs / package managers
+.venv/
+venv/
+env/
+.uv/
+.python-version
+
+# Build artefacts
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Experiment artefacts
+tmp/
+wandb/
+outputs/
+multirun/
+*.log
+*.lock.json
+
+# CHANGED FOR THE PUBLIC RELEASE. This study writes no per-seed directories:
+# its `runs/` tree carries campaign narratives only, and the per-trial records
+# behind every reported Strand C table live under `tmp/`. The whole tree ships,
+# unfiltered, because all of it is result-bearing at 4.5 MB. See PROVENANCE.md.
+#
+# This block sits after `*.log` rather than beside `tmp/` on line 27 for a
+# reason: a later rule wins, so a negation placed at line 27 would leave
+# `tmp/phase1/campaign.log` excluded by line 31.
+!tmp/
+!tmp/**/
+!tmp/**
+
+# Coverage / tests
+htmlcov/
+.coverage
+.coverage.*
+.pytest_cache/
+.tox/
+
+# Local dev scratch
+scratch/
+notebook_checkpoints/
+*.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# Env vars
+.env
+.env.*
+!.env.example

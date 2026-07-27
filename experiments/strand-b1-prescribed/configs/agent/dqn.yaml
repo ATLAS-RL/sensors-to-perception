@@ -1,0 +1,52 @@
+# DQN Agent Hyperparameters
+
+# Network architecture
+network:
+  encoder:
+    input_channels: 3
+    input_height: 63
+    input_width: 63
+    conv_channels: [32, 64, 64]
+    kernel_sizes: [8, 4, 3]
+    strides: [4, 2, 1]
+    feature_dim: 512
+
+  q_network:
+    hidden_dims: [256, 128]
+    dueling: true
+    noisy: false
+
+# Learning parameters
+learning:
+  learning_rate: 3.0e-4
+  gamma: 0.99
+  batch_size: 64
+  buffer_size: 20000
+  learning_starts: 300
+  train_frequency: 4
+  gradient_steps: 1
+
+# Target network
+target:
+  update_frequency: 500
+  tau: 1.0
+
+# Exploration
+exploration:
+  epsilon_start: 1.0
+  epsilon_end: 0.05
+  epsilon_decay_steps: 10000
+
+# Double DQN
+double_dqn: true
+
+# Gaze head (exp-3 specific)
+gaze:
+  num_tiles: 81                # 9x9 grid over 63x63 observation
+  gaze_loss_weight: 1.0e-3     # REINFORCE weight; multiplied by |td_error|
+  gaze_entropy_beta: 0.0       # entropy regularization (fallback on collapse)
+  gaze_head_hidden: 256        # hidden dim of gaze head
+
+# Prioritized replay disabled (avoid interaction with gaze head)
+per:
+  enabled: false

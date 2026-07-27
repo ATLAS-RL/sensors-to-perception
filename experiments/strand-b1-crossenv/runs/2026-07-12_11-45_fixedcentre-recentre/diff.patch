@@ -1,0 +1,168 @@
+commit 87047a56ec540d9d0af3b3ffecf5dc7c19524e4a
+Author: Oshan Mudannayake <oshan.ivantha@gmail.com>
+Date:   Sun Jul 12 11:38:41 2026 +0530
+
+    fix: centre tile 32->36 on the 8x8 grid (audit F3) + regression tests
+    
+    num_tiles // 2 is the geometric centre only for odd grids (9x9 -> 40); on
+    Crafter's even 8x8 grid it yields 32 = (row 4, col 0), the left edge. The
+    fixed_centre arm of the 2026-06-20 campaign therefore foveated the left edge,
+    not the centre. Corrected to (g//2)*g + g//2 (= 36 on 8x8, 40 on 9x9) in the
+    foveation core, configs/default.yaml, and the agent/trainer fallbacks; tests
+    pin the formula on both grid parities and lock config/agent defaults to the
+    core value.
+    
+    Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01NtcJAWWZPGenGeGSVYUaRq
+
+diff --git a/configs/default.yaml b/configs/default.yaml
+index 92f8b8c..990a323 100644
+--- a/configs/default.yaml
++++ b/configs/default.yaml
+@@ -35,7 +35,9 @@ fovea:
+ # Gaze-policy default
+ gaze:
+   policy: learned                # one of: fixed_center, random, learned
+-  fixed_tile_idx: 32             # center tile (r=4, c=0) for fixed_center on 8x8
++  fixed_tile_idx: 36             # true centre tile (r=4, c=4) for fixed_center on 8x8.
++                                 # 32 (used until 2026-07-12) was (r=4, c=0), the left
++                                 # edge — audit F3; must match _FoveationCore.center_tile.
+ 
+ # Seeds for experiments
+ seeds:
+diff --git a/src/agents/dqn_agent.py b/src/agents/dqn_agent.py
+index 316276c..c098ffc 100644
+--- a/src/agents/dqn_agent.py
++++ b/src/agents/dqn_agent.py
+@@ -79,7 +79,9 @@ class DQNConfig:
+     gaze_policy: str = "learned"  # "fixed_center", "random", "learned"
+     gaze_entropy_beta: float = 0.0
+     gaze_head_hidden: int = 256
+-    gaze_fixed_tile_idx: int = 40
++    # True centre of this repo's 8x8 Crafter grid (r=4, c=4). Deviates from the vendored
++    # exp-3 default of 40, which is the 9x9 Craftax centre and lands on (5, 0) here.
++    gaze_fixed_tile_idx: int = 36
+ 
+     # Device
+     device: str = "auto"
+diff --git a/src/sensory/crafter_fovea.py b/src/sensory/crafter_fovea.py
+index fd27ec4..df33153 100644
+--- a/src/sensory/crafter_fovea.py
++++ b/src/sensory/crafter_fovea.py
+@@ -89,7 +89,12 @@ class _FoveationCore:
+ 
+         self.tile_size = hp.native_size / hp.grid_size  # may be float
+         self.num_tiles = hp.grid_size * hp.grid_size
+-        self.center_tile = self.num_tiles // 2
++        # Geometric centre of the grid: (row g//2, col g//2). Odd grids get the exact
++        # centre tile (40 on 9x9); even grids have no single centre, and (g//2, g//2)
++        # is one of the four central tiles (36 on 8x8). The previous num_tiles // 2
++        # put even grids at (g//2, 0), the LEFT EDGE (tile 32 on 8x8) — audit F3; see
++        # the 2026-07-12 addendum in runs/2026-06-20_01-40_slice02-crafter-crossenv/run.md.
++        self.center_tile = (hp.grid_size // 2) * hp.grid_size + (hp.grid_size // 2)
+ 
+     @property
+     def num_blur_levels(self) -> int:
+diff --git a/src/training/trainer.py b/src/training/trainer.py
+index d239ad7..09b1719 100644
+--- a/src/training/trainer.py
++++ b/src/training/trainer.py
+@@ -132,7 +132,7 @@ def train_single_run(
+     gaze_loss_weight = float(gaze_cfg.get("gaze_loss_weight", 1e-3))
+     gaze_entropy_beta = float(gaze_cfg.get("gaze_entropy_beta", 0.0))
+     gaze_head_hidden = int(gaze_cfg.get("gaze_head_hidden", 256))
+-    gaze_fixed_tile_idx = int(cfg.get("gaze", {}).get("fixed_tile_idx", 40))
++    gaze_fixed_tile_idx = int(cfg.get("gaze", {}).get("fixed_tile_idx", 36))
+ 
+     dqn_config = DQNConfig(
+         input_channels=obs_shape[2] if len(obs_shape) == 3 else obs_shape[0],
+diff --git a/tests/test_center_tile.py b/tests/test_center_tile.py
+new file mode 100644
+index 0000000..b72c3ce
+--- /dev/null
++++ b/tests/test_center_tile.py
+@@ -0,0 +1,58 @@
++"""Regression tests for the centre-tile geometry (audit F3).
++
++Until 2026-07-12 the centre tile was computed as ``num_tiles // 2``, which is
++only the geometric centre for odd square grids (9x9 -> 40). On Crafter's even
++8x8 grid it yields 32 = (row 4, col 0), the LEFT EDGE, so the ``fixed_centre``
++arm of the 2026-06-20 campaign foveated the wrong location. These tests pin
++the corrected formula and keep the config / agent defaults in lock-step with it.
++"""
++
++from __future__ import annotations
++
++from pathlib import Path
++
++import yaml
++
++from src.agents.dqn_agent import DQNConfig
++from src.sensory.crafter_fovea import FoveaHP, _FoveationCore, crafter_fovea_hp
++
++REPO_ROOT = Path(__file__).resolve().parents[1]
++
++
++def _centre_of(grid_size: int, native_size: int) -> int:
++    core = _FoveationCore(FoveaHP(native_size=native_size, grid_size=grid_size))
++    return core.center_tile
++
++
++def test_centre_tile_8x8_is_true_centre():
++    # (row 4, col 4) = 36 on the 8x8 Crafter grid; the buggy num_tiles // 2 gave 32.
++    assert _centre_of(grid_size=8, native_size=64) == 36
++
++
++def test_centre_tile_9x9_preserved():
++    # The odd-grid (Craftax 9x9) behaviour must not change: 40 = (4, 4).
++    assert _centre_of(grid_size=9, native_size=63) == 40
++
++
++def test_centre_tile_is_row_and_column_centre():
++    for gs, native in ((8, 64), (9, 63)):
++        tile = _centre_of(grid_size=gs, native_size=native)
++        row, col = divmod(tile, gs)
++        assert row == gs // 2
++        assert col == gs // 2
++
++
++def test_config_fixed_tile_matches_core_centre():
++    # configs/default.yaml drives the fixed_center arm per step (via the agent);
++    # it must agree with the env wrapper's _FoveationCore.center_tile.
++    with open(REPO_ROOT / "configs" / "default.yaml") as f:
++        cfg = yaml.safe_load(f)
++    core = _FoveationCore(crafter_fovea_hp())
++    assert int(cfg["gaze"]["fixed_tile_idx"]) == core.center_tile
++    assert int(cfg["fovea"]["grid_size"]) == core.hp.grid_size
++
++
++def test_agent_default_matches_core_centre():
++    # The dataclass default is a fallback only, but a wrong fallback is how the
++    # left-edge bug survived; keep it aligned with the 8x8 core.
++    assert DQNConfig().gaze_fixed_tile_idx == _FoveationCore(crafter_fovea_hp()).center_tile
+diff --git a/tests/test_gaze_geometry.py b/tests/test_gaze_geometry.py
+index cf79f63..35627bd 100644
+--- a/tests/test_gaze_geometry.py
++++ b/tests/test_gaze_geometry.py
+@@ -17,7 +17,7 @@ def _make_agent(gaze_policy="learned"):
+         num_actions=17,
+         gaze_num_tiles=64,
+         gaze_policy=gaze_policy,
+-        gaze_fixed_tile_idx=32,
++        gaze_fixed_tile_idx=36,
+         learning_starts=0,
+         batch_size=8,
+         buffer_size=1000,
+@@ -49,10 +49,10 @@ def test_select_action_returns_gaze_in_range():
+         assert 0 <= gaze_idx < 64
+ 
+ 
+-def test_fixed_center_returns_tile_32():
++def test_fixed_center_returns_true_centre_tile():
+     agent = _make_agent(gaze_policy="fixed_center")
+     _, gaze_idx = agent.select_action(_obs())
+-    assert gaze_idx == 32
++    assert gaze_idx == 36  # (r=4, c=4) on the 8x8 grid; 32 was the left edge (audit F3)
+ 
+ 
+ def test_reinforce_update_non_nan_with_64way_gaze():

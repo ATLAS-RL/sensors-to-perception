@@ -1,0 +1,64 @@
+# Top-level Hydra configuration for exp-3 foveated vision experiments
+
+defaults:
+  - agent: dqn
+  - reward: intrinsic
+  - task: craftax_classic
+  - _self_
+
+# Experiment settings
+experiment:
+  name: foveated_vision
+  seed: 42
+  device: cuda  # GPU-first; Phase 0 smoke verifies CUDA; fallback is cpu
+  output_dir: tmp/${experiment.name}/${now:%Y-%m-%d_%H-%M-%S}
+
+# Training settings
+training:
+  total_timesteps: 50000         # Phase 1/2 default; Phase 3 horizon-2x overrides
+  max_steps_per_episode: 500
+  checkpoint_interval: 10000
+  checkpoint_eval_episodes: 30
+  final_eval_episodes: 100
+
+# Fovea defaults (used when no design-space override; Phase 2 will override)
+fovea:
+  fovea_radius: 8.0              # pixels; center tile is 7x7 so 8 covers the tile
+  base_blur: 0.5                 # sigma at/near fovea
+  peripheral_blur: 4.0           # sigma at far periphery
+  blur_falloff: 0.3              # rate of blur increase per pixel beyond fovea
+  num_blur_levels: 5             # discrete ring count
+  grid_size: 9                   # 9x9 = 81 tiles
+  tile_size: 7                   # 7 px per tile
+
+# Gaze-policy default
+gaze:
+  policy: learned                # one of: fixed_center, random, learned
+  fixed_tile_idx: 40             # center tile (r=4, c=4) for fixed_center
+
+# Seeds for experiments
+seeds:
+  - 42
+  - 123
+  - 456
+  - 789
+  - 1337
+  - 2024
+  - 3141
+  - 4242
+  - 5678
+  - 9999
+
+logging:
+  use_wandb: true
+  wandb_project: exp-3-foveated-vision
+  wandb_entity: null
+  wandb_notes: null
+  wandb_tags: []
+
+hydra:
+  run:
+    dir: ${experiment.output_dir}
+  sweep:
+    dir: ${experiment.output_dir}
+    subdir: ${hydra.job.num}

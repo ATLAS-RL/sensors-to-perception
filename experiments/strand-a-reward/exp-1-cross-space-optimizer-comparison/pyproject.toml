@@ -1,0 +1,78 @@
+[project]
+name = "exp-1-cross-space-optimizer-comparison"
+version = "0.1.0"
+description = "Cross-design-space optimizer comparison: 8 black-box optimizers across reward-weight and sensory-schedule spaces"
+requires-python = ">=3.13"
+
+dependencies = [
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+    "jax>=0.4.20",
+    "jaxlib>=0.4.20",
+    "craftax>=1.0.0",
+    "gymnasium>=0.28.0",
+    "hydra-core>=1.3.0",
+    "omegaconf>=2.3.0",
+    "deap>=1.4.0",
+    "optuna>=3.0.0",
+    "cma>=3.3.0",
+    "numpy>=1.24.0",
+    "scipy>=1.10.0",
+    "pandas>=2.0.0",
+    "matplotlib>=3.7.0",
+    "seaborn>=0.12.0",
+    "tensorboard>=2.13.0",
+    "tqdm>=4.65.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0.0",
+    "structlog>=24.1.0",
+    "colorama>=0.4.6",
+    "opencv-python-headless>=4.5.0",
+    "wandb>=0.15.0",
+    "exp-0-ga-optimized-reward-weights",
+    "crafter>=1.8.3",
+    "atlas-commons>=0.4.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "black>=23.0.0",
+    "isort>=5.12.0",
+    "flake8>=6.0.0",
+]
+minatar = [
+    "MinAtar>=1.0.15",
+]
+procgen = [
+    # procgen-gym ships Linux/Windows wheels only; the Mac dispatcher does not
+    # need procgen at runtime since training runs on the GPU workers.
+    "procgen-gym>=0.1.1 ; sys_platform == 'linux'",
+]
+
+[tool.black]
+line-length = 100
+target-version = ["py313"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["exp1"]
+
+[tool.uv.sources]
+exp-0-ga-optimized-reward-weights = { path = "../exp-0-ga-optimized-reward-weights", editable = true }
+atlas-commons = { path = "../../../common", editable = true }

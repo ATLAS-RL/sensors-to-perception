@@ -1,0 +1,142 @@
+agent:
+  network:
+    encoder:
+      input_channels: 3
+      input_height: 63
+      input_width: 63
+      conv_channels:
+      - 32
+      - 64
+      - 64
+      kernel_sizes:
+      - 8
+      - 4
+      - 3
+      strides:
+      - 4
+      - 2
+      - 1
+      feature_dim: 512
+    q_network:
+      hidden_dims:
+      - 256
+      - 128
+      dueling: true
+      noisy: false
+  learning:
+    learning_rate: 0.0003
+    gamma: 0.99
+    batch_size: 64
+    buffer_size: 20000
+    learning_starts: 300
+    train_frequency: 4
+    gradient_steps: 1
+  target:
+    update_frequency: 500
+    tau: 1.0
+  exploration:
+    epsilon_start: 1.0
+    epsilon_end: 0.05
+    epsilon_decay_steps: 10000
+  double_dqn: true
+  gaze:
+    num_tiles: 81
+    gaze_loss_weight: 0.001
+    gaze_entropy_beta: 0.0
+    gaze_head_hidden: 256
+  per:
+    enabled: false
+reward:
+  curiosity:
+    enabled: true
+    predictor_hidden_dims:
+    - 256
+    - 256
+    target_hidden_dims:
+    - 256
+    feature_dim: 128
+    learning_rate: 0.0001
+    normalize: true
+    running_mean_std_clip: 5.0
+    update_frequency: 16
+  exploration:
+    enabled: true
+    hash_dim: 32
+    decay_rate: 0.99
+    bonus_scale: 1.0
+  skill_completion:
+    enabled: true
+    tracked_items:
+    - collect_wood
+    - collect_stone
+    - collect_iron
+    - collect_diamond
+    - collect_sapling
+    bonus_per_item: 1.0
+    diminishing_returns: true
+    diminishing_factor: 0.5
+  death_penalty:
+    enabled: true
+    base_penalty: -1.0
+    scale_by_progress: true
+  action_entropy:
+    enabled: true
+    window_size: 100
+    target_entropy: 0.7
+  normalization:
+    enabled: true
+    clip_range:
+    - -10.0
+    - 10.0
+task:
+  craftax:
+    variant: classic
+    image_size: null
+    max_episode_steps: 500
+  achievements:
+    tracked:
+    - collect_wood
+    - collect_stone
+    - collect_iron
+    - collect_diamond
+    - collect_sapling
+experiment:
+  name: foveated_vision
+  seed: 42
+  device: cuda
+  output_dir: tmp/foveated_vision/2026-07-12_21-03-03
+training:
+  total_timesteps: 50000
+  max_steps_per_episode: 500
+  checkpoint_interval: 10000
+  checkpoint_eval_episodes: 30
+  final_eval_episodes: 100
+fovea:
+  fovea_radius: 8.0
+  base_blur: 0.5
+  peripheral_blur: 4.0
+  blur_falloff: 0.3
+  num_blur_levels: 5
+  grid_size: 9
+  tile_size: 7
+gaze:
+  policy: learned
+  fixed_tile_idx: 40
+seeds:
+- 42
+- 123
+- 456
+- 789
+- 1337
+- 2024
+- 3141
+- 4242
+- 5678
+- 9999
+logging:
+  use_wandb: true
+  wandb_project: exp-3-foveated-vision
+  wandb_entity: null
+  wandb_notes: null
+  wandb_tags: []
+bump_index: 0

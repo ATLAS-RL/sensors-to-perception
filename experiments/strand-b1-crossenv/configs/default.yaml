@@ -1,0 +1,67 @@
+# Top-level Hydra configuration for the Crafter cross-environment replication
+
+defaults:
+  - agent: dqn
+  - reward: intrinsic
+  - task: crafter
+  - _self_
+
+# Experiment settings
+experiment:
+  name: crossenv
+  seed: 42
+  device: cuda  # GPU-first; falls back to cpu when CUDA is unavailable
+  output_dir: tmp/${experiment.name}/${now:%Y-%m-%d_%H-%M-%S}
+
+# Training settings
+training:
+  total_timesteps: 50000         # default cross-env budget
+  max_steps_per_episode: 500     # binding episode cap (Crafter `length` is set large)
+  checkpoint_interval: 10000
+  checkpoint_eval_episodes: 30
+  final_eval_episodes: 100
+
+# Fovea defaults (Crafter 64x64 / 8x8 geometry; used when no fovea_hp override)
+fovea:
+  fovea_radius: 8.0              # pixels; center tile is 8x8 so 8 covers the tile
+  base_blur: 0.5                 # sigma at/near fovea
+  peripheral_blur: 4.0           # sigma at far periphery
+  blur_falloff: 0.3              # rate of blur increase per pixel beyond fovea
+  num_blur_levels: 5             # discrete ring count
+  native_size: 64               # Crafter native obs size
+  grid_size: 8                   # 8x8 = 64 tiles
+  tile_size: 8                   # 8 px per tile
+
+# Gaze-policy default
+gaze:
+  policy: learned                # one of: fixed_center, random, learned
+  fixed_tile_idx: 36             # true centre tile (r=4, c=4) for fixed_center on 8x8.
+                                 # 32 (used until 2026-07-12) was (r=4, c=0), the left
+                                 # edge — audit F3; must match _FoveationCore.center_tile.
+
+# Seeds for experiments
+seeds:
+  - 42
+  - 123
+  - 456
+  - 789
+  - 1337
+  - 2024
+  - 3141
+  - 4242
+  - 5678
+  - 9999
+
+logging:
+  use_wandb: true
+  wandb_project: exp-3-crafter-crossenv
+  wandb_entity: null
+  wandb_notes: null
+  wandb_tags: []
+
+hydra:
+  run:
+    dir: ${experiment.output_dir}
+  sweep:
+    dir: ${experiment.output_dir}
+    subdir: ${hydra.job.num}

@@ -1,0 +1,65 @@
+{% if not campaigns %}
+  <p class="muted">no recent tasks</p>
+{% else %}
+{% for campaign_id, info in campaigns %}
+{% set summary = summaries.get(campaign_id) if summaries else none %}
+<section class="campaign">
+  <h2 class="campaign-header">
+    campaign: {{ campaign_id }}
+    {% if summary %}
+    <span class="campaign-summary muted">
+      {{ summary.done }}/{{ summary.total }} done
+      {% if summary.failed %}· <span class="fail">{{ summary.failed }} failed</span>{% endif %}
+      {% if summary.success_pct is not none %}· {{ '%.0f' % summary.success_pct }}% pass{% endif %}
+      {% if summary.median_runtime_s is not none %}· med {{ fmt_seconds(summary.median_runtime_s) }}{% endif %}
+      {% if summary.eta_iso %}· ETA {{ summary.eta_iso }}{% endif %}
+    </span>
+    {% endif %}
+    {% if info.has_failed %}
+    <form method="post" action="/actions/requeue-campaign/{{ campaign_id }}" style="display:inline">
+      <button type="submit" title="requeue all failed in this campaign">↺ failed</button>
+    </form>
+    {% endif %}
+  </h2>
+  <table class="tasks">
+    <thead><tr>
+      <th class="sel"><input type="checkbox" class="select-all" data-section="recent"></th>
+      <th></th><th>id</th><th>worker</th><th>exit</th><th>cause</th><th>finished</th><th></th>
+    </tr></thead>
+    <tbody>
+    {% for t in info.tasks %}
+      <tr>
+        <td class="sel"><input type="checkbox" class="row-select" data-section="recent" name="task_ids" value="{{ t.id }}" form="bulk-form"></td>
+        <td>{% if t.exit_code == 0 %}<span class="ok">✓</span>{% else %}<span class="fail">✗</span>{% endif %}</td>
+        <td>
+          <a href="/tasks/{{ t.id }}">{{ t.id }}</a>
+          {% if t.name %}<div class="task-name muted">{{ t.name }}</div>{% endif %}
+          {% if t.description %}<div class="task-description">{{ t.description }}</div>{% endif %}
+        </td>
+        <td>{{ t.worker or '' }}</td>
+        <td>{{ t.exit_code if t.exit_code is not none else '' }}</td>
+        <td>
+          {% if t.failure_class %}
+            <span class="fclass fclass-{{ t.failure_class }}" title="{{ t.last_error or t.failure_class }}">{{ t.failure_class }}</span>
+          {% elif t.last_error %}
+            <span class="muted" title="{{ t.last_error }}">{{ t.last_error }}</span>
+          {% endif %}
+        </td>
+        <td>{{ t.finished_at or '' }}</td>
+        <td>
+          {% if t.wandb_run_url %}
+          <a href="{{ t.wandb_run_url }}" target="_blank" rel="noopener" title="open WandB run">W</a>
+          {% endif %}
+          {% if t.exit_code != 0 %}
+          <form method="post" action="/actions/requeue/{{ t.id }}" style="display:inline">
+            <button type="submit" title="requeue">↺</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endfor %}
+{% endif %}

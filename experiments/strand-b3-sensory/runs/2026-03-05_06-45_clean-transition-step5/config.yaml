@@ -1,0 +1,56 @@
+# Reconstructed by backfill_runs.py from the current configs/default.yaml.
+# Original runtime config was not snapshotted; values below reflect the
+# current defaults, not the exact settings used at run time. See run.md
+# Command section for Hydra overrides.
+_reconstructed: true
+_backfill_date: 2026-04-14
+
+# Top-level Hydra configuration for progressive sensory development experiments
+
+defaults:
+  - agent: dqn
+  - reward: intrinsic
+  - task: craftax_classic
+  - _self_
+
+# Experiment settings
+experiment:
+  name: sensory_development
+  seed: 42
+  device: auto
+  output_dir: tmp/${experiment.name}/${now:%Y-%m-%d_%H-%M-%S}
+
+# Training settings
+training:
+  total_timesteps: 100000
+  max_steps_per_episode: 500
+  checkpoint_interval: 10000
+  checkpoint_eval_episodes: 30
+  final_eval_episodes: 100
+
+# Seeds for experiments
+seeds:
+  - 42
+  - 123
+  - 456
+  - 789
+  - 1337
+  - 2024
+  - 3141
+  - 4242
+  - 5678
+  - 9999
+
+logging:
+  use_wandb: true
+  wandb_project: progressive-sensory-dev-exp
+  wandb_entity: null
+  wandb_notes: null
+  wandb_tags: []
+
+hydra:
+  run:
+    dir: ${experiment.output_dir}
+  sweep:
+    dir: ${experiment.output_dir}
+    subdir: ${hydra.job.num}

@@ -1,0 +1,28 @@
+# Distillation experiment configuration
+# Used by privileged perception experiments
+
+distillation:
+  # Knowledge distillation (distill_q_values mode)
+  temperature: 3.0
+  distill_weight: 1.0
+
+  # Auxiliary prediction (auxiliary_prediction mode)
+  aux_weight: 0.5
+
+  # Progressive withdrawal schedule
+  withdrawal_schedule: linear
+  # Absolute-step horizon for symbolic withdrawal. null = fall back to
+  # training.total_timesteps (relative schedule). Set (e.g. 10_000) to
+  # withdraw by a fixed step count regardless of total horizon.
+  withdrawal_horizon_steps: null
+
+  # Resolution curriculum (pixel_resolution_curriculum mode, Plan 4).
+  # Absolute-step schedule — Plan 1 taught us relative-schedules are
+  # confounded by epsilon-decay / buffer-turnover timing.
+  resolution_schedule: linear
+  resolution_start_px: 16
+  resolution_end_px: 63
+  resolution_horizon_steps: 10000
+
+  # Teacher training (null = use training.total_timesteps)
+  teacher_timesteps: null

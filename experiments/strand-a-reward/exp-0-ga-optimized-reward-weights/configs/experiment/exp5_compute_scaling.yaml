@@ -1,0 +1,29 @@
+# Experiment 5: Compute Budget Scaling (5 budgets × 3 methods × 5 seeds)
+experiment:
+  name: "exp5_compute_scaling"
+  output_dir: "/Users/ivantha/workspace/atlas-rl/exp-0-ga-optimized-reward-weights/tmp/exp5"
+  seeds: [42, 123, 456, 789, 1337]
+
+budgets:
+  - evaluations: 24
+    ga:
+      population_size: 8
+      generations: 3
+  - evaluations: 48
+    ga:
+      population_size: 12
+      generations: 4
+  - evaluations: 92
+    ga:
+      population_size: 12
+      generations: 8
+  - evaluations: 180
+    ga:
+      population_size: 12
+      generations: 15
+  - evaluations: 360
+    ga:
+      population_size: 12
+      generations: 30
+
+methods: ["ga", "random_search", "bayesian_opt"]

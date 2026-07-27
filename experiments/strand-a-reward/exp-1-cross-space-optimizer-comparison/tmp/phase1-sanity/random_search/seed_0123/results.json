@@ -1,0 +1,218 @@
+{
+  "method": "random_search",
+  "seed": 123,
+  "best_chromosome": {
+    "genes": [
+      0.3759049423530474,
+      0.4219910580631272,
+      0.8283602027481521,
+      0.45469983032416555,
+      0.2028052183506991
+    ],
+    "gene_configs": [
+      {
+        "name": "curiosity_weight",
+        "min_scaled": 0.0,
+        "max_scaled": 2.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "exploration_bonus",
+        "min_scaled": 0.0,
+        "max_scaled": 1.0,
+        "initial_mean": 0.3,
+        "initial_std": 0.15
+      },
+      {
+        "name": "skill_completion_bonus",
+        "min_scaled": 0.0,
+        "max_scaled": 5.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "death_penalty_scale",
+        "min_scaled": 0.0,
+        "max_scaled": 10.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "action_entropy_weight",
+        "min_scaled": 0.0,
+        "max_scaled": 0.1,
+        "initial_mean": 0.3,
+        "initial_std": 0.15
+      }
+    ],
+    "fitness": null,
+    "scaled_weights": {
+      "curiosity_weight": 0.7518098847060948,
+      "exploration_bonus": 0.4219910580631272,
+      "skill_completion_bonus": 4.141801013740761,
+      "death_penalty_scale": 4.546998303241655,
+      "action_entropy_weight": 0.020280521835069912
+    }
+  },
+  "best_fitness": 0.8168687119548904,
+  "best_fitness_result": {
+    "success_rate": 1.0,
+    "efficiency": 0.885,
+    "average_reward": 0.504562373182968,
+    "episodes_completed": 20,
+    "total_steps": 2690,
+    "extra_metrics": {
+      "average_loss": 0.78790197522833,
+      "average_td_error": 0.5150775526923761,
+      "average_episode_length": 134.5,
+      "extrinsic": 0.3649999849498272,
+      "intrinsic": 633.8694657099213
+    }
+  },
+  "n_evaluations": 24,
+  "wall_time_s": 753.0740517369995,
+  "history": [
+    {
+      "i": 1,
+      "fitness": 0.774835823541657,
+      "success_rate": 1.0
+    },
+    {
+      "i": 2,
+      "fitness": 0.6371187464383049,
+      "success_rate": 0.6
+    },
+    {
+      "i": 3,
+      "fitness": 0.7748369492983929,
+      "success_rate": 1.0
+    },
+    {
+      "i": 4,
+      "fitness": 0.7791721483128856,
+      "success_rate": 1.0
+    },
+    {
+      "i": 5,
+      "fitness": 0.8111301673215444,
+      "success_rate": 1.0
+    },
+    {
+      "i": 6,
+      "fitness": 0.7754618302752165,
+      "success_rate": 1.0
+    },
+    {
+      "i": 7,
+      "fitness": 0.7821870848259073,
+      "success_rate": 1.0
+    },
+    {
+      "i": 8,
+      "fitness": 0.7233124022967761,
+      "success_rate": 0.8
+    },
+    {
+      "i": 9,
+      "fitness": 0.7569235818486917,
+      "success_rate": 1.0
+    },
+    {
+      "i": 10,
+      "fitness": 0.6142687432236844,
+      "success_rate": 0.5
+    },
+    {
+      "i": 11,
+      "fitness": 0.6873061763586947,
+      "success_rate": 0.75
+    },
+    {
+      "i": 12,
+      "fitness": 0.6502044527503483,
+      "success_rate": 0.7
+    },
+    {
+      "i": 13,
+      "fitness": 0.7861372854243933,
+      "success_rate": 1.0
+    },
+    {
+      "i": 14,
+      "fitness": 0.7440370973587725,
+      "success_rate": 0.85
+    },
+    {
+      "i": 15,
+      "fitness": 0.7322187410536909,
+      "success_rate": 0.8
+    },
+    {
+      "i": 16,
+      "fitness": 0.7844992162546081,
+      "success_rate": 0.95
+    },
+    {
+      "i": 17,
+      "fitness": 0.8168687119548904,
+      "success_rate": 1.0
+    },
+    {
+      "i": 18,
+      "fitness": 0.5753770809010375,
+      "success_rate": 0.6
+    },
+    {
+      "i": 19,
+      "fitness": 0.8098623046229565,
+      "success_rate": 1.0
+    },
+    {
+      "i": 20,
+      "fitness": 0.7658503307946873,
+      "success_rate": 0.9
+    },
+    {
+      "i": 21,
+      "fitness": 0.7640695843722755,
+      "success_rate": 0.95
+    },
+    {
+      "i": 22,
+      "fitness": 0.7745932444087087,
+      "success_rate": 1.0
+    },
+    {
+      "i": 23,
+      "fitness": 0.4670378850783127,
+      "success_rate": 0.05
+    },
+    {
+      "i": 24,
+      "fitness": 0.5801562588513172,
+      "success_rate": 0.5
+    }
+  ],
+  "extra": {},
+  "environment": "craftax",
+  "started_at": "2026-04-14T00:06:31.393789+00:00",
+  "ended_at": "2026-04-14T00:19:58.808488+00:00",
+  "hostname": "ivantha-worker-1",
+  "git_sha": "29ea459126e71206804c22aa0ed8b2d98589d27f",
+  "args": {
+    "method": "random_search",
+    "seed": 123,
+    "env": "craftax",
+    "budget": 24,
+    "training_episodes": 25,
+    "eval_episodes": 20,
+    "max_steps": 300,
+    "device": "cuda",
+    "output_dir": "tmp/phase1-sanity",
+    "force": false,
+    "wandb": true,
+    "wandb_project": "exp-1-cross-space-optimizer-comparison",
+    "wandb_tags": "phase1-sanity,random_search,seed-123"
+  }
+}

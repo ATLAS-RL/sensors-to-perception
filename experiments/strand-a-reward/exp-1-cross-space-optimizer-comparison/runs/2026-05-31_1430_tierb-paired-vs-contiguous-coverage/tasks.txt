@@ -1,0 +1,64 @@
+# Tier-B paired-vs-contiguous coverage contest -- per-cell odysseus enqueue commands.
+#
+# ============================ DISPATCH AFTER GREEN SMOKE ============================
+# These commands are STAGED, NOT DISPATCHED. Do NOT run them until BOTH hold:
+#   1. scripts/enqueue_tierb_reeval.py exists in exp-1-cross-space-optimizer-comparison/
+#      (ABSENT as of 2026-05-31 -- it is the index -> (candidate, offset) mapper +
+#       per-offset flat-JSON writer + file-exists skip).
+#   2. A single-index smoke (one paired index + one contiguous index for reward, one
+#      contiguous index for sensory) has passed on ivantha-worker-0, confirming the flat
+#      reeval JSON carries a `gap` field, _step advances live in WandB, and re-invoking the
+#      same index short-circuits.
+#
+# Soft worker affinity only: --prefer-worker ivantha-worker-0 (spills to worker-1 later).
+# NEVER add --exclude-worker ivantha-worker-1 (that bans worker-1 permanently).
+# All commands share campaign id 2026-05-31_1430_tierb-paired-vs-contiguous-coverage.
+# To preview without dispatching, append --dry-run to any enqueue-seeds command below.
+# ===================================================================================
+
+
+# ------------------------------------------------------------------------------
+# CELL A -- reward, GA, 5-D reward-weight space (exp-1). 270 new runs.
+# ------------------------------------------------------------------------------
+
+# A.paired -- REUSE, 0 new (all 6 offsets on disk for all 10 candidates). No command.
+
+# A.contiguous -- 30 new (3 new offsets +10003/+10004/+10005 x 10 candidates).
+# worker-0 now, spills to worker-1. {seed} is a 0-based index the driver maps to
+# (candidate, +10003/+10004/+10005). Driver short-circuits on contiguous_offset_<off>.json
+# existence (contract 2).
+cd /Users/ivantha/workspace/atlas-rl/exp-1-cross-space-optimizer-comparison && odysseus enqueue-seeds --project exp-1-cross-space-optimizer-comparison --condition reward_ga_5d_contiguous --seeds 0-29 --priority 6 --prefer-worker ivantha-worker-0 --campaign 2026-05-31_1430_tierb-paired-vs-contiguous-coverage --name 'tierb reward contiguous idx={seed}' --cmd-template 'OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 UV_NO_SYNC=1 uv run --no-sync python scripts/enqueue_tierb_reeval.py --cell reward --arm contiguous --index {seed}'
+
+# A.groundtruth -- 240 new (8 candidates x 30 offsets +30000..+30029).
+# Driver maps {seed} 0-239 -> (candidate, +30000..+30029), skips the 60 already-on-disk
+# for seed_2345 / seed_1234 via file-exists.
+cd /Users/ivantha/workspace/atlas-rl/exp-1-cross-space-optimizer-comparison && odysseus enqueue-seeds --project exp-1-cross-space-optimizer-comparison --condition reward_ga_5d_groundtruth --seeds 0-299 --priority 4 --prefer-worker ivantha-worker-0 --campaign 2026-05-31_1430_tierb-paired-vs-contiguous-coverage --name 'tierb reward gt idx={seed}' --cmd-template 'OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 UV_NO_SYNC=1 uv run --no-sync python scripts/enqueue_tierb_reeval.py --cell reward --arm groundtruth --index {seed}'
+
+
+# ------------------------------------------------------------------------------
+# CELL B -- sensory, GA, 13-D sensory-schedule space (exp-1). 390 new runs.
+# ------------------------------------------------------------------------------
+
+# B.paired BACKFILL to n=6 -- 40 new (10 candidates x 4 offsets +10001/+10002/+20001/+20002).
+# NOTE: on-disk verification shows sensory paired is only n=2, NOT 0-new (corrects the brief).
+# Omit this block ONLY if the contest deliberately scores sensory paired at n=2 (then
+# reward n=6 vs sensory n=2 is an uncontrolled confound).
+cd /Users/ivantha/workspace/atlas-rl/exp-1-cross-space-optimizer-comparison && odysseus enqueue-seeds --project exp-1-cross-space-optimizer-comparison --condition sensory_ga_13d_paired --seeds 0-39 --priority 6 --prefer-worker ivantha-worker-0 --campaign 2026-05-31_1430_tierb-paired-vs-contiguous-coverage --name 'tierb sensory paired idx={seed}' --cmd-template 'OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 UV_NO_SYNC=1 uv run --no-sync python scripts/enqueue_tierb_reeval.py --cell sensory --arm paired --index {seed}'
+
+# B.contiguous -- 50 new (10 candidates x 5 offsets +10001..+10005). {seed} maps to
+# (candidate, offset); reuses +10000 from reevaluation.json in analysis only. Kept as
+# separate contiguous_offset_<off>.json files to avoid cross-arm coupling.
+cd /Users/ivantha/workspace/atlas-rl/exp-1-cross-space-optimizer-comparison && odysseus enqueue-seeds --project exp-1-cross-space-optimizer-comparison --condition sensory_ga_13d_contiguous --seeds 0-49 --priority 6 --prefer-worker ivantha-worker-0 --campaign 2026-05-31_1430_tierb-paired-vs-contiguous-coverage --name 'tierb sensory contiguous idx={seed}' --cmd-template 'OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 UV_NO_SYNC=1 uv run --no-sync python scripts/enqueue_tierb_reeval.py --cell sensory --arm contiguous --index {seed}'
+
+# B.groundtruth -- 300 new (10 candidates x 30 offsets +30000..+30029). Entirely net-new.
+cd /Users/ivantha/workspace/atlas-rl/exp-1-cross-space-optimizer-comparison && odysseus enqueue-seeds --project exp-1-cross-space-optimizer-comparison --condition sensory_ga_13d_groundtruth --seeds 0-299 --priority 4 --prefer-worker ivantha-worker-0 --campaign 2026-05-31_1430_tierb-paired-vs-contiguous-coverage --name 'tierb sensory gt idx={seed}' --cmd-template 'OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 UV_NO_SYNC=1 uv run --no-sync python scripts/enqueue_tierb_reeval.py --cell sensory --arm groundtruth --index {seed}'
+
+
+# ------------------------------------------------------------------------------
+# CELL C -- fovea, BO-TPE, 4-D (exp-3). BLOCKED. 0 runs dispatchable.
+# ------------------------------------------------------------------------------
+# NOT DISPATCHABLE in this campaign. Requires, in exp-3-foveated-vision/:
+#   (a) scripts/run_fovea_reeval_topk.py (new) -- 10-candidate top-k retrain;
+#   (b) the exp-3 worker-1 config pin reconciled;
+#   (c) a fovea -> flat-reeval-JSON adapter (gap = search_fitness - reeval_fitness).
+# Until those land, no fovea enqueue command exists. See run.md "Cell C" for detail.

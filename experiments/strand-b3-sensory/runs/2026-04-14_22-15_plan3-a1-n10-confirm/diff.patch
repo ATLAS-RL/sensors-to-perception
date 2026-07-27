@@ -1,0 +1,23 @@
+diff --git a/src/distillation/trainer.py b/src/distillation/trainer.py
+index 85997f2..426aefc 100644
+--- a/src/distillation/trainer.py
++++ b/src/distillation/trainer.py
+@@ -10,9 +10,18 @@ import os
+ from typing import Any, Dict, Optional
+ 
+ import numpy as np
++import torch
+ from omegaconf import DictConfig, OmegaConf
+ from tqdm import tqdm
+ 
++# Workaround for cudnn kernel-selection deadlock when training aux_weight > 0
++# conditions on CUDA with real Craftax past learning_starts. Disabling cudnn's
++# dynamic kernel benchmarking avoids the hang; the fallback kernels are slower
++# but correct. Harmless when device=cpu. The deeper perf issue (JAX-CPU env
++# + dual-obs numpy-to-tensor in the training loop) is orthogonal and tracked
++# separately.
++torch.backends.cudnn.benchmark = False
++
+ from src.agents.dqn_agent import DQNAgent, DQNConfig
+ from src.distillation.agent import DistillationConfig, DistillationDQNAgent
+ from src.environments.dual_obs_craftax_wrapper import SYMBOLIC_OBS_DIM

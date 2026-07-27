@@ -1,0 +1,21 @@
+{% if alerts %}
+<div class="alerts-banner">
+  <h3>⚠ failure patterns ({{ alerts|length }})</h3>
+  <ul>
+    {% for a in alerts %}
+      <li>
+        <a href="/campaigns/{{ a.campaign_id }}">
+          <strong>{{ a.campaign_id }}</strong></a>
+        ({{ a.project }}):
+        <strong>{{ a.count }}</strong> tasks share
+        <code>{{ a.error_signature }}</code>
+        {% if a.last_seen %}<span class="muted">last seen {{ a.last_seen }}</span>{% endif %}
+        <form method="post" action="/actions/cancel-campaign/{{ a.campaign_id }}"
+              style="display:inline" onsubmit="return confirm('Cancel all queued tasks in {{ a.campaign_id }}?')">
+          <button type="submit" class="warn">cancel rest</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}

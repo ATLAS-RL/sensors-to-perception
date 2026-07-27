@@ -1,0 +1,201 @@
+# Machine-readable mirror of run.md design for the Tier-B paired-vs-contiguous
+# coverage contest. Snapshot of the resolved cell / arm / seed plan.
+# Status: scaffolded, awaiting validation smoke. Nothing dispatched.
+
+campaign:
+  id: 2026-05-31_1430_tierb-paired-vs-contiguous-coverage
+  date: "2026-05-31"
+  status: scaffolded-awaiting-validation-smoke
+  motivation: >-
+    Closes the disclosed gap in TMLR slice-02 winner's-curse paper section 2.3
+    (papers/02-main-winners-curse-methodology/) - the empirical paired-vs-contiguous
+    necessity contest requested by the ICML-workshop reviewers (handles 85AP / kWix).
+  hypothesis: >-
+    In the measured tau^2 ~ 0 regime, a contiguous block of fresh seeds matches the
+    paired-offset estimator candidate-for-candidate; paired's distinct value is that it
+    certifies tau^2 by construction, which contiguous cannot do without paying full
+    ground-truth cost. 30-seed ground-truth is the referee.
+  contest_structure: 3 cells x 10 candidates x 3 arms (paired / contiguous / groundtruth)
+  candidate_selection: top-10 by raw search fitness (apples-to-apples; not post-correction hand-pick)
+  gap_definition: search_fitness - reeval_fitness
+
+dispatch:
+  via: odysseus
+  worker_affinity: "--prefer-worker ivantha-worker-0"   # spills to worker-1 later
+  forbidden: "--exclude-worker ivantha-worker-1"          # would ban worker-1 permanently; never use
+  shared_campaign_id: 2026-05-31_1430_tierb-paired-vs-contiguous-coverage
+  priorities:
+    contiguous: 6
+    paired_backfill: 6
+    groundtruth: 4
+  driver_script: scripts/enqueue_tierb_reeval.py
+  driver_status: ABSENT_ON_DISK_AS_OF_2026-05-31   # blocker: must land + pass green smoke before any dispatch
+  seeds_dir_creation: odysseus + trainer create per-seed dirs on first run (not pre-created)
+
+contracts:
+  live_progress: per-eval wandb.log while running; _step advances live; init URL not redirected
+  resume: deterministic per-offset output JSON; driver short-circuits on file existence
+  retry_safe: clean non-zero exit on deterministic failure; no swallowed exceptions
+
+validation_first:
+  required_before_full_dispatch: true
+  steps:
+    - land scripts/enqueue_tierb_reeval.py
+    - smoke one paired index + one contiguous index for reward on worker-0
+    - smoke one contiguous index for sensory on worker-0
+    - confirm flat reeval JSON has a `gap` field, _step advances live, re-invoke short-circuits
+
+expected_cost:
+  calibration_source: runs/2026-05-07_09-02_019-phase1-ga-groundtruth-30seed
+  per_task_gpu_mem_mb: 460
+  reward_new_runs_gpu_h: 12
+  sensory_new_runs_gpu_h: 18
+  total_new_runs: 660
+  total_gpu_h: ~30
+  wall_clock_h_worker0_only: 4-5
+  notes: estimates pending validation-smoke per-reeval wall time
+
+cells:
+
+  - name: reward-GA-5D
+    project: exp-1-cross-space-optimizer-comparison
+    design_space: reward_weights
+    genome_dim: 5
+    optimizer: ga
+    genome_source: tmp/phase1-full/ga/seed_<NNNN>/results.json
+    genome_key: best_chromosome.genes
+    space_field: null    # defaults to reward-weight evaluator
+    candidates: 10
+    candidates_top10_by_best_fitness:
+      - {seed: 2345, best_fitness: 0.8313}
+      - {seed: 5678, best_fitness: 0.8280}
+      - {seed: 123,  best_fitness: 0.8269}   # seed_0123
+      - {seed: 6666, best_fitness: 0.8265}
+      - {seed: 8888, best_fitness: 0.8258}
+      - {seed: 4567, best_fitness: 0.8234}
+      - {seed: 9999, best_fitness: 0.8228}
+      - {seed: 1234, best_fitness: 0.8200}
+      - {seed: 3456, best_fitness: 0.8176}
+      - {seed: 789,  best_fitness: 0.8137}   # seed_0789
+    perCellNewRuns: 270
+    arms:
+      - arm: paired
+        offsets: "+10000 (reevaluation.json), +20000 (reevaluation_b.json), +10001/+10002 (paired_offset_*), +20001/+20002 (paired_offset_*)"
+        seeds_per_candidate: 6
+        new_runs: 0
+        reused_runs: 60
+        on_disk: all 6 present for all 10 candidates (verified)
+      - arm: contiguous
+        condition: reward_ga_5d_contiguous
+        offsets: "block +10000..+10005; +10000/+10001/+10002 reused by analysis; only +10003/+10004/+10005 NEW -> contiguous_offset_<off>.json (file-exists skip)"
+        seeds_per_candidate: 6
+        new_runs: 30          # 3 new x 10 candidates
+        reused_runs: 30
+        on_disk: 0 contiguous files yet (genuinely net-new)
+      - arm: groundtruth
+        condition: reward_ga_5d_groundtruth
+        offsets: "30 seeds +30000..+30029 -> groundtruth_seed_<OFFSET>.json"
+        seeds_per_candidate: 30
+        new_runs: 240         # 8 candidates x 30 (seed_2345 + seed_1234 already complete)
+        reused_runs: 60
+        on_disk: COMPLETE for seed_2345 + seed_1234 (30 each); other 8 have 0
+
+  - name: sensory-GA-13D
+    project: exp-1-cross-space-optimizer-comparison
+    design_space: sensory_schedules
+    genome_dim: 13
+    optimizer: ga
+    genome_source: tmp/phase2/ga/seed_<NNNN>/results.json
+    genome_key: best_chromosome.genes
+    space_field: sensory_schedules   # reevaluate_single auto-selects SensoryScheduleEvaluator
+    candidates: 10
+    candidates_top10_by_best_fitness:
+      - {seed: 7,    best_fitness: 0.8354}   # seed_0007
+      - {seed: 99,   best_fitness: 0.8347}   # seed_0099
+      - {seed: 1618, best_fitness: 0.8315}
+      - {seed: 42,   best_fitness: 0.8311}   # seed_0042
+      - {seed: 1337, best_fitness: 0.8308}
+      - {seed: 314,  best_fitness: 0.8299}   # seed_0314
+      - {seed: 2026, best_fitness: 0.8288}
+      - {seed: 123,  best_fitness: 0.8286}   # seed_0123
+      - {seed: 456,  best_fitness: 0.8272}   # seed_0456
+      - {seed: 789,  best_fitness: 0.8269}   # seed_0789
+    perCellNewRuns: 390
+    arms:
+      - arm: paired
+        condition: sensory_ga_13d_paired
+        offsets: "+10000 (reevaluation.json) + +20000 (reevaluation_b.json) ON DISK (n=2); backfill +10001/+10002/+20001/+20002 to reach n=6"
+        seeds_per_candidate: 6
+        new_runs: 40          # 4 new x 10 candidates
+        reused_runs: 20
+        on_disk: only n=2 per candidate; n=6 backfill never run for sensory
+        correction_note: >-
+          Contradicts the design brief, which assumed sensory paired was 0-new. On-disk
+          verification shows n=2 only. Backfill to n=6 keeps reward(n=6) vs sensory
+          comparable; drop this arm only if the contest deliberately scores sensory paired
+          at n=2 (then reward-vs-sensory n mismatch is an uncontrolled confound).
+      - arm: contiguous
+        condition: sensory_ga_13d_contiguous
+        offsets: "block +10000..+10005; only +10000 on disk; +10001..+10005 all NEW -> contiguous_offset_<off>.json (kept as separate files to avoid cross-arm coupling)"
+        seeds_per_candidate: 6
+        new_runs: 50          # 5 new x 10 candidates
+        reused_runs: 10
+        on_disk: 0 contiguous files yet
+      - arm: groundtruth
+        condition: sensory_ga_13d_groundtruth
+        offsets: "30 seeds +30000..+30029 -> groundtruth_seed_<OFFSET>.json"
+        seeds_per_candidate: 30
+        new_runs: 300         # 10 candidates x 30
+        reused_runs: 0
+        on_disk: no groundtruth arm exists for sensory; entirely net-new
+
+  - name: fovea-BOTPE-4D
+    project: exp-3-foveated-vision
+    design_space: foveation
+    genome_dim: 4
+    optimizer: bo-tpe
+    genome_source: tmp/phase2/trials.jsonl   # 48 BO-TPE trials
+    candidates: 10
+    candidates_top10_by_fitness:
+      - {trial: 48, fitness: 0.7993}
+      - {trial: 18, fitness: 0.7947}
+      - {trial: 10, fitness: 0.7853}
+      - {trial: 9,  fitness: 0.7807}   # documented post-correction true winner; only rank #4 by raw fitness
+      - {trial: 36, fitness: 0.7713}
+      - {trial: 46, fitness: 0.7713}
+      - {trial: 12, fitness: 0.7620}
+      - {trial: 41, fitness: 0.7620}
+      - {trial: 26, fitness: 0.7527}
+      - {trial: 33, fitness: 0.7527}
+    perCellNewRuns: 0
+    status: BLOCKED
+    blocked_reason: >-
+      exp-3 has only a single-candidate trial-9 retrain (scripts/run_seedbump_trial9.py),
+      no 10-candidate top-k retrain. Existing fresh seeds use Scheme A bands
+      +30000/+40000/+50000/+60000 x base [42,123,456] (trial-9 only), not the +10000..+10005
+      contiguous block nor a 30-at-+30000.. groundtruth layout. Trainer emits results.json with
+      eval_success_rate (no flat `gap` field), not the flat reeval JSON the contest reader
+      consumes.
+    unblock_requires:
+      - scripts/run_fovea_reeval_topk.py (new, in exp-3)
+      - exp-3 worker-1 config pin reconciled
+      - fovea -> flat-reeval-JSON adapter (gap = search_fitness - reeval_fitness)
+    arms:
+      - arm: paired
+        new_runs: 0
+        reused_runs: 0
+        dispatchable: false
+      - arm: contiguous
+        new_runs: 0
+        reused_runs: 0
+        dispatchable: false
+      - arm: groundtruth
+        new_runs: 0
+        reused_runs: 0
+        dispatchable: false
+
+totals:
+  new_runs_reward: 270
+  new_runs_sensory: 390
+  new_runs_fovea: 0
+  new_runs_campaign: 660

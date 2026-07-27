@@ -1,0 +1,452 @@
+diff --git a/src/distillation/runner.py b/src/distillation/runner.py
+index 7274673..1f8d23c 100644
+--- a/src/distillation/runner.py
++++ b/src/distillation/runner.py
+@@ -11,11 +11,15 @@ from pathlib import Path
+ from typing import Any, Dict, List, Optional, Tuple
+ 
+ import numpy as np
+-from omegaconf import DictConfig
++from omegaconf import DictConfig, OmegaConf
+ 
+ from src.distillation.trainer import train_distillation_run, train_teacher
+ from src.training.runner import _bootstrap_ci, _log_summary
+ from src.utils.logging import get_logger
++from src.utils.run_paths import (
++    seed_dir as make_seed_dir,
++    write_campaign_artifacts,
++)
+ 
+ logger = get_logger(__name__)
+ 
+@@ -33,6 +37,7 @@ class DistillationExperimentRunner:
+         checkpoint_eval_episodes: int = 30,
+         final_eval_episodes: int = 100,
+         distill_cfg: Optional[Dict] = None,
++        campaign: Optional[Path] = None,
+     ):
+         self.cfg = cfg
+         self.output_dir = Path(output_dir)
+@@ -42,6 +47,9 @@ class DistillationExperimentRunner:
+         self.checkpoint_eval_episodes = checkpoint_eval_episodes
+         self.final_eval_episodes = final_eval_episodes
+         self.distill_cfg = distill_cfg or {}
++        self.campaign = campaign
++        if self.campaign is not None:
++            write_campaign_artifacts(self.campaign, cfg)
+ 
+         # WandB configuration — read from Hydra config
+         logging_cfg = getattr(cfg, "logging", None)
+@@ -91,7 +99,12 @@ class DistillationExperimentRunner:
+             for cond in conditions
+         )
+ 
+-        teacher_dir = self.output_dir / experiment_name / "teachers"
++        # Teachers live inside the campaign when routing through runs/, else tmp/
++        teacher_dir = (
++            (self.campaign / "teachers")
++            if self.campaign is not None
++            else self.output_dir / experiment_name / "teachers"
++        )
+         teacher_paths = {}
+ 
+         # Phase 1: Train teachers
+@@ -137,11 +150,17 @@ class DistillationExperimentRunner:
+             logger.info("Running condition", condition=name, mode=cond_mode)
+ 
+             condition_dir = self.output_dir / experiment_name / name.replace(" ", "_").lower()
+-            condition_dir.mkdir(parents=True, exist_ok=True)
++            if self.campaign is None:
++                condition_dir.mkdir(parents=True, exist_ok=True)
+ 
+             seed_results = []
+             for i, seed in enumerate(seeds):
+-                result_path = condition_dir / f"seed_{seed}" / "results.json"
++                if self.campaign is not None:
++                    sd = make_seed_dir(self.campaign, name, seed)
++                    result_path = sd / "results.json"
++                else:
++                    sd = None
++                    result_path = condition_dir / f"seed_{seed}" / "results.json"
+ 
+                 # Check for existing result (resumability)
+                 if result_path.exists():
+@@ -176,6 +195,8 @@ class DistillationExperimentRunner:
+                         "experiment_name": experiment_name,
+                         "enabled": self._wandb_enabled,
+                     },
++                    seed_dir=sd,
++                    condition_name=name,
+                 )
+                 elapsed = time.time() - t0
+ 
+diff --git a/src/distillation/trainer.py b/src/distillation/trainer.py
+index 4290201..85997f2 100644
+--- a/src/distillation/trainer.py
++++ b/src/distillation/trainer.py
+@@ -17,7 +17,13 @@ from src.agents.dqn_agent import DQNAgent, DQNConfig
+ from src.distillation.agent import DistillationConfig, DistillationDQNAgent
+ from src.environments.dual_obs_craftax_wrapper import SYMBOLIC_OBS_DIM
+ from src.rewards.composite import CompositeRewardFactory, RewardWeights
+-from src.utils.logging import MetricTracker, finish_wandb_run, init_wandb_run
++from src.utils.logging import (
++    MetricTracker,
++    finalize_seed,
++    finish_wandb_run,
++    init_wandb_run,
++    log_to_seed_dir,
++)
+ from src.utils.seed import set_all_seeds
+ 
+ 
+@@ -341,6 +347,8 @@ def train_distillation_run(
+     final_eval_episodes: int = 100,
+     show_progress: bool = True,
+     wandb_cfg: Optional[Dict] = None,
++    seed_dir: Optional[Any] = None,
++    condition_name: Optional[str] = None,
+ ) -> Dict:
+     """
+     Train a student agent with distillation.
+@@ -356,19 +364,60 @@ def train_distillation_run(
+         wandb_cfg: Dict with keys {project, experiment_name, enabled} for WandB logging.
+                    If None or enabled=False, WandB is not used.
+     """
++    from contextlib import nullcontext
++
++    log_ctx = log_to_seed_dir(seed_dir) if seed_dir is not None else nullcontext()
++    with log_ctx:
++        return _train_distillation_run_body(
++            cfg=cfg,
++            mode=mode,
++            seed=seed,
++            device=device,
++            use_dummy_env=use_dummy_env,
++            teacher_path=teacher_path,
++            distill_cfg=distill_cfg,
++            checkpoint_interval=checkpoint_interval,
++            checkpoint_eval_episodes=checkpoint_eval_episodes,
++            final_eval_episodes=final_eval_episodes,
++            show_progress=show_progress,
++            wandb_cfg=wandb_cfg,
++            seed_dir=seed_dir,
++            condition_name=condition_name,
++        )
++
++
++def _train_distillation_run_body(
++    cfg: DictConfig,
++    mode: str,
++    seed: int,
++    device: str,
++    use_dummy_env: bool,
++    teacher_path: Optional[str],
++    distill_cfg: Optional[Dict],
++    checkpoint_interval: int,
++    checkpoint_eval_episodes: int,
++    final_eval_episodes: int,
++    show_progress: bool,
++    wandb_cfg: Optional[Dict],
++    seed_dir: Optional[Any],
++    condition_name: Optional[str],
++) -> Dict:
+     device = _resolve_device(device)
+     set_all_seeds(seed)
+     distill_cfg = distill_cfg or {}
+ 
+-    # WandB init
++    # WandB init — use condition_name for group if provided (e.g., "aux_w0.5"),
++    # else fall back to the bare mode (e.g., "auxiliary_prediction").
+     wandb_cfg = wandb_cfg or {}
++    wandb_condition = condition_name or mode
+     wandb_run = init_wandb_run(
+         project=wandb_cfg.get("project", "progressive-sensory-dev-exp"),
+         experiment_name=wandb_cfg.get("experiment_name", "distill"),
+-        method_or_condition=mode,
++        method_or_condition=wandb_condition,
+         seed=seed,
+         config={
+             "mode": mode,
++            "condition": wandb_condition,
+             "seed": seed,
+             "device": device,
+             "total_timesteps": cfg.training.total_timesteps,
+@@ -376,6 +425,7 @@ def train_distillation_run(
+             "distill_cfg": distill_cfg,
+         },
+         enabled=wandb_cfg.get("enabled", False),
++        seed_dir=seed_dir,
+     )
+ 
+     is_baseline = mode in ("pixel_baseline", "symbolic_baseline")
+@@ -516,6 +566,8 @@ def train_distillation_run(
+         episode_extrinsic = 0.0
+         episode_steps = 0
+         episode_success = False
++        episode_aux_losses = []
++        episode_distill_losses = []
+ 
+         for _ in range(max_steps_per_episode):
+             action = agent.select_action(obs)
+@@ -535,7 +587,15 @@ def train_distillation_run(
+                     symbolic_next_obs=symbolic_next_obs,
+                 )
+ 
+-            agent.train_step()
++            step_result = agent.train_step()
++            # DistillationDQNAgent returns a dict with "aux_loss" / "distill_loss"
++            # when mode matches; DQNAgent returns a dict or None. Baselines won't
++            # have these keys, so the conditional handles all shapes.
++            if isinstance(step_result, dict):
++                if "aux_loss" in step_result:
++                    episode_aux_losses.append(step_result["aux_loss"])
++                if "distill_loss" in step_result:
++                    episode_distill_losses.append(step_result["distill_loss"])
+ 
+             episode_reward += reward_info.total
+             episode_extrinsic += extrinsic_reward
+@@ -585,6 +645,11 @@ def train_distillation_run(
+             "train/epsilon": agent.epsilon,
+             "train/episode": episode,
+         }
++        if episode_aux_losses:
++            ep_log_data["train/aux_loss"] = float(np.mean(episode_aux_losses))
++            ep_log_data["train/aux_loss_min"] = float(np.min(episode_aux_losses))
++        if episode_distill_losses:
++            ep_log_data["train/distill_loss"] = float(np.mean(episode_distill_losses))
+         # Mode-specific metrics from the agent's last train_step
+         if not is_baseline and hasattr(agent, "_current_withdrawal_weight"):
+             ep_log_data["train/withdrawal_weight"] = agent._get_withdrawal_weight()
+@@ -604,7 +669,24 @@ def train_distillation_run(
+     }, step=global_step)
+ 
+     env.close()
+-    finish_wandb_run(wandb_run)
++
++    final_metrics = {
++        "eval_success_rate": float(final_result["success_rate"]),
++        "eval_avg_reward": float(final_result["avg_reward"]),
++        "total_episodes": episode,
++        "total_steps": global_step,
++    }
++    if seed_dir is not None:
++        finalize_seed(
++            seed_dir,
++            condition=wandb_condition,
++            seed=seed,
++            wandb_run=wandb_run,
++            status="completed",
++            final_metrics=final_metrics,
++        )
++    else:
++        finish_wandb_run(wandb_run)
+ 
+     return {
+         "seed": seed,
+diff --git a/src/training/runner.py b/src/training/runner.py
+index 3b667f0..1f2d782 100644
+--- a/src/training/runner.py
++++ b/src/training/runner.py
+@@ -16,7 +16,8 @@ from omegaconf import DictConfig, OmegaConf
+ 
+ from src.sensory.schedule import SensorySchedule
+ from src.training.trainer import train_single_run
+-from src.utils.logging import finish_wandb_run, get_logger, init_wandb_run
++from src.utils.logging import finalize_seed, finish_wandb_run, get_logger, init_wandb_run
++from src.utils.run_paths import seed_dir as make_seed_dir, write_campaign_artifacts
+ 
+ logger = get_logger(__name__)
+ 
+@@ -37,6 +38,7 @@ class ExperimentRunner:
+         wandb_project: str = "progressive-sensory-dev-exp",
+         wandb_notes: Optional[str] = None,
+         wandb_tags: Optional[List[str]] = None,
++        campaign: Optional[Path] = None,
+     ):
+         self.cfg = cfg
+         self.output_dir = Path(output_dir)
+@@ -49,6 +51,9 @@ class ExperimentRunner:
+         self.wandb_project = wandb_project
+         self.wandb_notes = wandb_notes
+         self.wandb_tags = wandb_tags or []
++        self.campaign = campaign
++        if self.campaign is not None:
++            write_campaign_artifacts(self.campaign, cfg)
+ 
+     def run_condition(
+         self,
+@@ -66,11 +71,17 @@ class ExperimentRunner:
+         logger.info("Running condition", condition=name)
+ 
+         condition_dir = self.output_dir / experiment_name / name.replace(" ", "_").lower()
+-        condition_dir.mkdir(parents=True, exist_ok=True)
++        if self.campaign is None:
++            condition_dir.mkdir(parents=True, exist_ok=True)
+ 
+         seed_results = []
+         for i, seed in enumerate(seeds):
+-            result_path = condition_dir / f"seed_{seed}" / "results.json"
++            if self.campaign is not None:
++                sd = make_seed_dir(self.campaign, name, seed)
++                result_path = sd / "results.json"
++            else:
++                sd = None
++                result_path = condition_dir / f"seed_{seed}" / "results.json"
+ 
+             # Check for existing result (resumability)
+             if result_path.exists():
+@@ -91,7 +102,8 @@ class ExperimentRunner:
+                 notes=self.wandb_notes,
+                 extra_tags=[progress_mode] + self.wandb_tags,
+                 enabled=self.use_wandb,
+-                output_dir=str(condition_dir),
++                output_dir=str(sd) if sd is not None else str(condition_dir),
++                seed_dir=sd,
+             )
+ 
+             t0 = time.time()
+@@ -110,7 +122,20 @@ class ExperimentRunner:
+             )
+             elapsed = time.time() - t0
+ 
+-            finish_wandb_run(wandb_run)
++            if sd is not None:
++                finalize_seed(
++                    sd,
++                    condition=name,
++                    seed=seed,
++                    wandb_run=wandb_run,
++                    status="completed",
++                    final_metrics={
++                        "eval_success_rate": float(result["eval_success_rate"]),
++                        "eval_avg_reward": float(result["eval_avg_reward"]),
++                    },
++                )
++            else:
++                finish_wandb_run(wandb_run)
+ 
+             logger.info(
+                 "Seed completed",
+diff --git a/src/utils/logging.py b/src/utils/logging.py
+index f2c8b72..e09be64 100644
+--- a/src/utils/logging.py
++++ b/src/utils/logging.py
+@@ -18,6 +18,38 @@ import colorama
+ import structlog
+ 
+ 
++from contextlib import contextmanager
++
++
++@contextmanager
++def log_to_seed_dir(seed_dir: Any):
++    """Tee structlog/stdlib logs to `<seed_dir>/logs/train.log`.
++
++    Adds a plain-text FileHandler to the root logger for the duration of the
++    training run, then removes it. Console output is unaffected.
++    """
++    from pathlib import Path
++
++    log_path = Path(seed_dir) / "logs" / "train.log"
++    log_path.parent.mkdir(parents=True, exist_ok=True)
++
++    file_handler = logging.FileHandler(log_path, mode="a", encoding="utf-8")
++    file_handler.setLevel(logging.INFO)
++    file_formatter = logging.Formatter(
++        "%(asctime)s [%(levelname)s] %(name)s: %(message)s",
++        datefmt="%Y-%m-%d %H:%M:%S",
++    )
++    file_handler.setFormatter(file_formatter)
++
++    root = logging.getLogger()
++    root.addHandler(file_handler)
++    try:
++        yield log_path
++    finally:
++        root.removeHandler(file_handler)
++        file_handler.close()
++
++
+ def setup_logging(level: str = "INFO") -> None:
+     """Configure structlog with colored console output via stdlib integration."""
+     colorama.init()
+@@ -116,12 +148,28 @@ def init_wandb_run(
+     extra_tags: Optional[List[str]] = None,
+     enabled: bool = True,
+     output_dir: Optional[str] = None,
++    seed_dir: Optional[Any] = None,
+ ) -> Optional[Any]:
+     """Initialise a WandB run for a single (method/condition, seed) pair.
+ 
+     Returns the ``wandb.Run`` object, or ``None`` if *enabled* is False.
++
++    If ``seed_dir`` is provided, writes ``<seed_dir>/metadata.json`` with
++    the W&B run id/url/name and system identity so the on-disk artifacts
++    can be cross-referenced with the W&B run without opening the UI.
+     """
++    from .run_paths import write_seed_metadata
++
+     if not enabled:
++        if seed_dir is not None:
++            write_seed_metadata(
++                seed_dir,
++                condition=method_or_condition,
++                seed=seed,
++                wandb_run=None,
++                status="running",
++                extras={"wandb_enabled": False},
++            )
+         return None
+ 
+     import wandb
+@@ -143,6 +191,16 @@ def init_wandb_run(
+         dir=output_dir,
+         reinit=True,
+     )
++
++    if seed_dir is not None:
++        write_seed_metadata(
++            seed_dir,
++            condition=method_or_condition,
++            seed=seed,
++            wandb_run=run,
++            status="running",
++        )
++
+     return run
+ 
+ 
+@@ -152,6 +210,33 @@ def finish_wandb_run(run: Optional[Any]) -> None:
+         run.finish()
+ 
+ 
++def finalize_seed(
++    seed_dir: Any,
++    condition: str,
++    seed: int,
++    wandb_run: Optional[Any],
++    status: str = "completed",
++    final_metrics: Optional[Dict[str, Any]] = None,
++) -> None:
++    """Finish the W&B run and stamp `metadata.json` with end_time + status."""
++    from .run_paths import write_seed_metadata
++
++    extras: Dict[str, Any] = {}
++    if final_metrics:
++        extras["final_metrics"] = final_metrics
++
++    write_seed_metadata(
++        seed_dir,
++        condition=condition,
++        seed=seed,
++        wandb_run=wandb_run,
++        status=status,
++        extras=extras,
++    )
++    if wandb_run is not None:
++        wandb_run.finish()
++
++
+ class MetricTracker:
+     """Tracks and aggregates metrics over time."""
+ 

@@ -1,0 +1,175 @@
+diff --git a/configs/experiment/exp1_main_comparison.yaml b/configs/experiment/exp1_main_comparison.yaml
+index 079e168..988d67e 100644
+--- a/configs/experiment/exp1_main_comparison.yaml
++++ b/configs/experiment/exp1_main_comparison.yaml
+@@ -1,7 +1,7 @@
+ # Experiment 1: Main Comparison (6 methods × 5 seeds)
+ experiment:
+   name: "exp1_main_comparison"
+-  output_dir: "tmp/exp1"
++  output_dir: "/Users/ivantha/workspace/atlas-rl/ga-optimized-reward-weights-exp/tmp/exp1"
+   seeds: [42, 123, 456, 789, 1337]
+ 
+ training:
+diff --git a/configs/experiment/exp2_ga_hyperparams.yaml b/configs/experiment/exp2_ga_hyperparams.yaml
+index 88b1467..aa7baed 100644
+--- a/configs/experiment/exp2_ga_hyperparams.yaml
++++ b/configs/experiment/exp2_ga_hyperparams.yaml
+@@ -1,7 +1,7 @@
+ # Experiment 2: GA Hyperparameter Sensitivity (12 configs × 5 seeds)
+ experiment:
+   name: "exp2_ga_hyperparams"
+-  output_dir: "tmp/exp2"
++  output_dir: "/Users/ivantha/workspace/atlas-rl/ga-optimized-reward-weights-exp/tmp/exp2"
+   seeds: [42, 123, 456, 789, 1337]
+ 
+ training:
+diff --git a/configs/experiment/exp3_operator_ablation.yaml b/configs/experiment/exp3_operator_ablation.yaml
+index 58af1ae..ff04e27 100644
+--- a/configs/experiment/exp3_operator_ablation.yaml
++++ b/configs/experiment/exp3_operator_ablation.yaml
+@@ -1,7 +1,7 @@
+ # Experiment 3: GA Operator Ablation (7 configs × 5 seeds)
+ experiment:
+   name: "exp3_operator_ablation"
+-  output_dir: "tmp/exp3"
++  output_dir: "/Users/ivantha/workspace/atlas-rl/ga-optimized-reward-weights-exp/tmp/exp3"
+   seeds: [42, 123, 456, 789, 1337]
+ 
+ ga_defaults:
+diff --git a/configs/experiment/exp4_gene_sensitivity.yaml b/configs/experiment/exp4_gene_sensitivity.yaml
+index d6869e2..8309a45 100644
+--- a/configs/experiment/exp4_gene_sensitivity.yaml
++++ b/configs/experiment/exp4_gene_sensitivity.yaml
+@@ -1,7 +1,7 @@
+ # Experiment 4: Gene Sensitivity Analysis (15 configs × 5 seeds)
+ experiment:
+   name: "exp4_gene_sensitivity"
+-  output_dir: "tmp/exp4"
++  output_dir: "/Users/ivantha/workspace/atlas-rl/ga-optimized-reward-weights-exp/tmp/exp4"
+   seeds: [42, 123, 456, 789, 1337]
+ 
+ ga_config:
+diff --git a/configs/experiment/exp5_compute_scaling.yaml b/configs/experiment/exp5_compute_scaling.yaml
+index 05815d7..5c0b37e 100644
+--- a/configs/experiment/exp5_compute_scaling.yaml
++++ b/configs/experiment/exp5_compute_scaling.yaml
+@@ -1,7 +1,7 @@
+ # Experiment 5: Compute Budget Scaling (5 budgets × 3 methods × 5 seeds)
+ experiment:
+   name: "exp5_compute_scaling"
+-  output_dir: "tmp/exp5"
++  output_dir: "/Users/ivantha/workspace/atlas-rl/ga-optimized-reward-weights-exp/tmp/exp5"
+   seeds: [42, 123, 456, 789, 1337]
+ 
+ budgets:
+diff --git a/configs/experiment/exp6_transfer.yaml b/configs/experiment/exp6_transfer.yaml
+index 97f23eb..27b6641 100644
+--- a/configs/experiment/exp6_transfer.yaml
++++ b/configs/experiment/exp6_transfer.yaml
+@@ -1,7 +1,7 @@
+ # Experiment 6: Training Length Transfer (3 weights × 3 lengths × 5 seeds)
+ experiment:
+   name: "exp6_transfer"
+-  output_dir: "tmp/exp6"
++  output_dir: "/Users/ivantha/workspace/atlas-rl/ga-optimized-reward-weights-exp/tmp/exp6"
+   seeds: [42, 123, 456, 789, 1337]
+ 
+ weight_sources:
+diff --git a/configs/experiment/exp7_fitness_ablation.yaml b/configs/experiment/exp7_fitness_ablation.yaml
+index e83ed0a..b296006 100644
+--- a/configs/experiment/exp7_fitness_ablation.yaml
++++ b/configs/experiment/exp7_fitness_ablation.yaml
+@@ -1,7 +1,7 @@
+ # Experiment 7: Fitness Function Ablation (5 fitness fns × 5 seeds)
+ experiment:
+   name: "exp7_fitness_ablation"
+-  output_dir: "tmp/exp7"
++  output_dir: "/Users/ivantha/workspace/atlas-rl/ga-optimized-reward-weights-exp/tmp/exp7"
+   seeds: [42, 123, 456, 789, 1337]
+ 
+ ga_config:
+diff --git a/pyproject.toml b/pyproject.toml
+index ea39b1f..bbf3209 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -26,6 +26,7 @@ dependencies = [
+     "python-dotenv>=1.0.0",
+     "structlog>=24.1.0",
+     "colorama>=0.4.6",
++    "opencv-python-headless>=4.5.0",
+ ]
+ 
+ [project.optional-dependencies]
+diff --git a/runs/2026-03-08_20-35_011-phase1-exp1v2-100ep/run.md b/runs/2026-03-08_20-35_011-phase1-exp1v2-100ep/run.md
+index 46d1b9f..4f55b5e 100644
+--- a/runs/2026-03-08_20-35_011-phase1-exp1v2-100ep/run.md
++++ b/runs/2026-03-08_20-35_011-phase1-exp1v2-100ep/run.md
+@@ -4,7 +4,7 @@
+ |---------|-------|
+ | Date    | 2026-03-08 |
+ | Project | ga-optimized-reward-weights-exp |
+-| Status  | running |
++| Status  | partial |
+ 
+ ## Why
+ 
+diff --git a/runs/2026-03-09_06-22_012-exp1v2-resume/run.md b/runs/2026-03-09_06-22_012-exp1v2-resume/run.md
+index 6a46949..ac36167 100644
+--- a/runs/2026-03-09_06-22_012-exp1v2-resume/run.md
++++ b/runs/2026-03-09_06-22_012-exp1v2-resume/run.md
+@@ -4,7 +4,7 @@
+ |---------|-------|
+ | Date    | 2026-03-09 |
+ | Project | ga-optimized-reward-weights-exp |
+-| Status  | running |
++| Status  | partial |
+ | Parent  | 011-phase1-exp1v2-100ep |
+ 
+ ## Why
+diff --git a/uv.lock b/uv.lock
+index c226131..56cbaa0 100644
+--- a/uv.lock
++++ b/uv.lock
+@@ -1331,6 +1331,7 @@ dependencies = [
+     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+     { name = "numpy", version = "2.4.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+     { name = "omegaconf" },
++    { name = "opencv-python-headless" },
+     { name = "optuna" },
+     { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+     { name = "pandas", version = "3.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+@@ -1373,6 +1374,7 @@ requires-dist = [
+     { name = "matplotlib", specifier = ">=3.7.0" },
+     { name = "numpy", specifier = ">=1.24.0" },
+     { name = "omegaconf", specifier = ">=2.3.0" },
++    { name = "opencv-python-headless", specifier = ">=4.5.0" },
+     { name = "optuna", specifier = ">=3.0.0" },
+     { name = "pandas", specifier = ">=2.0.0" },
+     { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.0.0" },
+@@ -2795,6 +2797,25 @@ wheels = [
+     { url = "https://files.pythonhosted.org/packages/10/68/162c97ea78c957d68ecf78a5c5041d2e25bd5562bdf5d89a6cbf7f8429bf/opencensus_context-0.1.3-py2.py3-none-any.whl", hash = "sha256:073bb0590007af276853009fac7e4bab1d523c3f03baf4cb4511ca38967c6039", size = 5060, upload-time = "2022-08-03T22:20:20.352Z" },
+ ]
+ 
++[[package]]
++name = "opencv-python-headless"
++version = "4.13.0.92"
++source = { registry = "https://pypi.org/simple" }
++dependencies = [
++    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
++    { name = "numpy", version = "2.4.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
++]
++wheels = [
++    { url = "https://files.pythonhosted.org/packages/79/42/2310883be3b8826ac58c3f2787b9358a2d46923d61f88fedf930bc59c60c/opencv_python_headless-4.13.0.92-cp37-abi3-macosx_13_0_arm64.whl", hash = "sha256:1a7d040ac656c11b8c38677cc8cccdc149f98535089dbe5b081e80a4e5903209", size = 46247192, upload-time = "2026-02-05T07:01:35.187Z" },
++    { url = "https://files.pythonhosted.org/packages/2d/1e/6f9e38005a6f7f22af785df42a43139d0e20f169eb5787ce8be37ee7fcc9/opencv_python_headless-4.13.0.92-cp37-abi3-macosx_14_0_x86_64.whl", hash = "sha256:3e0a6f0a37994ec6ce5f59e936be21d5d6384a4556f2d2da9c2f9c5dc948394c", size = 32568914, upload-time = "2026-02-05T07:01:51.989Z" },
++    { url = "https://files.pythonhosted.org/packages/21/76/9417a6aef9def70e467a5bf560579f816148a4c658b7d525581b356eda9e/opencv_python_headless-4.13.0.92-cp37-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:5c8cfc8e87ed452b5cecb9419473ee5560a989859fe1d10d1ce11ae87b09a2cb", size = 33703709, upload-time = "2026-02-05T10:24:46.469Z" },
++    { url = "https://files.pythonhosted.org/packages/92/ce/bd17ff5772938267fd49716e94ca24f616ff4cb1ff4c6be13085108037be/opencv_python_headless-4.13.0.92-cp37-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:0525a3d2c0b46c611e2130b5fdebc94cf404845d8fa64d2f3a3b679572a5bd22", size = 56016764, upload-time = "2026-02-05T10:26:48.904Z" },
++    { url = "https://files.pythonhosted.org/packages/8f/b4/b7bcbf7c874665825a8c8e1097e93ea25d1f1d210a3e20d4451d01da30aa/opencv_python_headless-4.13.0.92-cp37-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:eb60e36b237b1ebd40a912da5384b348df8ed534f6f644d8e0b4f103e272ba7d", size = 35010236, upload-time = "2026-02-05T10:28:11.031Z" },
++    { url = "https://files.pythonhosted.org/packages/4b/33/b5db29a6c00eb8f50708110d8d453747ca125c8b805bc437b289dbdcc057/opencv_python_headless-4.13.0.92-cp37-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:0bd48544f77c68b2941392fcdf9bcd2b9cdf00e98cb8c29b2455d194763cf99e", size = 60391106, upload-time = "2026-02-05T10:30:14.236Z" },
++    { url = "https://files.pythonhosted.org/packages/fb/c3/52cfea47cd33e53e8c0fbd6e7c800b457245c1fda7d61660b4ffe9596a7f/opencv_python_headless-4.13.0.92-cp37-abi3-win32.whl", hash = "sha256:a7cf08e5b191f4ebb530791acc0825a7986e0d0dee2a3c491184bd8599848a4b", size = 30812232, upload-time = "2026-02-05T07:02:29.594Z" },
++    { url = "https://files.pythonhosted.org/packages/4a/90/b338326131ccb2aaa3c2c85d00f41822c0050139a4bfe723cfd95455bd2d/opencv_python_headless-4.13.0.92-cp37-abi3-win_amd64.whl", hash = "sha256:77a82fe35ddcec0f62c15f2ba8a12ecc2ed4207c17b0902c7a3151ae29f37fb6", size = 40070414, upload-time = "2026-02-05T07:02:26.448Z" },
++]
++
+ [[package]]
+ name = "opentelemetry-api"
+ version = "1.39.1"

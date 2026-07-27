@@ -1,0 +1,189 @@
+diff --git a/scripts/run_phase2_bo_search.py b/scripts/run_phase2_bo_search.py
+index 918a502..ee4daf4 100644
+--- a/scripts/run_phase2_bo_search.py
++++ b/scripts/run_phase2_bo_search.py
+@@ -32,13 +32,27 @@ except ImportError as e:  # pragma: no cover - dep guard
+ REPO_ROOT = Path(__file__).resolve().parents[1]
+ 
+ 
+-# 4-D CFS schedule HP design space (mirrors configs/design_space/cfs.yaml)
+-DIMENSIONS = [
+-    {"name": "k", "low": 2.0, "high": 20.0, "scale": "linear"},
+-    {"name": "midpoint", "low": 0.1, "high": 0.9, "scale": "linear"},
+-    {"name": "freq_cutoff_end", "low": 0.5, "high": 1.0, "scale": "linear"},
+-    {"name": "coupling_phase", "low": -0.2, "high": 0.2, "scale": "linear"},
+-]
++# Per-condition HP design spaces. Keyed by the --condition flag.
++DIMENSIONS_BY_CONDITION = {
++    "cfs_coupled": [
++        {"name": "k", "low": 2.0, "high": 20.0, "scale": "linear"},
++        {"name": "midpoint", "low": 0.1, "high": 0.9, "scale": "linear"},
++        {"name": "freq_cutoff_end", "low": 0.5, "high": 1.0, "scale": "linear"},
++        {"name": "coupling_phase", "low": -0.2, "high": 0.2, "scale": "linear"},
++    ],
++    "cfs_net": [
++        {"name": "k", "low": 2.0, "high": 20.0, "scale": "linear"},
++        {"name": "midpoint", "low": 0.1, "high": 0.9, "scale": "linear"},
++        {"name": "kernel_radius_start", "low": 0.5, "high": 2.5, "scale": "linear"},
++        {"name": "kernel_radius_end", "low": 2.5, "high": 5.0, "scale": "linear"},
++    ],
++    "cfs_input": [
++        {"name": "k", "low": 2.0, "high": 20.0, "scale": "linear"},
++        {"name": "midpoint", "low": 0.1, "high": 0.9, "scale": "linear"},
++        {"name": "freq_cutoff_start", "low": 0.1, "high": 0.5, "scale": "linear"},
++        {"name": "freq_cutoff_end", "low": 0.5, "high": 1.0, "scale": "linear"},
++    ],
++}
+ 
+ 
+ def _now_stamp() -> str:
+@@ -60,15 +74,16 @@ def _make_campaign_dir(description: str) -> Path:
+     return d
+ 
+ 
+-def _suggest_params(trial: optuna.Trial) -> Dict[str, float]:
++def _suggest_params(trial: optuna.Trial, dimensions: List[Dict]) -> Dict[str, float]:
+     return {
+         d["name"]: trial.suggest_float(d["name"], d["low"], d["high"])
+-        for d in DIMENSIONS
++        for d in dimensions
+     }
+ 
+ 
+ def _build_seed_command(
+     worker_project_dir: str,
++    condition: str,
+     trial_idx: int,
+     seed: int,
+     output_dir: str,
+@@ -80,7 +95,7 @@ def _build_seed_command(
+     overrides = ",".join(f"{k}={v:.6f}" for k, v in params.items())
+     cmd = (
+         ".venv/bin/python scripts/run_one.py "
+-        f"--condition cfs_coupled --seed {seed} "
++        f"--condition {condition} --seed {seed} "
+         f'--output-dir "{output_dir}" '
+         f"--total-timesteps {timesteps} --device {device} "
+         f'--schedule-overrides "{overrides}"'
+@@ -91,15 +106,27 @@ def _build_seed_command(
+     return cmd
+ 
+ 
++ODYSSEUS_PY = Path.home() / ".local/share/uv/tools/odysseus/bin/python3"
++
++
+ def _dispatch_blocking(
+     commands_file: Path,
+     workers: str,
+     max_per_worker: int,
+     project: str = "exp-6-cortical-frequency-scaffolding",
+ ) -> int:
++    """Invoke the odysseus dispatch module directly — the `odysseus dispatch`
++    CLI entry has a REMAINDER-vs-optional argparse quirk that rejects
++    `--project`. Calling the module via its tool-venv python bypasses it.
++    """
++    if not ODYSSEUS_PY.exists():
++        raise FileNotFoundError(
++            f"odysseus tool python not found at {ODYSSEUS_PY}; is `odysseus` installed?"
++        )
+     cmd = [
+-        "odysseus",
+-        "dispatch",
++        str(ODYSSEUS_PY),
++        "-m",
++        "odysseus.dispatch",
+         "--project",
+         project,
+         "--workers",
+@@ -134,7 +161,9 @@ def _load_prior_trials(trials_path: Path) -> List[Dict]:
+     return rows
+ 
+ 
+-def _replay_trials_into_study(study: optuna.Study, prior: List[Dict]) -> None:
++def _replay_trials_into_study(
++    study: optuna.Study, prior: List[Dict], dimensions: List[Dict]
++) -> None:
+     for p in prior:
+         if "params" not in p or "fitness" not in p:
+             continue
+@@ -142,7 +171,7 @@ def _replay_trials_into_study(study: optuna.Study, prior: List[Dict]) -> None:
+             params=p["params"],
+             distributions={
+                 d["name"]: optuna.distributions.FloatDistribution(d["low"], d["high"])
+-                for d in DIMENSIONS
++                for d in dimensions
+             },
+             value=float(p["fitness"]),
+         )
+@@ -161,13 +190,18 @@ def main() -> int:
+         "--worker-project-dir",
+         default="/mnt/mac/workspace/atlas-rl/exp-6-cortical-frequency-scaffolding",
+     )
+-    ap.add_argument("--description", default="bo-cfs-coupled")
++    ap.add_argument("--condition", default="cfs_net",
++                    choices=list(DIMENSIONS_BY_CONDITION.keys()))
++    ap.add_argument("--description", default=None)
+     ap.add_argument("--base-seeds", default="42,123,456")
+     ap.add_argument("--wandb", action="store_true", default=True)
+     ap.add_argument("--no-wandb", dest="wandb", action="store_false")
+     ap.add_argument("--resume", default=None, help="existing campaign dir to resume")
+     args = ap.parse_args()
+ 
++    if args.description is None:
++        args.description = f"bo-{args.condition.replace('_', '-')}"
++    dimensions = DIMENSIONS_BY_CONDITION[args.condition]
+     base_seeds = [int(s) for s in args.base_seeds.split(",")][: args.seeds_per_trial]
+ 
+     if args.resume:
+@@ -199,16 +233,16 @@ def main() -> int:
+         direction="maximize",
+         sampler=TPESampler(seed=0, n_startup_trials=8, multivariate=True),
+     )
+-    _replay_trials_into_study(study, prior)
++    _replay_trials_into_study(study, prior, dimensions)
+     completed = len(study.trials)
+     print(
+-        f"[phase2] campaign={campaign_dir.name} resume_completed={completed} "
+-        f"target_trials={args.trials}",
++        f"[phase2] condition={args.condition} campaign={campaign_dir.name} "
++        f"resume_completed={completed} target_trials={args.trials}",
+         flush=True,
+     )
+ 
+     def _objective(trial: optuna.Trial) -> float:
+-        params = _suggest_params(trial)
++        params = _suggest_params(trial, dimensions)
+         trial_idx = trial.number
+         trial_dir = campaign_dir / "trials" / f"trial_{trial_idx:04d}"
+         trial_dir.mkdir(parents=True, exist_ok=True)
+@@ -226,6 +260,7 @@ def main() -> int:
+             cmds.append(
+                 _build_seed_command(
+                     worker_project_dir=args.worker_project_dir,
++                    condition=args.condition,
+                     trial_idx=trial_idx,
+                     seed=seed,
+                     output_dir=out_dir,
+diff --git a/scripts/run_phase3_reevaluate.py b/scripts/run_phase3_reevaluate.py
+index f5d5b48..144a2b8 100644
+--- a/scripts/run_phase3_reevaluate.py
++++ b/scripts/run_phase3_reevaluate.py
+@@ -154,11 +154,16 @@ def main() -> int:
+         flush=True,
+     )
+ 
++    odysseus_py = Path.home() / ".local/share/uv/tools/odysseus/bin/python3"
++    if not odysseus_py.exists():
++        print(f"[error] odysseus tool python missing: {odysseus_py}", file=sys.stderr)
++        return 2
+     t0 = time.time()
+     rc = subprocess.run(
+         [
+-            "odysseus",
+-            "dispatch",
++            str(odysseus_py),
++            "-m",
++            "odysseus.dispatch",
+             "--project",
+             "exp-6-cortical-frequency-scaffolding",
+             "--workers",

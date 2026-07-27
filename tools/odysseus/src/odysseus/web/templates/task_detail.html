@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ task.id }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header><h1>{{ task.id }}</h1><a href="/">← back</a></header>
+  <section>
+    {% if state == 'running' or state == 'queued' %}
+    <div class="task-actions">
+      {% if state == 'running' %}
+        {% if task.frozen %}
+          <form method="post" action="/actions/thaw/{{ task.id }}" style="display:inline">
+            <button type="submit" title="SIGCONT the remote process group">resume (thaw)</button>
+          </form>
+        {% else %}
+          <form method="post" action="/actions/freeze/{{ task.id }}" style="display:inline">
+            <button type="submit" title="SIGSTOP the remote process group; slot stays held and GPU memory pinned">freeze</button>
+          </form>
+        {% endif %}
+      {% endif %}
+      {% if state == 'queued' %}
+        <form method="post" action="/actions/set-priority/{{ task.id }}" style="display:inline">
+          <label>set priority
+            <input type="number" name="priority" value="{{ task.priority }}" style="width:6em">
+          </label>
+          <button type="submit">save</button>
+        </form>
+      {% endif %}
+    </div>
+    {% endif %}
+    <dl class="task-meta">
+      <dt>state</dt>
+      <dd>
+        {{ state }}
+        {% if task.frozen %}<span class="badge frozen" title="frozen at {{ task.frozen_at or '' }}">❄ frozen{% if task.frozen_at %} since {{ task.frozen_at }}{% endif %}</span>{% endif %}
+      </dd>
+      {% if task.name %}<dt>name</dt><dd>{{ task.name }}</dd>{% endif %}
+      {% if task.description %}<dt>description</dt><dd class="description">{{ task.description }}</dd>{% endif %}
+      <dt>project</dt><dd>{{ task.project }}</dd>
+      <dt>worker</dt><dd>{{ task.worker or '—' }}</dd>
+      <dt>priority</dt><dd>{{ task.priority }}</dd>
+      <dt>device</dt><dd>{{ task.constraints.device or '—' }}</dd>
+      {% if task.constraints.prefer_worker %}
+      <dt>prefer worker</dt><dd>{{ task.constraints.prefer_worker }}</dd>
+      {% endif %}
+      {% if task.constraints.exclude_workers %}
+      <dt>exclude workers</dt><dd>{{ task.constraints.exclude_workers | join(', ') }}</dd>
+      {% endif %}
+      {% if task.constraints.requires %}
+      <dt>requires tags</dt><dd>{{ task.constraints.requires | join(', ') }}</dd>
+      {% endif %}
+      {% if task.constraints.min_gpu_mem_mb %}
+      <dt>min GPU MB</dt><dd>{{ task.constraints.min_gpu_mem_mb }}</dd>
+      {% endif %}
+      <dt>created</dt><dd>{{ task.created_at }}</dd>
+      <dt>claimed</dt><dd>{{ task.claimed_at or '—' }}</dd>
+      <dt>finished</dt><dd>{{ task.finished_at or '—' }}</dd>
+      <dt>exit</dt><dd>{{ task.exit_code if task.exit_code is not none else '—' }}</dd>
+      <dt>attempts</dt><dd>{{ task.attempts + (1 if state == 'running' else 0) }}{% if task.transient_attempts %} <span class="muted" title="hardware-blip retries (separate budget, do not count against attempts)">· {{ task.transient_attempts }} hw-blip</span>{% endif %}</dd>
+      <dt>wandb</dt>
+      <dd>
+        {% if task.wandb_run_url %}
+          <a href="{{ task.wandb_run_url }}" target="_blank" rel="noopener">{{ task.wandb_run_url }}</a>
+        {% else %}
+          —
+        {% endif %}
+      </dd>
+      <dt>elapsed</dt><dd>{{ progress.elapsed }}</dd>
+      <dt>progress</dt>
+      <dd class="{% if progress.is_stale %}stale{% endif %}">
+        {% if progress.percent is not none %}
+          {{ progress.progress_text }} ({{ progress.percent_str }})
+        {% else %}
+          —
+        {% endif %}
+      </dd>
+      <dt>ETA</dt><dd>{{ progress.eta }}</dd>
+      <dt>progress updated</dt><dd>{{ progress.updated }} ago</dd>
+      {% if task.depends_on %}
+      <dt>depends on</dt>
+      <dd>
+        {% for dep in task.depends_on %}
+          <a href="/tasks/{{ dep }}">{{ dep }}</a>{% if not loop.last %}, {% endif %}
+        {% endfor %}
+      </dd>
+      {% endif %}
+      {% if task.failure_class %}
+      <dt>failure class</dt>
+      <dd>
+        <span class="fclass fclass-{{ task.failure_class }}">{{ task.failure_class }}</span>
+        {% if task.last_error %}<span class="muted"> · {{ task.last_error }}</span>{% endif %}
+      </dd>
+      {% elif task.last_error %}
+      <dt>last error</dt><dd class="muted">{{ task.last_error }}</dd>
+      {% endif %}
+      {% if task.failure_reason %}
+      <dt>failure</dt><dd class="fail">{{ task.failure_reason }}</dd>
+      {% endif %}
+    </dl>
+    {% if gpu_util_svg %}
+    <h3>worker resources during this task</h3>
+    <div class="task-resource-panel">
+      {% if task_totals %}
+        <p class="muted">
+          GPU energy: <strong>{{ '%.2f' % (task_totals.gpu_wh / 1000.0) }} kWh</strong>
+          · CPU energy: <strong>{{ '%.2f' % (task_totals.cpu_wh / 1000.0) }} kWh</strong>
+          · GPU-seconds: <strong>{{ '%.0f' % task_totals.gpu_seconds }}</strong>
+        </p>
+      {% endif %}
+      <div class="sparkline-row">
+        <div class="sparkline" title="GPU util">{{ gpu_util_svg|safe }}</div>
+      </div>
+      <div class="sparkline-row">
+        <div class="sparkline" title="GPU temp">{{ gpu_temp_svg|safe }}</div>
+      </div>
+    </div>
+    {% endif %}
+    {% if state == 'queued' and blockers %}
+    <aside class="blockers">
+      <h3>blocked because</h3>
+      <ul>
+        {% for b in blockers %}<li>{{ b }}</li>{% endfor %}
+      </ul>
+    </aside>
+    {% endif %}
+    <h3>command</h3>
+    <pre>{{ task.command }}</pre>
+    {% if state in ('running', 'queued') %}
+    <h3>log (live)</h3>
+    <pre class="log" id="live-log" data-sse-url="/tasks/{{ task.id }}/log/stream">{{ log }}</pre>
+    <script src="/static/live_log.js"></script>
+    {% else %}
+    <h3>log (tail)</h3>
+    <pre class="log">{{ log }}</pre>
+    {% endif %}
+  </section>
+</body>
+</html>

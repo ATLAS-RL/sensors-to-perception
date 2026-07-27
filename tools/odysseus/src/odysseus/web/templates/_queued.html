@@ -1,0 +1,57 @@
+{% if not campaigns %}
+  <p class="muted">queue empty{% if paused %} (paused){% endif %}</p>
+{% else %}
+{% for campaign_id, tiers in campaigns %}
+{% set summary = summaries.get(campaign_id) if summaries else none %}
+<section class="campaign">
+  <h2 class="campaign-header">
+    campaign: <a href="/?campaign={{ campaign_id }}">{{ campaign_id }}</a>
+    {% if summary %}
+    <span class="campaign-summary muted">
+      {{ summary.done }}/{{ summary.total }} done
+      {% if summary.failed %}· <span class="fail">{{ summary.failed }} failed</span>{% endif %}
+      {% if summary.success_pct is not none %}· {{ '%.0f' % summary.success_pct }}% pass{% endif %}
+      {% if summary.median_runtime_s is not none %}· med {{ fmt_seconds(summary.median_runtime_s) }}{% endif %}
+      {% if summary.eta_iso %}· ETA {{ summary.eta_iso }} ({{ fmt_seconds(summary.eta_seconds) }}){% endif %}
+    </span>
+    {% endif %}
+  </h2>
+  {% for priority_, tasks in tiers %}
+  <h3>priority {{ priority_ }}</h3>
+  <table class="tasks">
+    <thead><tr>
+      <th class="sel"><input type="checkbox" class="select-all" data-section="queued"></th>
+      <th>id</th><th>project</th><th>device</th><th>try</th>
+      <th>retry&nbsp;in</th><th>last&nbsp;error</th><th>created</th><th></th>
+    </tr></thead>
+    <tbody>
+    {% for t in tasks %}
+      <tr>
+        <td class="sel"><input type="checkbox" class="row-select" data-section="queued" name="task_ids" value="{{ t.id }}" form="bulk-form"></td>
+        <td>
+          <a href="/tasks/{{ t.id }}">{{ t.id }}</a>
+          {% if t.name %}<div class="task-name muted">{{ t.name }}</div>{% endif %}
+          {% if t.description %}<div class="task-description">{{ t.description }}</div>{% endif %}
+        </td>
+        <td>{{ t.project }}</td>
+        <td>{{ t.constraints.device or '' }}</td>
+        <td>{{ (t.attempts + 1) if t.attempts else '' }}</td>
+        <td>{{ t.next_retry_at or '' }}</td>
+        <td class="muted">{{ t.last_error or '' }}</td>
+        <td>{{ t.created_at }}</td>
+        <td>
+          <form method="post" action="/actions/bump/{{ t.id }}" style="display:inline">
+            <button type="submit" title="bump priority">+</button>
+          </form>
+          <form method="post" action="/actions/cancel/{{ t.id }}" style="display:inline">
+            <button type="submit" class="warn" title="cancel">×</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+</section>
+{% endfor %}
+{% endif %}

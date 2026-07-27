@@ -1,0 +1,134 @@
+{
+  "method": "cma_es",
+  "seed": 42,
+  "best_chromosome": {
+    "genes": [
+      0.5643499813361733,
+      0.2728773705898968,
+      0.4053723309508386,
+      0.3662670883789379,
+      0.714526917422984
+    ],
+    "gene_configs": [
+      {
+        "name": "curiosity_weight",
+        "min_scaled": 0.0,
+        "max_scaled": 2.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "exploration_bonus",
+        "min_scaled": 0.0,
+        "max_scaled": 1.0,
+        "initial_mean": 0.3,
+        "initial_std": 0.15
+      },
+      {
+        "name": "skill_completion_bonus",
+        "min_scaled": 0.0,
+        "max_scaled": 5.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "death_penalty_scale",
+        "min_scaled": 0.0,
+        "max_scaled": 10.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "action_entropy_weight",
+        "min_scaled": 0.0,
+        "max_scaled": 0.1,
+        "initial_mean": 0.3,
+        "initial_std": 0.15
+      }
+    ],
+    "fitness": null,
+    "scaled_weights": {
+      "curiosity_weight": 1.1286999626723466,
+      "exploration_bonus": 0.2728773705898968,
+      "skill_completion_bonus": 2.026861654754193,
+      "death_penalty_scale": 3.662670883789379,
+      "action_entropy_weight": 0.0714526917422984
+    }
+  },
+  "best_fitness": 0.8821599978563355,
+  "best_fitness_result": {
+    "success_rate": 0.8821599978563355,
+    "efficiency": 0.7939439980707019,
+    "average_reward": 0.9703759976419691,
+    "episodes_completed": 10,
+    "total_steps": 500,
+    "extra_metrics": {
+      "mock": true
+    }
+  },
+  "n_evaluations": 8,
+  "wall_time_s": 0.0006595839986403007,
+  "history": [
+    {
+      "i": 1,
+      "fitness": 0.8821599978563355,
+      "success_rate": 0.8821599978563355
+    },
+    {
+      "i": 2,
+      "fitness": 0.6303056920901933,
+      "success_rate": 0.6303056920901932
+    },
+    {
+      "i": 3,
+      "fitness": 0.7826264189002321,
+      "success_rate": 0.7826264189002321
+    },
+    {
+      "i": 4,
+      "fitness": 0.726051769243565,
+      "success_rate": 0.726051769243565
+    },
+    {
+      "i": 5,
+      "fitness": 0.7273875403628103,
+      "success_rate": 0.7273875403628103
+    },
+    {
+      "i": 6,
+      "fitness": 0.7883083312235164,
+      "success_rate": 0.7883083312235163
+    },
+    {
+      "i": 7,
+      "fitness": 0.7316667138246719,
+      "success_rate": 0.7316667138246719
+    },
+    {
+      "i": 8,
+      "fitness": 0.6703464679505221,
+      "success_rate": 0.6703464679505221
+    }
+  ],
+  "extra": {
+    "sigma0": 0.25,
+    "popsize": 8
+  },
+  "environment": "mock",
+  "started_at": "2026-04-13T21:52:55.418042+00:00",
+  "ended_at": "2026-04-13T21:52:56.024306+00:00",
+  "hostname": "ivantha-mac.local",
+  "git_sha": "3155ae0e966ec7b741875326db09ceff66568115",
+  "args": {
+    "method": "cma_es",
+    "seed": 42,
+    "env": "mock",
+    "budget": 8,
+    "training_episodes": 5,
+    "eval_episodes": 3,
+    "max_steps": 200,
+    "device": "cpu",
+    "output_dir": "tmp/phase0-local",
+    "force": false
+  }
+}

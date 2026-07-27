@@ -1,0 +1,60 @@
+# DQN agent hyperparameters (audit F0).
+#
+# These values document the bare `DQNConfig()` dataclass defaults
+# (src/agents/dqn_agent.py in the exp-0 editable dep) that EVERY exp-1
+# phase-0/1/2 run actually used. Until 2026-07-12 the evaluators
+# (CraftaxEvaluator / SensoryScheduleEvaluator) were constructed WITHOUT an
+# agent_config, so `Trainer._flatten_agent_config` saw an empty dict and
+# `DQNConfig(**{})` fell through to the dataclass defaults. This file makes
+# those effective values explicit and auditable; loading + flattening it
+# reproduces `DQNConfig()` exactly, so wiring it into the entry-points is a
+# behavioural no-op (proven by tests/test_agent_config_noop.py).
+#
+# Key structure mirrors what src/training/trainer.py `_flatten_agent_config`
+# reads. Encoder input dims (input_channels/height/width), num_actions, and
+# device are intentionally omitted: the trainer derives them from the env
+# observation space and the resolved device, not from this config.
+
+# Network architecture
+network:
+  encoder:
+    feature_dim: 512          # DQNConfig.encoder_feature_dim
+    conv_channels: [32, 64, 64]
+    kernel_sizes: [8, 4, 3]
+    strides: [4, 2, 1]
+  q_network:
+    hidden_dims: [512, 256]
+    dueling: true
+    noisy: false
+
+# Learning parameters
+learning:
+  learning_rate: 1.0e-4
+  gamma: 0.99
+  batch_size: 32
+  buffer_size: 100000
+  learning_starts: 1000
+  train_frequency: 4
+  gradient_steps: 1
+
+# Target network
+target:
+  update_frequency: 1000      # DQNConfig.target_update_frequency
+  tau: 1.0
+
+# Exploration (epsilon-greedy)
+exploration:
+  epsilon_start: 1.0
+  epsilon_end: 0.05
+  epsilon_decay_steps: 50000
+
+# Double DQN
+double_dqn: true
+
+# DQNConfig fields NOT read by _flatten_agent_config, listed here only to
+# record the effective defaults (they always fell through to DQNConfig()):
+#   encoder_type: cnn
+#   use_per: false
+#   per_alpha: 0.6
+#   per_beta_start: 0.4
+#   per_beta_end: 1.0

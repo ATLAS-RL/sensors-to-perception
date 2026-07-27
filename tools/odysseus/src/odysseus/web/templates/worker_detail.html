@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ worker.name }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>{{ worker.name }}</h1>
+    <span class="pill pill-{{ health }}">{{ health|upper }}</span>
+    {% if paused %}
+      <span class="pill pill-paused" title="admissions paused for this worker">PAUSED</span>
+    {% endif %}
+    <span class="worker-actions" style="margin-left:1rem">
+      {% if paused %}
+        <form method="post" action="/actions/resume-worker/{{ worker.name }}" style="display:inline">
+          <button type="submit">resume</button>
+        </form>
+      {% else %}
+        <form method="post" action="/actions/pause-worker/{{ worker.name }}" style="display:inline">
+          <button type="submit" title="stop new admissions; let in-flight finish">pause</button>
+        </form>
+        <form method="post" action="/actions/pause-worker/{{ worker.name }}" style="display:inline">
+          <input type="hidden" name="evict" value="1">
+          <button type="submit" class="warn" title="pause and requeue all in-flight tasks">pause + evict</button>
+        </form>
+      {% endif %}
+    </span>
+    <a href="/workers/{{ worker.name }}/history" style="margin-left:auto">history →</a>
+    <a href="/" style="margin-left:.75rem">← back</a>
+  </header>
+  <section>
+    <dl class="task-meta">
+      <dt>ssh host</dt><dd>{{ worker.ssh_host }}</dd>
+      <dt>metrics</dt><dd>{{ worker.metrics_url }}</dd>
+      <dt>slots</dt><dd>{{ slots_used }} / {{ worker.max_per_worker }}</dd>
+      {% if status %}
+      <dt>gpu util</dt>
+      <dd>
+        {% if status.gpu_util is not none %}{{ '%.0f' % status.gpu_util }}%{% else %}—{% endif %}
+      </dd>
+      <dt>cpu temp</dt>
+      <dd class="{{ 'hot' if status.cpu_temp is not none and status.cpu_temp >= (worker.max_cpu_temp_c - 5) else '' }}">
+        {% if status.cpu_temp is not none %}{{ '%.0f' % status.cpu_temp }}° / max {{ '%.0f' % worker.max_cpu_temp_c }}°{% else %}—{% endif %}
+      </dd>
+      <dt>gpu temp</dt>
+      <dd class="{{ 'hot' if status.gpu_temp is not none and status.gpu_temp >= (worker.max_gpu_temp_c - 5) else '' }}">
+        {% if status.gpu_temp is not none %}{{ '%.0f' % status.gpu_temp }}° / max {{ '%.0f' % worker.max_gpu_temp_c }}°{% else %}—{% endif %}
+      </dd>
+      <dt>vram</dt>
+      <dd>
+        {% if status.gpu_mem_used_mb is not none and status.gpu_mem_total_mb %}
+          {{ status.gpu_mem_used_mb }} / {{ status.gpu_mem_total_mb }} MB
+        {% else %}—{% endif %}
+      </dd>
+      {% endif %}
+    </dl>
+  </section>
+
+  <section>
+    <h2>last {{ days }} days · per project</h2>
+    {% if not project_stats %}
+      <p class="muted">no completed runs in window</p>
+    {% else %}
+    <table class="tasks">
+      <thead><tr>
+        <th>project</th><th>runs</th><th>ok</th><th>fail</th>
+        <th>fail %</th><th>median runtime</th>
+      </tr></thead>
+      <tbody>
+      {% for s in project_stats %}
+        <tr>
+          <td>{{ s.project }}</td>
+          <td>{{ s.runs }}</td>
+          <td class="ok">{{ s.succeeded }}</td>
+          <td class="{{ 'fail' if s.failed else '' }}">{{ s.failed }}</td>
+          <td class="{{ 'fail' if s.failure_pct > 0 else '' }}">{{ '%.0f' % s.failure_pct }}%</td>
+          <td>{{ fmt_seconds(s.median_runtime_s) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>recent runs ({{ recent_runs|length }})</h2>
+    {% if not recent_runs %}
+      <p class="muted">no runs</p>
+    {% else %}
+    <table class="tasks">
+      <thead><tr>
+        <th></th><th>id</th><th>project</th><th>exit</th><th>finished</th><th></th>
+      </tr></thead>
+      <tbody>
+      {% for t in recent_runs %}
+        <tr>
+          <td>{% if t.exit_code == 0 %}<span class="ok">✓</span>{% else %}<span class="fail">✗</span>{% endif %}</td>
+          <td><a href="/tasks/{{ t.id }}">{{ t.id }}</a></td>
+          <td>{{ t.project }}</td>
+          <td>{{ t.exit_code if t.exit_code is not none else '' }}</td>
+          <td>{{ t.finished_at or '' }}</td>
+          <td>
+            {% if t.wandb_run_url %}
+            <a href="{{ t.wandb_run_url }}" target="_blank" rel="noopener" title="open WandB run">W</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </section>
+</body>
+</html>

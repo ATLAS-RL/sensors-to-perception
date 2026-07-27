@@ -1,0 +1,66 @@
+# 13-gene sensory-schedule design space.
+#
+# The authoritative implementation is `exp1/design_spaces/sensory_schedules.py`
+# (SENSORY_GENE_CONFIGS). This YAML is the human-readable spec — edit both
+# or neither if bounds change. Each gene is normalized to [0, 1] during
+# optimization and scaled to its native range via `GeneConfig.min_scaled`
+# / `max_scaled`.
+
+dimensionality: 13
+
+genes:
+  # Blur (3 genes): Gaussian blur sigma, 0 = sharp.
+  - name: blur_start_sigma
+    min_scaled: 0.0
+    max_scaled: 4.0
+  - name: blur_end_sigma
+    min_scaled: 0.0
+    max_scaled: 4.0
+  - name: blur_midpoint
+    min_scaled: 0.05
+    max_scaled: 0.95
+
+  # Resolution (3 genes): downsample target in pixels, 63 = native.
+  - name: resolution_start
+    min_scaled: 8.0
+    max_scaled: 63.0
+  - name: resolution_end
+    min_scaled: 8.0
+    max_scaled: 63.0
+  - name: resolution_midpoint
+    min_scaled: 0.05
+    max_scaled: 0.95
+
+  # FOV (3 genes): fraction of full field-of-view, 1.0 = full vision.
+  - name: fov_start
+    min_scaled: 0.2
+    max_scaled: 1.0
+  - name: fov_end
+    min_scaled: 0.2
+    max_scaled: 1.0
+  - name: fov_midpoint
+    min_scaled: 0.05
+    max_scaled: 0.95
+
+  # Color (3 genes): alpha between grayscale (0) and full color (1).
+  - name: color_start_alpha
+    min_scaled: 0.0
+    max_scaled: 1.0
+  - name: color_end_alpha
+    min_scaled: 0.0
+    max_scaled: 1.0
+  - name: color_midpoint
+    min_scaled: 0.05
+    max_scaled: 0.95
+
+  # Shared sigmoid steepness for all four dimensions.
+  - name: sigmoid_k
+    min_scaled: 4.0
+    max_scaled: 20.0
+
+# Fixed-baseline sensory analogues of Phase 1 fixed baselines.
+# Implemented by `SensoryScheduleSpace.fixed_chromosome(name)`.
+fixed_baselines:
+  extrinsic_only: full_perception      # no sensory degradation
+  uniform: midpoint_normalized         # all 13 genes = 0.5
+  hand_tuned: early_clearing_0.2       # exp-2 bio-inspired curriculum

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ worker.name }} · history</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1><a href="/" style="color:inherit;text-decoration:none">odysseus</a> · {{ worker.name }} · history</h1>
+    <div class="stats">last <strong>{{ hours }}</strong> hour{% if hours != 1 %}s{% endif %} · {{ samples|length }} samples</div>
+    <div class="actions">
+      <a href="/workers/{{ worker.name }}/history?hours=1"><button type="button">1h</button></a>
+      <a href="/workers/{{ worker.name }}/history?hours=6"><button type="button">6h</button></a>
+      <a href="/workers/{{ worker.name }}/history?hours=24"><button type="button">24h</button></a>
+      <a href="/workers/{{ worker.name }}/history?hours=72"><button type="button">3d</button></a>
+      <a href="/workers/{{ worker.name }}"><button type="button">back</button></a>
+    </div>
+  </header>
+
+  {% if not metrics_enabled %}
+    <section><p class="muted">Metrics store is disabled in config (set <code>metrics.enabled: true</code> to start sampling).</p></section>
+  {% elif not samples %}
+    <section><p class="muted">No samples yet for this worker in the selected window.</p></section>
+  {% else %}
+    {% for panel in panels %}
+      <section>
+        <h2>{{ panel.label }}
+          {% if panel.latest is not none %}
+            <span class="muted">latest {{ '%.1f' % panel.latest }}{{ panel.units }}</span>
+            <span class="muted">·</span>
+            <span class="muted">min {{ '%.1f' % panel.min }} · max {{ '%.1f' % panel.max }}</span>
+          {% endif %}
+        </h2>
+        <div class="sparkline">{{ panel.svg|safe }}</div>
+      </section>
+    {% endfor %}
+  {% endif %}
+</body>
+</html>

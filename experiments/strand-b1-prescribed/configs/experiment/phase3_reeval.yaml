@@ -1,0 +1,9 @@
+# Phase 3: winner's-curse reevaluation
+# Top-5 configs from Phase 2, paired offsets +10k and +20k, at horizons 100 and 200
+
+name: phase3_reeval
+top_k: 5
+seed_offsets: [10000, 20000]    # exp-1 convention (see exp-1/scripts/reevaluate.py)
+horizons: [100, 200]            # episode-step horizons for eval rollouts
+total_timesteps: 50000          # same training budget as Phase 2
+conditions: [reeval]

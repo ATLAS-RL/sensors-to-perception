@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>odysseus — sweep</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>odysseus</h1>
+    <div class="stats">sweep submission</div>
+    <div class="actions">
+      <a href="/"><button type="button">&larr; dashboard</button></a>
+    </div>
+  </header>
+
+  <section>
+    <p class="muted">
+      Enqueue one task per seed. Use <code>{seed}</code> and <code>{condition}</code>
+      placeholders in the command template, name template, or description template.
+      Pre-flight runs once for the whole sweep with the first seed substituted.
+    </p>
+
+    <form id="sweep-form" method="post" action="/actions/enqueue-seeds"
+          style="display:flex;flex-direction:column;gap:10px;max-width:760px">
+      <label>project
+        <input name="project" required list="known-projects"
+               placeholder="exp-7-foveated-world-model">
+      </label>
+      <datalist id="known-projects">
+        {% for p in projects %}<option value="{{ p }}">{% endfor %}
+      </datalist>
+
+      <label>condition
+        <input name="condition" required placeholder="baseline">
+      </label>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <label style="flex:1;min-width:180px">seeds (e.g. <code>0-9</code> or <code>0,1,5-8</code>)
+          <input name="seeds" required placeholder="0-9">
+        </label>
+        <label style="flex:1;min-width:120px">priority
+          <input name="priority" type="number" value="5" style="width:6em">
+        </label>
+        <label style="flex:1;min-width:120px">script
+          <input name="script" placeholder="phase0">
+        </label>
+      </div>
+
+      <label>cmd_template (optional)
+        <textarea name="cmd_template" rows="2"
+                  placeholder=".venv/bin/python scripts/run_phase1.py seed={seed} condition={condition}"></textarea>
+      </label>
+
+      <label>name template (optional)
+        <input name="name_template" placeholder="seed-{seed}">
+      </label>
+
+      <label>description template (optional)
+        <textarea name="description_template" rows="2"
+                  placeholder="REGA Phase 2 — {condition} seed {seed}"></textarea>
+      </label>
+
+      <label>campaign override (optional)
+        <input name="campaign" placeholder="leave blank to derive from CWD">
+      </label>
+
+      <fieldset style="border:1px solid var(--border);border-radius:4px;padding:10px 14px">
+        <legend class="muted" style="padding:0 6px">worker constraints</legend>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <label style="flex:1;min-width:160px">prefer worker
+            <select name="prefer_worker">
+              <option value="">(any)</option>
+              {% for w in workers %}<option value="{{ w.name }}">{{ w.name }}</option>{% endfor %}
+            </select>
+          </label>
+          <label style="flex:1;min-width:160px">exclude workers
+            <select name="exclude_workers" multiple size="3" style="height:auto">
+              {% for w in workers %}<option value="{{ w.name }}">{{ w.name }}</option>{% endfor %}
+            </select>
+          </label>
+          <label style="flex:1;min-width:160px">requires (tags, comma-separated)
+            <input name="requires_csv" placeholder="">
+          </label>
+          <label style="flex:1;min-width:160px">min GPU MB
+            <input name="min_gpu_mb" type="number" min="0" placeholder="">
+          </label>
+        </div>
+        <p class="muted" style="margin:6px 0 0;font-size:12px">
+          Hold &#8984;/Ctrl to multi-select. ``requires`` will be split on commas.
+        </p>
+      </fieldset>
+
+      <div style="display:flex;gap:18px;flex-wrap:wrap">
+        <label style="flex-direction:row;align-items:center;gap:8px">
+          <input type="checkbox" name="dedup">
+          <span>dedup (skip seeds whose fingerprint matches an active task)</span>
+        </label>
+        <label style="flex-direction:row;align-items:center;gap:8px">
+          <input type="checkbox" name="skip_validation">
+          <span>skip pre-flight</span>
+        </label>
+        <label style="flex-direction:row;align-items:center;gap:8px">
+          <input type="checkbox" name="force">
+          <span>force (enqueue even if pre-flight fails)</span>
+        </label>
+      </div>
+
+      <div class="row" style="display:flex;gap:8px">
+        <button type="submit"
+                hx-post="/actions/enqueue-seeds"
+                hx-include="closest form"
+                hx-target="#sweep-preview"
+                hx-vals='{"dry_run":"1"}'>dry-run preview</button>
+        <button type="submit">submit sweep</button>
+      </div>
+    </form>
+
+    <div id="sweep-preview"></div>
+  </section>
+
+  <script>
+    // Multi-select form-data has only the selected names; ``requires`` is a
+    // comma-separated text input but the service expects a multi-list, so
+    // expand it here before HTMX or native submission.
+    document.getElementById('sweep-form').addEventListener('submit', () => {
+      const form = document.getElementById('sweep-form');
+      const csv = form.querySelector('[name="requires_csv"]');
+      // Remove any previously-injected hidden ``requires`` fields.
+      form.querySelectorAll('input[data-requires-injected]').forEach(n => n.remove());
+      if (!csv) return;
+      for (const tag of csv.value.split(',').map(s => s.trim()).filter(Boolean)) {
+        const h = document.createElement('input');
+        h.type = 'hidden';
+        h.name = 'requires';
+        h.value = tag;
+        h.dataset.requiresInjected = '1';
+        form.appendChild(h);
+      }
+    });
+  </script>
+</body>
+</html>

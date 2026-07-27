@@ -1,0 +1,34 @@
+# Experiment 7: Fitness Function Ablation (5 fitness fns × 5 seeds)
+experiment:
+  name: "exp7_fitness_ablation"
+  output_dir: "/Users/ivantha/workspace/atlas-rl/exp-0-ga-optimized-reward-weights/tmp/exp7"
+  seeds: [42, 123, 456, 789, 1337]
+
+ga_config:
+  population_size: 12
+  elite_size: 2
+  generations: 30
+  crossover_prob: 0.7
+  mutation_prob: 0.3
+
+fitness_functions:
+  balanced:
+    success_weight: 0.4
+    efficiency_weight: 0.3
+    reward_weight: 0.3
+  success_only:
+    success_weight: 1.0
+    efficiency_weight: 0.0
+    reward_weight: 0.0
+  reward_only:
+    success_weight: 0.0
+    efficiency_weight: 0.0
+    reward_weight: 1.0
+  success_heavy:
+    success_weight: 0.7
+    efficiency_weight: 0.15
+    reward_weight: 0.15
+  efficiency_heavy:
+    success_weight: 0.15
+    efficiency_weight: 0.7
+    reward_weight: 0.15

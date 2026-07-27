@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>odysseus — settings</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>odysseus</h1>
+    <div class="stats">settings</div>
+    <div class="actions">
+      <a href="/"><button type="button">&larr; dashboard</button></a>
+    </div>
+  </header>
+
+  {% if saved %}<p class="ok">saved.</p>{% endif %}
+  {% if error %}<p class="fail">error: {{ error | replace('+', ' ') }}</p>{% endif %}
+  {% if archive_flash %}
+    <p class="ok">
+      {{ archive_flash.verb }}
+      done={{ archive_flash.done }}
+      failed={{ archive_flash.failed }}
+      logs={{ archive_flash.logs }}
+      skipped={{ archive_flash.skipped }}
+    </p>
+  {% endif %}
+
+  <section>
+    <h2>worker settings</h2>
+    <p class="muted">
+      Slots cap concurrent tasks per worker. Thermal ceilings are two-stage.
+      <em>Stage 1 (admission)</em>: when a worker's live CPU or GPU temperature
+      hits its ceiling, no new tasks start on it, but running tasks are left
+      alone so load drains naturally. <em>Stage 2 (active relief)</em>: with
+      <code>thermal_eviction_enabled</code> on (the default), if the worker
+      keeps climbing past ceiling + <code>thermal_eviction_margin_c</code>
+      (default +5&deg;C), the daemon sheds one running task per tick (newest
+      first) to cool it. Eviction knobs live in <code>config.yaml</code> under
+      <code>daemon</code>. Defaults: 4 slots, 90&deg;C ceiling, eviction at
+      95&deg;C.
+    </p>
+
+    <form method="post" action="/settings/workers"
+          style="display:flex;flex-direction:column;gap:12px;max-width:640px">
+      <table>
+        <thead>
+          <tr>
+            <th>worker</th>
+            <th>max slots</th>
+            <th>max cpu &deg;C</th>
+            <th>max gpu &deg;C</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for w in workers %}
+          <tr>
+            <td><code>{{ w.name }}</code></td>
+            <td>
+              <input type="number" name="slots__{{ w.name }}"
+                     min="1" max="32" step="1" value="{{ w.max_per_worker }}"
+                     style="width:6em">
+            </td>
+            <td>
+              <input type="number" name="cpu__{{ w.name }}"
+                     min="50" max="110" step="0.5"
+                     value="{{ '%.1f' % w.max_cpu_temp_c }}"
+                     style="width:6em">
+            </td>
+            <td>
+              <input type="number" name="gpu__{{ w.name }}"
+                     min="50" max="110" step="0.5"
+                     value="{{ '%.1f' % w.max_gpu_temp_c }}"
+                     style="width:6em">
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="row" style="display:flex;gap:8px">
+        <button type="submit">save</button>
+        <a href="/"><button type="button">cancel</button></a>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <h2>email notifications</h2>
+    <p class="muted">
+      Secrets live in <code>{{ env_path }}</code> and are never written to
+      <code>{{ config_path }}</code>.
+      {% if not notif.resend_api_key %}
+        <br><span class="fail">RESEND_API_KEY is not set — email delivery will silently no-op until you add it to .env and restart the daemon.</span>
+      {% endif %}
+    </p>
+
+    <form method="post" action="/settings/notifications" style="display:flex;flex-direction:column;gap:12px;max-width:640px">
+      <label style="flex-direction:row;align-items:center;gap:8px">
+        <input type="checkbox" name="enabled" {% if notif.enabled %}checked{% endif %}>
+        <span>notifications enabled (master switch)</span>
+      </label>
+
+      <label>from address
+        <input name="from_address" value="{{ notif.from_address }}"
+               placeholder="odysseus@your-verified-domain.dev">
+      </label>
+      <p class="muted" style="margin:-6px 0 0;font-size:12px">
+        Resend requires a verified sender domain. Until one is configured,
+        <code>onboarding@resend.dev</code> works but only delivers to the
+        Resend account owner.
+      </p>
+
+      <label>recipients (one per line or comma-separated)
+        <textarea name="recipients" rows="3">{{ notif.recipients | join('\n') }}</textarea>
+      </label>
+
+      <label>dashboard URL (used in email body links)
+        <input name="dashboard_url" value="{{ notif.dashboard_url }}">
+      </label>
+
+      <fieldset style="border:1px solid var(--border);border-radius:4px;padding:10px 14px">
+        <legend class="muted" style="padding:0 6px">events</legend>
+        <label style="flex-direction:row;align-items:center;gap:8px">
+          <input type="checkbox" name="ev_campaign_completed" {% if notif.events.get('campaign_completed') %}checked{% endif %}>
+          <span>campaign_completed — all tasks in a campaign reached done/ or failed/</span>
+        </label>
+        <label style="flex-direction:row;align-items:center;gap:8px">
+          <input type="checkbox" name="ev_task_abandoned" {% if notif.events.get('task_abandoned') %}checked{% endif %}>
+          <span>task_abandoned — a task exhausted max_task_attempts</span>
+        </label>
+        <label style="flex-direction:row;align-items:center;gap:8px">
+          <input type="checkbox" name="ev_worker_down" {% if notif.events.get('worker_down') %}checked{% endif %}>
+          <span>worker_down — a worker became unreachable for down_after_fails probes</span>
+        </label>
+        <label style="flex-direction:row;align-items:center;gap:8px">
+          <input type="checkbox" name="ev_daemon_error" {% if notif.events.get('daemon_error') %}checked{% endif %}>
+          <span>daemon_error — an unhandled exception escaped a daemon tick (rate-limited to 1/hour)</span>
+        </label>
+      </fieldset>
+
+      <div class="row" style="display:flex;gap:8px">
+        <button type="submit">save</button>
+        <a href="/"><button type="button">cancel</button></a>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <h2>archive</h2>
+    <p class="muted">
+      Move done/failed task YAMLs and their log files older than N days
+      into <code>~/.odysseus/queue/archive/YYYY-MM/</code>. Idempotent —
+      already-archived files are not in done/ or failed/. Dry-run lists
+      the counts without touching anything.
+    </p>
+    <form method="post" action="/actions/archive"
+          style="display:flex;flex-direction:column;gap:12px;max-width:640px">
+      <label>older than (days)
+        <input type="number" name="older_than_days" min="1" value="30"
+               style="width:6em">
+      </label>
+      <label style="flex-direction:row;align-items:center;gap:8px">
+        <input type="checkbox" name="dry_run">
+        <span>dry-run (don't move anything; just count)</span>
+      </label>
+      <div class="row" style="display:flex;gap:8px">
+        <button type="submit">archive</button>
+      </div>
+    </form>
+  </section>
+</body>
+</html>

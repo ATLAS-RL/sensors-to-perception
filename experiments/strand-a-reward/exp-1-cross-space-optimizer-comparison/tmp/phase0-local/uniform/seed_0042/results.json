@@ -1,0 +1,98 @@
+{
+  "method": "uniform",
+  "seed": 42,
+  "best_chromosome": {
+    "genes": [
+      0.5,
+      1.0,
+      0.2,
+      0.1,
+      1.0
+    ],
+    "gene_configs": [
+      {
+        "name": "curiosity_weight",
+        "min_scaled": 0.0,
+        "max_scaled": 2.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "exploration_bonus",
+        "min_scaled": 0.0,
+        "max_scaled": 1.0,
+        "initial_mean": 0.3,
+        "initial_std": 0.15
+      },
+      {
+        "name": "skill_completion_bonus",
+        "min_scaled": 0.0,
+        "max_scaled": 5.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "death_penalty_scale",
+        "min_scaled": 0.0,
+        "max_scaled": 10.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "action_entropy_weight",
+        "min_scaled": 0.0,
+        "max_scaled": 0.1,
+        "initial_mean": 0.3,
+        "initial_std": 0.15
+      }
+    ],
+    "fitness": null,
+    "scaled_weights": {
+      "curiosity_weight": 1.0,
+      "exploration_bonus": 1.0,
+      "skill_completion_bonus": 1.0,
+      "death_penalty_scale": 1.0,
+      "action_entropy_weight": 0.1
+    }
+  },
+  "best_fitness": 0.6187960069743469,
+  "best_fitness_result": {
+    "success_rate": 0.6187960069743469,
+    "efficiency": 0.5569164062769122,
+    "average_reward": 0.6806756076717816,
+    "episodes_completed": 10,
+    "total_steps": 500,
+    "extra_metrics": {
+      "mock": true
+    }
+  },
+  "n_evaluations": 1,
+  "wall_time_s": 5.2874998800689355e-05,
+  "history": [
+    {
+      "i": 1,
+      "fitness": 0.6187960069743469,
+      "success_rate": 0.6187960069743469
+    }
+  ],
+  "extra": {
+    "fixed_config": "uniform"
+  },
+  "environment": "mock",
+  "started_at": "2026-04-13T21:52:56.610087+00:00",
+  "ended_at": "2026-04-13T21:52:56.652489+00:00",
+  "hostname": "ivantha-mac.local",
+  "git_sha": "3155ae0e966ec7b741875326db09ceff66568115",
+  "args": {
+    "method": "uniform",
+    "seed": 42,
+    "env": "mock",
+    "budget": 8,
+    "training_episodes": 5,
+    "eval_episodes": 3,
+    "max_steps": 200,
+    "device": "cpu",
+    "output_dir": "tmp/phase0-local",
+    "force": false
+  }
+}

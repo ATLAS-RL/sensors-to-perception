@@ -1,0 +1,102 @@
+{
+  "method": "extrinsic_only",
+  "seed": 42,
+  "best_chromosome": {
+    "genes": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "gene_configs": [
+      {
+        "name": "curiosity_weight",
+        "min_scaled": 0.0,
+        "max_scaled": 2.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "exploration_bonus",
+        "min_scaled": 0.0,
+        "max_scaled": 1.0,
+        "initial_mean": 0.3,
+        "initial_std": 0.15
+      },
+      {
+        "name": "skill_completion_bonus",
+        "min_scaled": 0.0,
+        "max_scaled": 5.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "death_penalty_scale",
+        "min_scaled": 0.0,
+        "max_scaled": 10.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "action_entropy_weight",
+        "min_scaled": 0.0,
+        "max_scaled": 0.1,
+        "initial_mean": 0.3,
+        "initial_std": 0.15
+      }
+    ],
+    "fitness": null,
+    "scaled_weights": {
+      "curiosity_weight": 0.0,
+      "exploration_bonus": 0.0,
+      "skill_completion_bonus": 0.0,
+      "death_penalty_scale": 0.0,
+      "action_entropy_weight": 0.0
+    }
+  },
+  "best_fitness": 0.711124547938282,
+  "best_fitness_result": {
+    "success_rate": 1.0,
+    "efficiency": 0.5266666666666667,
+    "average_reward": 0.5104151597942729,
+    "episodes_completed": 3,
+    "total_steps": 584,
+    "extra_metrics": {
+      "average_loss": 0.0,
+      "average_td_error": 0.0,
+      "average_episode_length": 194.66666666666666,
+      "extrinsic": 0.8333333258827528,
+      "intrinsic": 0.0
+    }
+  },
+  "n_evaluations": 1,
+  "wall_time_s": 6.338114937010687,
+  "history": [
+    {
+      "i": 1,
+      "fitness": 0.711124547938282,
+      "success_rate": 1.0
+    }
+  ],
+  "extra": {
+    "fixed_config": "extrinsic_only"
+  },
+  "environment": "craftax",
+  "started_at": "2026-04-13T22:05:01.283665+00:00",
+  "ended_at": "2026-04-13T22:05:07.676688+00:00",
+  "hostname": "ivantha-worker-1",
+  "git_sha": "9181004c00ab978f562454135d893b81bd4e12ae",
+  "args": {
+    "method": "extrinsic_only",
+    "seed": 42,
+    "env": "craftax",
+    "budget": 12,
+    "training_episodes": 5,
+    "eval_episodes": 3,
+    "max_steps": 200,
+    "device": "cuda",
+    "output_dir": "tmp/phase0-smoke",
+    "force": false
+  }
+}

@@ -1,0 +1,58 @@
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Virtual environment
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Outputs
+outputs/
+tmp/
+# CHANGED FOR THE PUBLIC RELEASE: the Phase-3 command set is cited by the
+# thesis as part of this study's surviving reproducibility record, so the one
+# file is re-included while `tmp/` stays scratch otherwise.
+!tmp/
+!tmp/phase3/
+!tmp/phase3/commands.txt
+
+# pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Ruff
+.ruff_cache/
+
+# WandB
+wandb/
+
+# OS
+.DS_Store
+
+# Campaign runtime artifacts — useful for live debugging but bloat the repo
+# (tqdm progress bars, log rotation). The authoritative per-seed metrics
+# live in seeds/<cond>_seed_<NNNN>/results.json + metadata.json; campaign
+# narrative lives in run.md.
+runs/*/task-logs/
+runs/*/dispatch.log
+runs/*/**/tasks.txt
+
+# CHANGED FOR THE PUBLIC RELEASE. The development repository excluded the
+# whole of `runs/*/**/seeds/`, which also excluded the authoritative per-seed
+# metrics named in the comment above. Those metrics are the evidence behind
+# Strand B.1's registered H1 result and the only input to the compute
+# manifest's walked rows, so they ship here. The bulk that motivated the
+# original rule (network weights and local WandB caches) is still excluded.
+runs/*/**/seeds/**/checkpoints/
+runs/*/**/seeds/**/wandb/

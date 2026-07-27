@@ -1,0 +1,37 @@
+{% if error %}
+  <p class="fail">error: {{ error }}</p>
+{% elif result.aborted_reason %}
+  <p class="fail">aborted: {{ result.aborted_reason }}</p>
+  <p class="muted">tick the <code>force</code> box to enqueue anyway, or
+    <code>skip pre-flight</code> to bypass the probe.</p>
+{% else %}
+  {% if result.preflight_warning %}
+    <p class="warn">{{ result.preflight_warning }}</p>
+  {% endif %}
+  <p class="muted">
+    would queue
+    <strong>{{ result.commands | rejectattr('skipped') | list | length }}</strong>;
+    skip <strong>{{ result.skipped_ids | length }}</strong>;
+    total <strong>{{ result.commands | length }}</strong>
+  </p>
+  <table class="ledger-table">
+    <thead><tr><th>state</th><th>task id</th><th>device</th><th>command</th></tr></thead>
+    <tbody>
+      {% for c in result.commands %}
+        <tr>
+          {% if c.skipped %}
+            <td><span class="badge warn">skip</span></td>
+            <td><code>{{ c.task_id }}</code></td>
+            <td>—</td>
+            <td class="muted">{{ c.reason or 'skipped' }}</td>
+          {% else %}
+            <td><span class="badge state-queued">queue</span></td>
+            <td><code>{{ c.task_id }}</code></td>
+            <td>{{ c.device or '—' }}</td>
+            <td><pre style="margin:0;font-size:12px;white-space:pre-wrap">{{ c.command }}</pre></td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}

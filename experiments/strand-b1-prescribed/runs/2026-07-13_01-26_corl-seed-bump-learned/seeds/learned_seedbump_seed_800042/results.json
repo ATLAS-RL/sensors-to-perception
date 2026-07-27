@@ -1,0 +1,3301 @@
+{
+  "seed": 800042,
+  "gaze_policy": "learned",
+  "fovea_hp": {
+    "fovea_radius": 8.0,
+    "base_blur": 0.5,
+    "peripheral_blur": 4.0,
+    "blur_falloff": 0.3,
+    "num_blur_levels": 5,
+    "grid_size": 9
+  },
+  "total_episodes": 333,
+  "total_steps": 50115,
+  "train_success_rate": 0.6606606606606606,
+  "train_avg_reward": -35.42662375529249,
+  "checkpoint_evals": [
+    {
+      "success_rate": 0.5,
+      "avg_reward": 126.0684733437358,
+      "success_std": 0.5,
+      "reward_std": 228.5434961600724,
+      "successes": [
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ],
+      "rewards": [
+        165.85836744253942,
+        -54.35564140410494,
+        940.4044888232496,
+        107.49887704048942,
+        59.795692652642565,
+        291.21351874053227,
+        515.064549108239,
+        31.753340252303527,
+        -11.592431975693895,
+        134.0101582462648,
+        -55.89262220600942,
+        11.009397876517845,
+        12.856076990284375,
+        -19.802522285031557,
+        57.62944430334815,
+        171.5871099334092,
+        -55.209834931584545,
+        119.19993163247608,
+        97.58951961071325,
+        2.7520470241316413
+      ],
+      "lengths": [
+        148,
+        84,
+        219,
+        213,
+        144,
+        142,
+        219,
+        92,
+        76,
+        68,
+        123,
+        213,
+        171,
+        70,
+        223,
+        86,
+        77,
+        162,
+        97,
+        256
+      ],
+      "efficiency": 0.9394,
+      "timestep": 10000
+    },
+    {
+      "success_rate": 0.75,
+      "avg_reward": 212.0505865231543,
+      "success_std": 0.4330127018922193,
+      "reward_std": 207.11982548734287,
+      "successes": [
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "rewards": [
+        260.85428521990474,
+        383.85001819623324,
+        12.665940911117776,
+        158.2476953794665,
+        220.38504245103272,
+        363.74540322786766,
+        -28.99233251810457,
+        188.20780445912607,
+        -52.43756306358545,
+        90.2632769970518,
+        -23.342232581945808,
+        -59.44527383947221,
+        -42.52828283651551,
+        215.75486456300285,
+        240.10996395141348,
+        676.1357816671361,
+        548.7211124482667,
+        257.6425964037749,
+        350.38112811764967,
+        480.7925013096655
+      ],
+      "lengths": [
+        144,
+        190,
+        63,
+        255,
+        90,
+        119,
+        78,
+        147,
+        137,
+        204,
+        31,
+        125,
+        77,
+        105,
+        169,
+        269,
+        215,
+        135,
+        370,
+        298
+      ],
+      "efficiency": 0.8690666666666667,
+      "timestep": 20000
+    },
+    {
+      "success_rate": 0.6,
+      "avg_reward": 82.65514029007367,
+      "success_std": 0.48989794855663565,
+      "reward_std": 124.62507768934306,
+      "successes": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "rewards": [
+        84.99354342914025,
+        96.43491191333503,
+        -34.56458038906482,
+        150.09894718817193,
+        114.36272626198433,
+        -0.7892011896300177,
+        25.702406248091393,
+        -54.70630447696444,
+        22.710367084486705,
+        126.06377691692164,
+        168.01780554874964,
+        -1.8199024364970715,
+        18.3888743437464,
+        124.15376419054016,
+        123.12937433289237,
+        100.09702790260742,
+        547.6695052505735,
+        66.96393862161787,
+        -10.973892767824566,
+        -12.830282171404473
+      ],
+      "lengths": [
+        107,
+        214,
+        179,
+        111,
+        130,
+        288,
+        89,
+        68,
+        112,
+        145,
+        140,
+        166,
+        122,
+        145,
+        108,
+        149,
+        218,
+        95,
+        89,
+        58
+      ],
+      "efficiency": 0.9555,
+      "timestep": 30000
+    },
+    {
+      "success_rate": 0.45,
+      "avg_reward": 55.86129852986361,
+      "success_std": 0.49749371855331004,
+      "reward_std": 152.79538077916152,
+      "successes": [
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "rewards": [
+        187.85874715678239,
+        42.569127934648876,
+        95.667197134082,
+        30.38447298973769,
+        -160.87848999057306,
+        -98.33499138625803,
+        -36.78543839729563,
+        -46.3785715117438,
+        24.864913085134315,
+        -39.44145983487583,
+        160.43976619623749,
+        -68.18436462194954,
+        456.3609001423868,
+        -39.496764088369204,
+        402.5929463661193,
+        -60.27689882221328,
+        -12.66190102903518,
+        126.86459921771844,
+        16.09770828444669,
+        135.96447177229192
+      ],
+      "lengths": [
+        260,
+        188,
+        123,
+        180,
+        262,
+        185,
+        57,
+        89,
+        276,
+        47,
+        106,
+        75,
+        394,
+        113,
+        229,
+        203,
+        109,
+        191,
+        157,
+        212
+      ],
+      "efficiency": 0.7915555555555556,
+      "timestep": 40000
+    },
+    {
+      "success_rate": 0.35,
+      "avg_reward": 151.14022417089677,
+      "success_std": 0.47696960070847283,
+      "reward_std": 138.16874596662979,
+      "successes": [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "rewards": [
+        72.10710776565938,
+        100.43244024473218,
+        315.75670809280876,
+        216.18989939697002,
+        383.74927877901956,
+        102.9971527043121,
+        -25.48993004356586,
+        442.3707890381354,
+        393.6077477055287,
+        26.215510584972904,
+        139.96604262058136,
+        5.485721929164479,
+        159.8369286845329,
+        173.03817683133374,
+        20.542502078667056,
+        8.217347945960935,
+        175.04743226090113,
+        122.4567213865843,
+        -22.72792241551324,
+        213.00482782714911
+      ],
+      "lengths": [
+        82,
+        195,
+        235,
+        175,
+        276,
+        183,
+        82,
+        254,
+        218,
+        98,
+        188,
+        58,
+        142,
+        205,
+        95,
+        145,
+        208,
+        127,
+        59,
+        189
+      ],
+      "efficiency": 0.876,
+      "timestep": 50000
+    }
+  ],
+  "eval_success_rate": 0.52,
+  "eval_avg_reward": 129.76505452413053,
+  "eval_success_std": 0.49959983987187184,
+  "eval_reward_std": 186.40810665136775,
+  "eval_successes": [
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0
+  ],
+  "eval_rewards": [
+    -42.454464692124894,
+    -44.70166745715604,
+    548.968521142299,
+    -24.084438455748565,
+    -83.01960937074205,
+    -2.7709273056210364,
+    33.92964917543592,
+    53.083182643056226,
+    857.2573178531054,
+    94.10667184016648,
+    63.69848643482999,
+    19.795580566191536,
+    58.03539392460529,
+    -7.324203999727334,
+    -62.51725581886812,
+    36.289190448228275,
+    154.12062725160385,
+    132.0294224799789,
+    42.47219406763702,
+    171.39849419807126,
+    -22.79160897166701,
+    276.6451190137952,
+    271.9789435534588,
+    165.34594427006255,
+    -70.62957952568782,
+    -0.8929102330190966,
+    142.90797705967486,
+    -54.17828309356143,
+    -74.72136457930841,
+    201.1617306126787,
+    166.14188196858777,
+    171.71453278213326,
+    264.8560311207642,
+    31.15269561878954,
+    -2.5903708319528116,
+    346.11666043343126,
+    357.543467849733,
+    -21.434974827508036,
+    -9.230062025413407,
+    -3.275309935624506,
+    277.84613028517805,
+    579.2539207368852,
+    -30.978342006717615,
+    218.58540388107014,
+    63.780768434525704,
+    211.63812236763357,
+    241.77138657339313,
+    329.93578609488065,
+    330.79458163550174,
+    131.49228301958948
+  ],
+  "eval_lengths": [
+    89,
+    77,
+    242,
+    59,
+    101,
+    65,
+    33,
+    103,
+    373,
+    203,
+    113,
+    114,
+    187,
+    127,
+    140,
+    29,
+    225,
+    112,
+    142,
+    149,
+    95,
+    224,
+    167,
+    216,
+    102,
+    115,
+    146,
+    131,
+    114,
+    232,
+    208,
+    158,
+    216,
+    51,
+    84,
+    221,
+    211,
+    81,
+    186,
+    80,
+    217,
+    274,
+    100,
+    268,
+    57,
+    209,
+    232,
+    258,
+    187,
+    228
+  ],
+  "eval_efficiency": 0.8895384615384615,
+  "gaze_tile_visits": [
+    1346,
+    800,
+    229,
+    974,
+    157,
+    152,
+    895,
+    490,
+    805,
+    525,
+    244,
+    509,
+    223,
+    215,
+    26,
+    799,
+    107,
+    261,
+    475,
+    263,
+    422,
+    413,
+    2985,
+    898,
+    575,
+    1065,
+    348,
+    105,
+    135,
+    720,
+    407,
+    501,
+    182,
+    1289,
+    106,
+    653,
+    797,
+    493,
+    62,
+    734,
+    219,
+    694,
+    323,
+    401,
+    1059,
+    768,
+    382,
+    571,
+    1343,
+    879,
+    340,
+    113,
+    710,
+    817,
+    238,
+    673,
+    194,
+    1186,
+    528,
+    573,
+    649,
+    531,
+    226,
+    962,
+    3807,
+    1551,
+    2009,
+    7,
+    175,
+    402,
+    163,
+    123,
+    1147,
+    19,
+    444,
+    2012,
+    652,
+    198,
+    155,
+    245,
+    242
+  ],
+  "final_gaze_entropy": 3.5755650997161865,
+  "episode_log": [
+    {
+      "episode": 1,
+      "timestep": 173,
+      "reward": -59.728443014413145,
+      "extrinsic": 2.999999985098839,
+      "success": true,
+      "length": 173
+    },
+    {
+      "episode": 2,
+      "timestep": 357,
+      "reward": -110.96391668852658,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 184
+    },
+    {
+      "episode": 3,
+      "timestep": 610,
+      "reward": -62.327157063893765,
+      "extrinsic": 0.9999999850988388,
+      "success": true,
+      "length": 253
+    },
+    {
+      "episode": 4,
+      "timestep": 712,
+      "reward": 74.5260815942401,
+      "extrinsic": 0.8000000044703484,
+      "success": true,
+      "length": 102
+    },
+    {
+      "episode": 5,
+      "timestep": 875,
+      "reward": -61.79647846690395,
+      "extrinsic": 3.1000000089406967,
+      "success": true,
+      "length": 163
+    },
+    {
+      "episode": 6,
+      "timestep": 1068,
+      "reward": -53.39530637547566,
+      "extrinsic": 2.099999986588955,
+      "success": true,
+      "length": 193
+    },
+    {
+      "episode": 7,
+      "timestep": 1232,
+      "reward": 26.501282831920726,
+      "extrinsic": 1.0000000074505806,
+      "success": true,
+      "length": 164
+    },
+    {
+      "episode": 8,
+      "timestep": 1335,
+      "reward": -8.182177764066143,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 103
+    },
+    {
+      "episode": 9,
+      "timestep": 1389,
+      "reward": 24.128769169738217,
+      "extrinsic": -2.2351741790771484e-08,
+      "success": false,
+      "length": 54
+    },
+    {
+      "episode": 10,
+      "timestep": 1589,
+      "reward": 28.639553525882846,
+      "extrinsic": 2.1000000089406967,
+      "success": true,
+      "length": 200
+    },
+    {
+      "episode": 11,
+      "timestep": 1808,
+      "reward": -30.10085249729924,
+      "extrinsic": 2.099999986588955,
+      "success": true,
+      "length": 219
+    },
+    {
+      "episode": 12,
+      "timestep": 1864,
+      "reward": -1.1106185906705655,
+      "extrinsic": 0.09999997913837433,
+      "success": false,
+      "length": 56
+    },
+    {
+      "episode": 13,
+      "timestep": 2256,
+      "reward": 42.837405028060076,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 392
+    },
+    {
+      "episode": 14,
+      "timestep": 2406,
+      "reward": 56.72442242218027,
+      "extrinsic": 3.4999999701976776,
+      "success": true,
+      "length": 150
+    },
+    {
+      "episode": 15,
+      "timestep": 2490,
+      "reward": -8.856261477309445,
+      "extrinsic": 0.9999999776482582,
+      "success": true,
+      "length": 84
+    },
+    {
+      "episode": 16,
+      "timestep": 2783,
+      "reward": 8.905456831736094,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 293
+    },
+    {
+      "episode": 17,
+      "timestep": 2914,
+      "reward": 76.046656264899,
+      "extrinsic": 3.100000001490116,
+      "success": true,
+      "length": 131
+    },
+    {
+      "episode": 18,
+      "timestep": 2963,
+      "reward": -0.20372931208099443,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 49
+    },
+    {
+      "episode": 19,
+      "timestep": 3228,
+      "reward": -120.5169797527308,
+      "extrinsic": -2.2351741790771484e-08,
+      "success": false,
+      "length": 265
+    },
+    {
+      "episode": 20,
+      "timestep": 3356,
+      "reward": 1.226279731746697,
+      "extrinsic": 1.1000000089406967,
+      "success": true,
+      "length": 128
+    },
+    {
+      "episode": 21,
+      "timestep": 3522,
+      "reward": 25.009300320526634,
+      "extrinsic": 4.100000008940697,
+      "success": true,
+      "length": 166
+    },
+    {
+      "episode": 22,
+      "timestep": 3583,
+      "reward": 13.553039037472063,
+      "extrinsic": 3.4999999925494194,
+      "success": true,
+      "length": 61
+    },
+    {
+      "episode": 23,
+      "timestep": 3750,
+      "reward": -50.27088975875669,
+      "extrinsic": 1.3999999538064003,
+      "success": true,
+      "length": 167
+    },
+    {
+      "episode": 24,
+      "timestep": 3915,
+      "reward": -27.655889624103946,
+      "extrinsic": 0.10000000894069672,
+      "success": false,
+      "length": 165
+    },
+    {
+      "episode": 25,
+      "timestep": 4113,
+      "reward": -56.98370321981629,
+      "extrinsic": 0.700000025331974,
+      "success": true,
+      "length": 198
+    },
+    {
+      "episode": 26,
+      "timestep": 4158,
+      "reward": -22.61232675467644,
+      "extrinsic": -0.10000002384185791,
+      "success": false,
+      "length": 45
+    },
+    {
+      "episode": 27,
+      "timestep": 4344,
+      "reward": -18.78056811565118,
+      "extrinsic": 2.600000001490116,
+      "success": true,
+      "length": 186
+    },
+    {
+      "episode": 28,
+      "timestep": 4496,
+      "reward": 37.16875291449537,
+      "extrinsic": 0.10000000894069672,
+      "success": false,
+      "length": 152
+    },
+    {
+      "episode": 29,
+      "timestep": 4647,
+      "reward": -53.17855645472369,
+      "extrinsic": 1.7000000029802322,
+      "success": true,
+      "length": 151
+    },
+    {
+      "episode": 30,
+      "timestep": 4790,
+      "reward": 31.838698146679366,
+      "extrinsic": 4.800000004470348,
+      "success": true,
+      "length": 143
+    },
+    {
+      "episode": 31,
+      "timestep": 4931,
+      "reward": -40.385803428374636,
+      "extrinsic": 2.5,
+      "success": true,
+      "length": 141
+    },
+    {
+      "episode": 32,
+      "timestep": 5160,
+      "reward": -98.06203884963641,
+      "extrinsic": 4.100000008940697,
+      "success": true,
+      "length": 229
+    },
+    {
+      "episode": 33,
+      "timestep": 5271,
+      "reward": -45.110027608086526,
+      "extrinsic": -0.20000002533197403,
+      "success": false,
+      "length": 111
+    },
+    {
+      "episode": 34,
+      "timestep": 5402,
+      "reward": -3.2956288349780967,
+      "extrinsic": 1.8000000044703484,
+      "success": true,
+      "length": 131
+    },
+    {
+      "episode": 35,
+      "timestep": 5493,
+      "reward": -68.58921478744064,
+      "extrinsic": -1.4901161193847656e-08,
+      "success": false,
+      "length": 91
+    },
+    {
+      "episode": 36,
+      "timestep": 5592,
+      "reward": -76.90825835772894,
+      "extrinsic": 7.450580596923828e-09,
+      "success": false,
+      "length": 99
+    },
+    {
+      "episode": 37,
+      "timestep": 5747,
+      "reward": -68.00785245690767,
+      "extrinsic": 0.5000000223517418,
+      "success": true,
+      "length": 155
+    },
+    {
+      "episode": 38,
+      "timestep": 5939,
+      "reward": -70.98171234250466,
+      "extrinsic": 0.09999998658895493,
+      "success": false,
+      "length": 192
+    },
+    {
+      "episode": 39,
+      "timestep": 6124,
+      "reward": -69.94712113251173,
+      "extrinsic": 0.6000000014901161,
+      "success": true,
+      "length": 185
+    },
+    {
+      "episode": 40,
+      "timestep": 6296,
+      "reward": -30.693055201555847,
+      "extrinsic": 2.1000000089406967,
+      "success": true,
+      "length": 172
+    },
+    {
+      "episode": 41,
+      "timestep": 6419,
+      "reward": -29.332511002075393,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 123
+    },
+    {
+      "episode": 42,
+      "timestep": 6534,
+      "reward": -31.67465564708241,
+      "extrinsic": -0.09999999403953552,
+      "success": false,
+      "length": 115
+    },
+    {
+      "episode": 43,
+      "timestep": 6607,
+      "reward": 6.041145605527674,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 73
+    },
+    {
+      "episode": 44,
+      "timestep": 6680,
+      "reward": -7.833209945718561,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 73
+    },
+    {
+      "episode": 45,
+      "timestep": 6949,
+      "reward": -9.196117954491129,
+      "extrinsic": 3.099999986588955,
+      "success": true,
+      "length": 269
+    },
+    {
+      "episode": 46,
+      "timestep": 6997,
+      "reward": -8.993774692647284,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 48
+    },
+    {
+      "episode": 47,
+      "timestep": 7232,
+      "reward": -84.21110017291429,
+      "extrinsic": 2.999999985098839,
+      "success": true,
+      "length": 235
+    },
+    {
+      "episode": 48,
+      "timestep": 7500,
+      "reward": -113.92747766499198,
+      "extrinsic": 0.09999998658895493,
+      "success": false,
+      "length": 268
+    },
+    {
+      "episode": 49,
+      "timestep": 7660,
+      "reward": -10.82878014256011,
+      "extrinsic": -0.5000000149011612,
+      "success": false,
+      "length": 160
+    },
+    {
+      "episode": 50,
+      "timestep": 7767,
+      "reward": 23.566393858338383,
+      "extrinsic": 1.5999999940395355,
+      "success": true,
+      "length": 107
+    },
+    {
+      "episode": 51,
+      "timestep": 7949,
+      "reward": 3.183512335407409,
+      "extrinsic": 1.1000000089406967,
+      "success": true,
+      "length": 182
+    },
+    {
+      "episode": 52,
+      "timestep": 8036,
+      "reward": 22.988742712311083,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 87
+    },
+    {
+      "episode": 53,
+      "timestep": 8196,
+      "reward": -54.469557905489765,
+      "extrinsic": 2.099999986588955,
+      "success": true,
+      "length": 160
+    },
+    {
+      "episode": 54,
+      "timestep": 8329,
+      "reward": 63.876259563535044,
+      "extrinsic": 3.1000000089406967,
+      "success": true,
+      "length": 133
+    },
+    {
+      "episode": 55,
+      "timestep": 8426,
+      "reward": 7.579997510622947,
+      "extrinsic": 0.9999999850988388,
+      "success": true,
+      "length": 97
+    },
+    {
+      "episode": 56,
+      "timestep": 8617,
+      "reward": 7.60096881680786,
+      "extrinsic": 2.099999986588955,
+      "success": true,
+      "length": 191
+    },
+    {
+      "episode": 57,
+      "timestep": 8700,
+      "reward": 78.61179338038497,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 83
+    },
+    {
+      "episode": 58,
+      "timestep": 8903,
+      "reward": -85.10999587880089,
+      "extrinsic": 1.0000000074505806,
+      "success": true,
+      "length": 203
+    },
+    {
+      "episode": 59,
+      "timestep": 8992,
+      "reward": 192.71405951934656,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 89
+    },
+    {
+      "episode": 60,
+      "timestep": 9112,
+      "reward": -9.79548086730312,
+      "extrinsic": 1.099999986588955,
+      "success": false,
+      "length": 120
+    },
+    {
+      "episode": 61,
+      "timestep": 9311,
+      "reward": -41.27801026977308,
+      "extrinsic": 1.799999974668026,
+      "success": true,
+      "length": 199
+    },
+    {
+      "episode": 62,
+      "timestep": 9355,
+      "reward": -20.347657402223927,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 44
+    },
+    {
+      "episode": 63,
+      "timestep": 9445,
+      "reward": 39.371459898230206,
+      "extrinsic": 2.099999986588955,
+      "success": true,
+      "length": 90
+    },
+    {
+      "episode": 64,
+      "timestep": 9587,
+      "reward": 0.4049318234746231,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 142
+    },
+    {
+      "episode": 65,
+      "timestep": 9788,
+      "reward": 32.78886707820154,
+      "extrinsic": 0.6000000238418579,
+      "success": true,
+      "length": 201
+    },
+    {
+      "episode": 66,
+      "timestep": 9963,
+      "reward": -101.92338269883467,
+      "extrinsic": 1.7000000029802322,
+      "success": true,
+      "length": 175
+    },
+    {
+      "episode": 67,
+      "timestep": 10221,
+      "reward": -116.63095447169457,
+      "extrinsic": 3.1000000089406967,
+      "success": true,
+      "length": 258
+    },
+    {
+      "episode": 68,
+      "timestep": 10419,
+      "reward": 121.48251801258853,
+      "extrinsic": 2.899999976158142,
+      "success": true,
+      "length": 198
+    },
+    {
+      "episode": 69,
+      "timestep": 10530,
+      "reward": -59.22047014729251,
+      "extrinsic": 2.0,
+      "success": true,
+      "length": 111
+    },
+    {
+      "episode": 70,
+      "timestep": 10660,
+      "reward": -86.24351263678783,
+      "extrinsic": 0.6000000238418579,
+      "success": true,
+      "length": 130
+    },
+    {
+      "episode": 71,
+      "timestep": 10948,
+      "reward": -49.52934937042161,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 288
+    },
+    {
+      "episode": 72,
+      "timestep": 11228,
+      "reward": 22.050492058591693,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 280
+    },
+    {
+      "episode": 73,
+      "timestep": 11334,
+      "reward": -84.08982981684434,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 106
+    },
+    {
+      "episode": 74,
+      "timestep": 11470,
+      "reward": -76.64846660888941,
+      "extrinsic": 0.09999997913837433,
+      "success": false,
+      "length": 136
+    },
+    {
+      "episode": 75,
+      "timestep": 11602,
+      "reward": -56.23310981173771,
+      "extrinsic": 0.6999999731779099,
+      "success": true,
+      "length": 132
+    },
+    {
+      "episode": 76,
+      "timestep": 11760,
+      "reward": -26.29419158121583,
+      "extrinsic": 0.09999997913837433,
+      "success": false,
+      "length": 158
+    },
+    {
+      "episode": 77,
+      "timestep": 11810,
+      "reward": -32.99243992180058,
+      "extrinsic": 0.9999999850988388,
+      "success": true,
+      "length": 50
+    },
+    {
+      "episode": 78,
+      "timestep": 11860,
+      "reward": -12.17656745534303,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 50
+    },
+    {
+      "episode": 79,
+      "timestep": 12084,
+      "reward": 11.450450765253732,
+      "extrinsic": -0.3999999761581421,
+      "success": false,
+      "length": 224
+    },
+    {
+      "episode": 80,
+      "timestep": 12273,
+      "reward": -101.65627296093832,
+      "extrinsic": 1.9000000059604645,
+      "success": true,
+      "length": 189
+    },
+    {
+      "episode": 81,
+      "timestep": 12423,
+      "reward": -9.639479390650989,
+      "extrinsic": 0.9999999850988388,
+      "success": true,
+      "length": 150
+    },
+    {
+      "episode": 82,
+      "timestep": 12681,
+      "reward": -149.13982738377092,
+      "extrinsic": 0.6000000014901161,
+      "success": true,
+      "length": 258
+    },
+    {
+      "episode": 83,
+      "timestep": 12989,
+      "reward": -133.2016055842139,
+      "extrinsic": -0.09999999403953552,
+      "success": false,
+      "length": 308
+    },
+    {
+      "episode": 84,
+      "timestep": 13187,
+      "reward": -101.61564633833498,
+      "extrinsic": -0.30000000447034836,
+      "success": false,
+      "length": 198
+    },
+    {
+      "episode": 85,
+      "timestep": 13328,
+      "reward": -6.7459701898393725,
+      "extrinsic": 1.9999999701976776,
+      "success": true,
+      "length": 141
+    },
+    {
+      "episode": 86,
+      "timestep": 13458,
+      "reward": 16.71376547478416,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 130
+    },
+    {
+      "episode": 87,
+      "timestep": 13665,
+      "reward": -32.87805062909612,
+      "extrinsic": 2.8999999836087227,
+      "success": true,
+      "length": 207
+    },
+    {
+      "episode": 88,
+      "timestep": 13808,
+      "reward": 33.085347709201415,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 143
+    },
+    {
+      "episode": 89,
+      "timestep": 14076,
+      "reward": 38.28562151308328,
+      "extrinsic": 1.1000000089406967,
+      "success": true,
+      "length": 268
+    },
+    {
+      "episode": 90,
+      "timestep": 14266,
+      "reward": -15.768083776310105,
+      "extrinsic": 1.5999999940395355,
+      "success": true,
+      "length": 190
+    },
+    {
+      "episode": 91,
+      "timestep": 14338,
+      "reward": -31.269281920268718,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 72
+    },
+    {
+      "episode": 92,
+      "timestep": 14433,
+      "reward": 29.79416041297484,
+      "extrinsic": 1.0999999791383743,
+      "success": true,
+      "length": 95
+    },
+    {
+      "episode": 93,
+      "timestep": 14564,
+      "reward": -66.20129813508083,
+      "extrinsic": 0.9999999776482582,
+      "success": true,
+      "length": 131
+    },
+    {
+      "episode": 94,
+      "timestep": 14784,
+      "reward": -27.672327180074888,
+      "extrinsic": 2.1000000089406967,
+      "success": true,
+      "length": 220
+    },
+    {
+      "episode": 95,
+      "timestep": 14945,
+      "reward": -47.71175758663422,
+      "extrinsic": 0.2999999448657036,
+      "success": true,
+      "length": 161
+    },
+    {
+      "episode": 96,
+      "timestep": 15160,
+      "reward": -115.65394652379408,
+      "extrinsic": 1.9000000059604645,
+      "success": true,
+      "length": 215
+    },
+    {
+      "episode": 97,
+      "timestep": 15340,
+      "reward": -16.110410949948548,
+      "extrinsic": 0.5000000223517418,
+      "success": true,
+      "length": 180
+    },
+    {
+      "episode": 98,
+      "timestep": 15448,
+      "reward": -45.38389641133504,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 108
+    },
+    {
+      "episode": 99,
+      "timestep": 15625,
+      "reward": 66.91184879704454,
+      "extrinsic": -0.30000000447034836,
+      "success": false,
+      "length": 177
+    },
+    {
+      "episode": 100,
+      "timestep": 15752,
+      "reward": -44.72143976238997,
+      "extrinsic": 0.3999999910593033,
+      "success": false,
+      "length": 127
+    },
+    {
+      "episode": 101,
+      "timestep": 15855,
+      "reward": -11.17110248605422,
+      "extrinsic": 0.9999999850988388,
+      "success": true,
+      "length": 103
+    },
+    {
+      "episode": 102,
+      "timestep": 15929,
+      "reward": -6.377067733821709,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 74
+    },
+    {
+      "episode": 103,
+      "timestep": 16087,
+      "reward": -50.29218748990969,
+      "extrinsic": 1.6999999731779099,
+      "success": true,
+      "length": 158
+    },
+    {
+      "episode": 104,
+      "timestep": 16182,
+      "reward": -38.577142663184624,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 95
+    },
+    {
+      "episode": 105,
+      "timestep": 16250,
+      "reward": 33.02429187251651,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 68
+    },
+    {
+      "episode": 106,
+      "timestep": 16478,
+      "reward": -24.7957988171642,
+      "extrinsic": 2.1000000089406967,
+      "success": true,
+      "length": 228
+    },
+    {
+      "episode": 107,
+      "timestep": 16544,
+      "reward": -33.616120547339236,
+      "extrinsic": 0.9999999850988388,
+      "success": true,
+      "length": 66
+    },
+    {
+      "episode": 108,
+      "timestep": 16722,
+      "reward": -31.88145012573259,
+      "extrinsic": 1.0000000074505806,
+      "success": true,
+      "length": 178
+    },
+    {
+      "episode": 109,
+      "timestep": 16844,
+      "reward": -23.09787689935007,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 122
+    },
+    {
+      "episode": 110,
+      "timestep": 17051,
+      "reward": -26.773325330841594,
+      "extrinsic": 0.8000000044703484,
+      "success": true,
+      "length": 207
+    },
+    {
+      "episode": 111,
+      "timestep": 17094,
+      "reward": -1.9341497491609134,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 43
+    },
+    {
+      "episode": 112,
+      "timestep": 17467,
+      "reward": -111.56207191895204,
+      "extrinsic": 2.099999986588955,
+      "success": true,
+      "length": 373
+    },
+    {
+      "episode": 113,
+      "timestep": 17684,
+      "reward": -25.282520401800898,
+      "extrinsic": 0.9999999850988388,
+      "success": true,
+      "length": 217
+    },
+    {
+      "episode": 114,
+      "timestep": 17742,
+      "reward": 50.99546829123976,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 58
+    },
+    {
+      "episode": 115,
+      "timestep": 17803,
+      "reward": 9.71936353965102,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 61
+    },
+    {
+      "episode": 116,
+      "timestep": 17868,
+      "reward": -30.62667350049939,
+      "extrinsic": 1.0999999791383743,
+      "success": true,
+      "length": 65
+    },
+    {
+      "episode": 117,
+      "timestep": 17935,
+      "reward": -50.8500169910254,
+      "extrinsic": -1.1000000163912773,
+      "success": false,
+      "length": 67
+    },
+    {
+      "episode": 118,
+      "timestep": 18275,
+      "reward": -42.46656292040697,
+      "extrinsic": 0.09999998658895493,
+      "success": false,
+      "length": 340
+    },
+    {
+      "episode": 119,
+      "timestep": 18463,
+      "reward": -78.88549258610277,
+      "extrinsic": 2.5999999940395355,
+      "success": true,
+      "length": 188
+    },
+    {
+      "episode": 120,
+      "timestep": 18630,
+      "reward": -54.40911430537848,
+      "extrinsic": 0.4999999925494194,
+      "success": true,
+      "length": 167
+    },
+    {
+      "episode": 121,
+      "timestep": 18688,
+      "reward": -11.854774319547003,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 58
+    },
+    {
+      "episode": 122,
+      "timestep": 18831,
+      "reward": -27.75601543656758,
+      "extrinsic": 2.0999999791383743,
+      "success": true,
+      "length": 143
+    },
+    {
+      "episode": 123,
+      "timestep": 19015,
+      "reward": -115.92894655647643,
+      "extrinsic": -0.40000002831220627,
+      "success": false,
+      "length": 184
+    },
+    {
+      "episode": 124,
+      "timestep": 19085,
+      "reward": -15.49367241841231,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 70
+    },
+    {
+      "episode": 125,
+      "timestep": 19176,
+      "reward": 22.975920500028078,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 91
+    },
+    {
+      "episode": 126,
+      "timestep": 19409,
+      "reward": -143.8415183289398,
+      "extrinsic": -0.3999999761581421,
+      "success": false,
+      "length": 233
+    },
+    {
+      "episode": 127,
+      "timestep": 19491,
+      "reward": -18.549371141363043,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 82
+    },
+    {
+      "episode": 128,
+      "timestep": 19618,
+      "reward": 62.84486014839175,
+      "extrinsic": 2.099999986588955,
+      "success": true,
+      "length": 127
+    },
+    {
+      "episode": 129,
+      "timestep": 19755,
+      "reward": -27.743352508480765,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 137
+    },
+    {
+      "episode": 130,
+      "timestep": 19902,
+      "reward": -95.1331666871524,
+      "extrinsic": -0.4000000059604645,
+      "success": false,
+      "length": 147
+    },
+    {
+      "episode": 131,
+      "timestep": 19970,
+      "reward": -30.562411085086822,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 68
+    },
+    {
+      "episode": 132,
+      "timestep": 20202,
+      "reward": -6.355761285025108,
+      "extrinsic": 1.6999999955296516,
+      "success": true,
+      "length": 232
+    },
+    {
+      "episode": 133,
+      "timestep": 20295,
+      "reward": -26.179763017497148,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 93
+    },
+    {
+      "episode": 134,
+      "timestep": 20392,
+      "reward": -30.89630504625056,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 97
+    },
+    {
+      "episode": 135,
+      "timestep": 20481,
+      "reward": -17.213250440210373,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 89
+    },
+    {
+      "episode": 136,
+      "timestep": 20599,
+      "reward": 23.064645622160835,
+      "extrinsic": 0.9999999850988388,
+      "success": true,
+      "length": 118
+    },
+    {
+      "episode": 137,
+      "timestep": 20786,
+      "reward": -64.4047405704899,
+      "extrinsic": 0.6000000014901161,
+      "success": true,
+      "length": 187
+    },
+    {
+      "episode": 138,
+      "timestep": 20947,
+      "reward": -65.5180604279198,
+      "extrinsic": 1.5999999940395355,
+      "success": true,
+      "length": 161
+    },
+    {
+      "episode": 139,
+      "timestep": 21200,
+      "reward": -5.37444658212699,
+      "extrinsic": 1.7999999970197678,
+      "success": true,
+      "length": 253
+    },
+    {
+      "episode": 140,
+      "timestep": 21317,
+      "reward": -76.61288082093624,
+      "extrinsic": 1.0999999642372131,
+      "success": true,
+      "length": 117
+    },
+    {
+      "episode": 141,
+      "timestep": 21656,
+      "reward": -112.90056545348006,
+      "extrinsic": 0.9999999850988388,
+      "success": true,
+      "length": 339
+    },
+    {
+      "episode": 142,
+      "timestep": 21856,
+      "reward": -88.74237136629185,
+      "extrinsic": 1.0000000074505806,
+      "success": true,
+      "length": 200
+    },
+    {
+      "episode": 143,
+      "timestep": 21916,
+      "reward": -16.119303325169717,
+      "extrinsic": 0.9999999776482582,
+      "success": true,
+      "length": 60
+    },
+    {
+      "episode": 144,
+      "timestep": 22139,
+      "reward": 39.163192288861026,
+      "extrinsic": -0.3999999761581421,
+      "success": false,
+      "length": 223
+    },
+    {
+      "episode": 145,
+      "timestep": 22380,
+      "reward": 31.047971968225138,
+      "extrinsic": 0.9999999850988388,
+      "success": true,
+      "length": 241
+    },
+    {
+      "episode": 146,
+      "timestep": 22440,
+      "reward": -15.575673183660864,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 60
+    },
+    {
+      "episode": 147,
+      "timestep": 22511,
+      "reward": -11.019001101264303,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 71
+    },
+    {
+      "episode": 148,
+      "timestep": 22676,
+      "reward": -15.642369425340467,
+      "extrinsic": -1.4901161193847656e-08,
+      "success": false,
+      "length": 165
+    },
+    {
+      "episode": 149,
+      "timestep": 22933,
+      "reward": 5.276532627222854,
+      "extrinsic": 1.0000000074505806,
+      "success": true,
+      "length": 257
+    },
+    {
+      "episode": 150,
+      "timestep": 23067,
+      "reward": 15.577882032552786,
+      "extrinsic": 2.099999986588955,
+      "success": true,
+      "length": 134
+    },
+    {
+      "episode": 151,
+      "timestep": 23160,
+      "reward": -52.37184655533432,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 93
+    },
+    {
+      "episode": 152,
+      "timestep": 23294,
+      "reward": -51.005383601127726,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 134
+    },
+    {
+      "episode": 153,
+      "timestep": 23441,
+      "reward": -47.95433446194382,
+      "extrinsic": 2.099999986588955,
+      "success": true,
+      "length": 147
+    },
+    {
+      "episode": 154,
+      "timestep": 23602,
+      "reward": -8.166531605778882,
+      "extrinsic": 0.9999999776482582,
+      "success": true,
+      "length": 161
+    },
+    {
+      "episode": 155,
+      "timestep": 23744,
+      "reward": 24.67713327790327,
+      "extrinsic": 1.6000000014901161,
+      "success": true,
+      "length": 142
+    },
+    {
+      "episode": 156,
+      "timestep": 23877,
+      "reward": 63.06285497160921,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 133
+    },
+    {
+      "episode": 157,
+      "timestep": 24023,
+      "reward": -79.60638289510946,
+      "extrinsic": -0.30000000447034836,
+      "success": false,
+      "length": 146
+    },
+    {
+      "episode": 158,
+      "timestep": 24068,
+      "reward": -34.09729813799437,
+      "extrinsic": 2.0999999940395355,
+      "success": true,
+      "length": 45
+    },
+    {
+      "episode": 159,
+      "timestep": 24166,
+      "reward": -83.08386433139007,
+      "extrinsic": 0.09999998658895493,
+      "success": false,
+      "length": 98
+    },
+    {
+      "episode": 160,
+      "timestep": 24274,
+      "reward": -33.9104003752998,
+      "extrinsic": 2.099999986588955,
+      "success": true,
+      "length": 108
+    },
+    {
+      "episode": 161,
+      "timestep": 24481,
+      "reward": -55.081366743532385,
+      "extrinsic": 0.5999999940395355,
+      "success": true,
+      "length": 207
+    },
+    {
+      "episode": 162,
+      "timestep": 24583,
+      "reward": 1.7268340370090702,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 102
+    },
+    {
+      "episode": 163,
+      "timestep": 24708,
+      "reward": -97.13111177933177,
+      "extrinsic": 0.6999999955296516,
+      "success": true,
+      "length": 125
+    },
+    {
+      "episode": 164,
+      "timestep": 24857,
+      "reward": -16.12688573568179,
+      "extrinsic": -0.30000000447034836,
+      "success": false,
+      "length": 149
+    },
+    {
+      "episode": 165,
+      "timestep": 25020,
+      "reward": -90.34582863799025,
+      "extrinsic": 0.9999999776482582,
+      "success": true,
+      "length": 163
+    },
+    {
+      "episode": 166,
+      "timestep": 25206,
+      "reward": -106.18337399500939,
+      "extrinsic": -0.30000004172325134,
+      "success": false,
+      "length": 186
+    },
+    {
+      "episode": 167,
+      "timestep": 25299,
+      "reward": 0.9305151553749473,
+      "extrinsic": 2.099999986588955,
+      "success": true,
+      "length": 93
+    },
+    {
+      "episode": 168,
+      "timestep": 25432,
+      "reward": -26.82400889781252,
+      "extrinsic": -0.30000000447034836,
+      "success": false,
+      "length": 133
+    },
+    {
+      "episode": 169,
+      "timestep": 25524,
+      "reward": -46.01081158006308,
+      "extrinsic": 1.899999976158142,
+      "success": true,
+      "length": 92
+    },
+    {
+      "episode": 170,
+      "timestep": 25585,
+      "reward": -42.99230674581949,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 61
+    },
+    {
+      "episode": 171,
+      "timestep": 25811,
+      "reward": -15.343877827855202,
+      "extrinsic": 1.9999999850988388,
+      "success": true,
+      "length": 226
+    },
+    {
+      "episode": 172,
+      "timestep": 25883,
+      "reward": 13.624182053248337,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 72
+    },
+    {
+      "episode": 173,
+      "timestep": 25952,
+      "reward": 59.262601134219416,
+      "extrinsic": 1.1000000014901161,
+      "success": true,
+      "length": 69
+    },
+    {
+      "episode": 174,
+      "timestep": 26072,
+      "reward": 30.788025401755764,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 120
+    },
+    {
+      "episode": 175,
+      "timestep": 26291,
+      "reward": -65.46459684153463,
+      "extrinsic": 0.9999999850988388,
+      "success": true,
+      "length": 219
+    },
+    {
+      "episode": 176,
+      "timestep": 26465,
+      "reward": -65.82363424212161,
+      "extrinsic": 0.9999999850988388,
+      "success": true,
+      "length": 174
+    },
+    {
+      "episode": 177,
+      "timestep": 26556,
+      "reward": -24.456952124482335,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 91
+    },
+    {
+      "episode": 178,
+      "timestep": 26624,
+      "reward": 37.297938344132575,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 68
+    },
+    {
+      "episode": 179,
+      "timestep": 26656,
+      "reward": -13.213442210613644,
+      "extrinsic": 0.0,
+      "success": false,
+      "length": 32
+    },
+    {
+      "episode": 180,
+      "timestep": 26733,
+      "reward": -0.38074351761473446,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 77
+    },
+    {
+      "episode": 181,
+      "timestep": 26783,
+      "reward": -22.56450619303231,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 50
+    },
+    {
+      "episode": 182,
+      "timestep": 26917,
+      "reward": 44.7139362765513,
+      "extrinsic": 0.09999998658895493,
+      "success": false,
+      "length": 134
+    },
+    {
+      "episode": 183,
+      "timestep": 27044,
+      "reward": -59.05660198894941,
+      "extrinsic": 1.0000000074505806,
+      "success": true,
+      "length": 127
+    },
+    {
+      "episode": 184,
+      "timestep": 27131,
+      "reward": -66.94688330327128,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 87
+    },
+    {
+      "episode": 185,
+      "timestep": 27249,
+      "reward": -42.44692943126274,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 118
+    },
+    {
+      "episode": 186,
+      "timestep": 27500,
+      "reward": -75.28136085185133,
+      "extrinsic": 0.09999998658895493,
+      "success": false,
+      "length": 251
+    },
+    {
+      "episode": 187,
+      "timestep": 27587,
+      "reward": -44.16355500526683,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 87
+    },
+    {
+      "episode": 188,
+      "timestep": 27791,
+      "reward": -69.84049396598537,
+      "extrinsic": 1.0000000074505806,
+      "success": true,
+      "length": 204
+    },
+    {
+      "episode": 189,
+      "timestep": 27886,
+      "reward": -7.4360773072625825,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 95
+    },
+    {
+      "episode": 190,
+      "timestep": 27942,
+      "reward": -18.20354946391202,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 56
+    },
+    {
+      "episode": 191,
+      "timestep": 28311,
+      "reward": 40.79871632572629,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 369
+    },
+    {
+      "episode": 192,
+      "timestep": 28386,
+      "reward": 98.56491065750697,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 75
+    },
+    {
+      "episode": 193,
+      "timestep": 28473,
+      "reward": -48.6775172437577,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 87
+    },
+    {
+      "episode": 194,
+      "timestep": 28601,
+      "reward": 17.642740027351543,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 128
+    },
+    {
+      "episode": 195,
+      "timestep": 28784,
+      "reward": -32.61664645250935,
+      "extrinsic": 1.6000000014901161,
+      "success": true,
+      "length": 183
+    },
+    {
+      "episode": 196,
+      "timestep": 28898,
+      "reward": 38.096069384702076,
+      "extrinsic": 0.6999999731779099,
+      "success": true,
+      "length": 114
+    },
+    {
+      "episode": 197,
+      "timestep": 29050,
+      "reward": -63.44709644849026,
+      "extrinsic": 0.10000000894069672,
+      "success": false,
+      "length": 152
+    },
+    {
+      "episode": 198,
+      "timestep": 29119,
+      "reward": -49.80009377650757,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 69
+    },
+    {
+      "episode": 199,
+      "timestep": 29254,
+      "reward": 106.22411796076499,
+      "extrinsic": -1.0000000149011612,
+      "success": false,
+      "length": 135
+    },
+    {
+      "episode": 200,
+      "timestep": 29394,
+      "reward": -17.605398768551016,
+      "extrinsic": 2.0999999791383743,
+      "success": true,
+      "length": 140
+    },
+    {
+      "episode": 201,
+      "timestep": 29510,
+      "reward": 49.82264561778034,
+      "extrinsic": 2.099999986588955,
+      "success": true,
+      "length": 116
+    },
+    {
+      "episode": 202,
+      "timestep": 29632,
+      "reward": -36.33836630666312,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 122
+    },
+    {
+      "episode": 203,
+      "timestep": 29891,
+      "reward": -96.69656946833585,
+      "extrinsic": 0.6000000014901161,
+      "success": true,
+      "length": 259
+    },
+    {
+      "episode": 204,
+      "timestep": 30206,
+      "reward": -77.48743038029917,
+      "extrinsic": 3.6999999806284904,
+      "success": true,
+      "length": 315
+    },
+    {
+      "episode": 205,
+      "timestep": 30240,
+      "reward": -21.2869661516173,
+      "extrinsic": 0.0,
+      "success": false,
+      "length": 34
+    },
+    {
+      "episode": 206,
+      "timestep": 30430,
+      "reward": -5.331005367093687,
+      "extrinsic": 0.6999999731779099,
+      "success": true,
+      "length": 190
+    },
+    {
+      "episode": 207,
+      "timestep": 30611,
+      "reward": -17.788608049125042,
+      "extrinsic": 1.6000000014901161,
+      "success": true,
+      "length": 181
+    },
+    {
+      "episode": 208,
+      "timestep": 30709,
+      "reward": -42.24676293362377,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 98
+    },
+    {
+      "episode": 209,
+      "timestep": 30851,
+      "reward": -74.3618181360327,
+      "extrinsic": -0.30000000447034836,
+      "success": false,
+      "length": 142
+    },
+    {
+      "episode": 210,
+      "timestep": 30909,
+      "reward": -41.10586679186441,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 58
+    },
+    {
+      "episode": 211,
+      "timestep": 31024,
+      "reward": -78.27602317743039,
+      "extrinsic": 2.0999999791383743,
+      "success": true,
+      "length": 115
+    },
+    {
+      "episode": 212,
+      "timestep": 31074,
+      "reward": -35.78625943119807,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 50
+    },
+    {
+      "episode": 213,
+      "timestep": 31204,
+      "reward": -59.423452873021986,
+      "extrinsic": 0.9999999701976776,
+      "success": true,
+      "length": 130
+    },
+    {
+      "episode": 214,
+      "timestep": 31291,
+      "reward": -34.78156577465631,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 87
+    },
+    {
+      "episode": 215,
+      "timestep": 31497,
+      "reward": -34.4412627296498,
+      "extrinsic": -0.19999999552965164,
+      "success": false,
+      "length": 206
+    },
+    {
+      "episode": 216,
+      "timestep": 31597,
+      "reward": -34.68146253706011,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 100
+    },
+    {
+      "episode": 217,
+      "timestep": 31852,
+      "reward": -43.455556801087575,
+      "extrinsic": -0.09999999403953552,
+      "success": false,
+      "length": 255
+    },
+    {
+      "episode": 218,
+      "timestep": 31896,
+      "reward": -23.309572397462635,
+      "extrinsic": 0.799999974668026,
+      "success": true,
+      "length": 44
+    },
+    {
+      "episode": 219,
+      "timestep": 32273,
+      "reward": -60.008985760821325,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 377
+    },
+    {
+      "episode": 220,
+      "timestep": 32389,
+      "reward": -73.97298543768625,
+      "extrinsic": 1.0999999791383743,
+      "success": true,
+      "length": 116
+    },
+    {
+      "episode": 221,
+      "timestep": 32619,
+      "reward": -84.41274398490715,
+      "extrinsic": 0.5,
+      "success": true,
+      "length": 230
+    },
+    {
+      "episode": 222,
+      "timestep": 32740,
+      "reward": -16.096822425478052,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 121
+    },
+    {
+      "episode": 223,
+      "timestep": 32928,
+      "reward": -96.55919784365321,
+      "extrinsic": 1.6000000014901161,
+      "success": true,
+      "length": 188
+    },
+    {
+      "episode": 224,
+      "timestep": 33142,
+      "reward": 26.969671579152187,
+      "extrinsic": 0.5999999940395355,
+      "success": true,
+      "length": 214
+    },
+    {
+      "episode": 225,
+      "timestep": 33210,
+      "reward": -27.125852577826148,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 68
+    },
+    {
+      "episode": 226,
+      "timestep": 33357,
+      "reward": -45.10516442312272,
+      "extrinsic": 0.799999974668026,
+      "success": true,
+      "length": 147
+    },
+    {
+      "episode": 227,
+      "timestep": 33560,
+      "reward": 15.015520073605241,
+      "extrinsic": 0.8999999836087227,
+      "success": true,
+      "length": 203
+    },
+    {
+      "episode": 228,
+      "timestep": 33829,
+      "reward": 27.888041929458097,
+      "extrinsic": 2.099999986588955,
+      "success": true,
+      "length": 269
+    },
+    {
+      "episode": 229,
+      "timestep": 34013,
+      "reward": -69.79761470116536,
+      "extrinsic": 2.099999986588955,
+      "success": true,
+      "length": 184
+    },
+    {
+      "episode": 230,
+      "timestep": 34078,
+      "reward": -41.75146183918678,
+      "extrinsic": -0.20000002533197403,
+      "success": false,
+      "length": 65
+    },
+    {
+      "episode": 231,
+      "timestep": 34194,
+      "reward": -66.1022958569616,
+      "extrinsic": 0.5999999716877937,
+      "success": true,
+      "length": 116
+    },
+    {
+      "episode": 232,
+      "timestep": 34382,
+      "reward": -22.713082805434706,
+      "extrinsic": 0.5999999940395355,
+      "success": true,
+      "length": 188
+    },
+    {
+      "episode": 233,
+      "timestep": 34614,
+      "reward": 4.882441618271736,
+      "extrinsic": 0.6000000238418579,
+      "success": true,
+      "length": 232
+    },
+    {
+      "episode": 234,
+      "timestep": 34749,
+      "reward": -102.0731414471292,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 135
+    },
+    {
+      "episode": 235,
+      "timestep": 35035,
+      "reward": -126.05766301785775,
+      "extrinsic": 4.099999986588955,
+      "success": true,
+      "length": 286
+    },
+    {
+      "episode": 236,
+      "timestep": 35258,
+      "reward": 12.874140444935914,
+      "extrinsic": -0.09999999403953552,
+      "success": false,
+      "length": 223
+    },
+    {
+      "episode": 237,
+      "timestep": 35432,
+      "reward": -70.85827049921852,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 174
+    },
+    {
+      "episode": 238,
+      "timestep": 35538,
+      "reward": -21.27857001647256,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 106
+    },
+    {
+      "episode": 239,
+      "timestep": 35625,
+      "reward": -24.78105801553905,
+      "extrinsic": 1.1000000014901161,
+      "success": true,
+      "length": 87
+    },
+    {
+      "episode": 240,
+      "timestep": 35737,
+      "reward": -61.77858514149262,
+      "extrinsic": -1.0000000149011612,
+      "success": false,
+      "length": 112
+    },
+    {
+      "episode": 241,
+      "timestep": 35793,
+      "reward": -33.4031536883098,
+      "extrinsic": 0.9999999776482582,
+      "success": true,
+      "length": 56
+    },
+    {
+      "episode": 242,
+      "timestep": 35915,
+      "reward": -59.80160243372468,
+      "extrinsic": -0.10000002384185791,
+      "success": false,
+      "length": 122
+    },
+    {
+      "episode": 243,
+      "timestep": 36022,
+      "reward": -18.977765564267525,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 107
+    },
+    {
+      "episode": 244,
+      "timestep": 36116,
+      "reward": -65.08143473322487,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 94
+    },
+    {
+      "episode": 245,
+      "timestep": 36257,
+      "reward": 11.040860310026254,
+      "extrinsic": 0.6999999657273293,
+      "success": true,
+      "length": 141
+    },
+    {
+      "episode": 246,
+      "timestep": 36351,
+      "reward": 23.6246644943783,
+      "extrinsic": 0.09999998658895493,
+      "success": false,
+      "length": 94
+    },
+    {
+      "episode": 247,
+      "timestep": 36512,
+      "reward": -75.35587815430947,
+      "extrinsic": -0.30000000447034836,
+      "success": false,
+      "length": 161
+    },
+    {
+      "episode": 248,
+      "timestep": 36730,
+      "reward": -63.19676792277198,
+      "extrinsic": 0.9999999850988388,
+      "success": true,
+      "length": 218
+    },
+    {
+      "episode": 249,
+      "timestep": 36836,
+      "reward": -24.080315918232333,
+      "extrinsic": -1.1000000163912773,
+      "success": false,
+      "length": 106
+    },
+    {
+      "episode": 250,
+      "timestep": 36975,
+      "reward": 3.7222998697460543,
+      "extrinsic": 0.4999999925494194,
+      "success": true,
+      "length": 139
+    },
+    {
+      "episode": 251,
+      "timestep": 37070,
+      "reward": 27.81062659195498,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 95
+    },
+    {
+      "episode": 252,
+      "timestep": 37210,
+      "reward": -41.605451319015614,
+      "extrinsic": 0.6999999955296516,
+      "success": true,
+      "length": 140
+    },
+    {
+      "episode": 253,
+      "timestep": 37371,
+      "reward": -38.443172068751366,
+      "extrinsic": 2.0999999791383743,
+      "success": true,
+      "length": 161
+    },
+    {
+      "episode": 254,
+      "timestep": 37592,
+      "reward": -109.69689130334895,
+      "extrinsic": 1.7000000029802322,
+      "success": true,
+      "length": 221
+    },
+    {
+      "episode": 255,
+      "timestep": 37677,
+      "reward": -66.46356962111491,
+      "extrinsic": 0.10000000894069672,
+      "success": false,
+      "length": 85
+    },
+    {
+      "episode": 256,
+      "timestep": 37911,
+      "reward": -29.094970568271062,
+      "extrinsic": 1.6000000014901161,
+      "success": true,
+      "length": 234
+    },
+    {
+      "episode": 257,
+      "timestep": 38028,
+      "reward": -99.11636635667054,
+      "extrinsic": 7.450580596923828e-09,
+      "success": false,
+      "length": 117
+    },
+    {
+      "episode": 258,
+      "timestep": 38386,
+      "reward": -195.5019835838327,
+      "extrinsic": 3.099999986588955,
+      "success": true,
+      "length": 358
+    },
+    {
+      "episode": 259,
+      "timestep": 38445,
+      "reward": -3.292711441636515,
+      "extrinsic": 0.9999999776482582,
+      "success": true,
+      "length": 59
+    },
+    {
+      "episode": 260,
+      "timestep": 38618,
+      "reward": -103.1039075494915,
+      "extrinsic": -0.19999999552965164,
+      "success": false,
+      "length": 173
+    },
+    {
+      "episode": 261,
+      "timestep": 38942,
+      "reward": -50.852127683234556,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 324
+    },
+    {
+      "episode": 262,
+      "timestep": 39323,
+      "reward": -171.5289816821492,
+      "extrinsic": 0.09999998658895493,
+      "success": false,
+      "length": 381
+    },
+    {
+      "episode": 263,
+      "timestep": 39705,
+      "reward": -122.2890322433087,
+      "extrinsic": 0.09999998658895493,
+      "success": false,
+      "length": 382
+    },
+    {
+      "episode": 264,
+      "timestep": 39940,
+      "reward": -100.6454517679434,
+      "extrinsic": -0.3999999761581421,
+      "success": false,
+      "length": 235
+    },
+    {
+      "episode": 265,
+      "timestep": 39946,
+      "reward": -6.389016717519828,
+      "extrinsic": 0.0,
+      "success": false,
+      "length": 6
+    },
+    {
+      "episode": 266,
+      "timestep": 39991,
+      "reward": -1.7334672711863592,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 45
+    },
+    {
+      "episode": 267,
+      "timestep": 40096,
+      "reward": -104.93692389179944,
+      "extrinsic": -0.30000001192092896,
+      "success": true,
+      "length": 105
+    },
+    {
+      "episode": 268,
+      "timestep": 40364,
+      "reward": -75.56169662027833,
+      "extrinsic": 0.8000000044703484,
+      "success": true,
+      "length": 268
+    },
+    {
+      "episode": 269,
+      "timestep": 40403,
+      "reward": -19.84929747541902,
+      "extrinsic": 1.0999999791383743,
+      "success": true,
+      "length": 39
+    },
+    {
+      "episode": 270,
+      "timestep": 40825,
+      "reward": -230.4292516420757,
+      "extrinsic": 2.099999986588955,
+      "success": true,
+      "length": 422
+    },
+    {
+      "episode": 271,
+      "timestep": 40866,
+      "reward": -31.257351812913598,
+      "extrinsic": 0.5999999940395355,
+      "success": true,
+      "length": 41
+    },
+    {
+      "episode": 272,
+      "timestep": 40964,
+      "reward": -29.737496040119687,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 98
+    },
+    {
+      "episode": 273,
+      "timestep": 41041,
+      "reward": -37.864046444078724,
+      "extrinsic": -1.0000000149011612,
+      "success": false,
+      "length": 77
+    },
+    {
+      "episode": 274,
+      "timestep": 41345,
+      "reward": -150.89310221434198,
+      "extrinsic": 0.9999999850988388,
+      "success": true,
+      "length": 304
+    },
+    {
+      "episode": 275,
+      "timestep": 41638,
+      "reward": -256.09256530424955,
+      "extrinsic": 1.9999999850988388,
+      "success": true,
+      "length": 293
+    },
+    {
+      "episode": 276,
+      "timestep": 41832,
+      "reward": -162.01481083941428,
+      "extrinsic": 1.7999999672174454,
+      "success": true,
+      "length": 194
+    },
+    {
+      "episode": 277,
+      "timestep": 41894,
+      "reward": 4.95645049559782,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 62
+    },
+    {
+      "episode": 278,
+      "timestep": 41960,
+      "reward": 4.517385317714925,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 66
+    },
+    {
+      "episode": 279,
+      "timestep": 42028,
+      "reward": -21.548561386136107,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 68
+    },
+    {
+      "episode": 280,
+      "timestep": 42065,
+      "reward": -20.285467797439964,
+      "extrinsic": -2.2351741790771484e-08,
+      "success": false,
+      "length": 37
+    },
+    {
+      "episode": 281,
+      "timestep": 42423,
+      "reward": -147.8716528211667,
+      "extrinsic": 1.8000000044703484,
+      "success": true,
+      "length": 358
+    },
+    {
+      "episode": 282,
+      "timestep": 42534,
+      "reward": -24.341192451198925,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 111
+    },
+    {
+      "episode": 283,
+      "timestep": 42752,
+      "reward": -83.23784374316988,
+      "extrinsic": 0.9000000059604645,
+      "success": true,
+      "length": 218
+    },
+    {
+      "episode": 284,
+      "timestep": 42812,
+      "reward": -36.131734163548785,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 60
+    },
+    {
+      "episode": 285,
+      "timestep": 42994,
+      "reward": -94.40185297242327,
+      "extrinsic": 1.600000023841858,
+      "success": true,
+      "length": 182
+    },
+    {
+      "episode": 286,
+      "timestep": 43109,
+      "reward": -40.626504250614914,
+      "extrinsic": 0.9999999776482582,
+      "success": true,
+      "length": 115
+    },
+    {
+      "episode": 287,
+      "timestep": 43214,
+      "reward": -88.77514899189971,
+      "extrinsic": -0.4999999776482582,
+      "success": false,
+      "length": 105
+    },
+    {
+      "episode": 288,
+      "timestep": 43446,
+      "reward": -160.521671166085,
+      "extrinsic": 3.099999986588955,
+      "success": true,
+      "length": 232
+    },
+    {
+      "episode": 289,
+      "timestep": 43558,
+      "reward": -47.53367429638139,
+      "extrinsic": 0.10000000149011612,
+      "success": true,
+      "length": 112
+    },
+    {
+      "episode": 290,
+      "timestep": 43802,
+      "reward": -145.7131449452418,
+      "extrinsic": 2.099999986588955,
+      "success": true,
+      "length": 244
+    },
+    {
+      "episode": 291,
+      "timestep": 43946,
+      "reward": -46.65557118821896,
+      "extrinsic": 0.09999998658895493,
+      "success": false,
+      "length": 144
+    },
+    {
+      "episode": 292,
+      "timestep": 44014,
+      "reward": -40.35586210581607,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 68
+    },
+    {
+      "episode": 293,
+      "timestep": 44203,
+      "reward": -101.84807977873555,
+      "extrinsic": -0.3999999761581421,
+      "success": false,
+      "length": 189
+    },
+    {
+      "episode": 294,
+      "timestep": 44312,
+      "reward": -57.63425923327114,
+      "extrinsic": 0.10000000894069672,
+      "success": false,
+      "length": 109
+    },
+    {
+      "episode": 295,
+      "timestep": 44515,
+      "reward": -110.80393578291088,
+      "extrinsic": 1.0000000074505806,
+      "success": true,
+      "length": 203
+    },
+    {
+      "episode": 296,
+      "timestep": 44691,
+      "reward": -115.0628693838858,
+      "extrinsic": 1.700000025331974,
+      "success": true,
+      "length": 176
+    },
+    {
+      "episode": 297,
+      "timestep": 44822,
+      "reward": 107.38240660017357,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 131
+    },
+    {
+      "episode": 298,
+      "timestep": 44926,
+      "reward": 1.7701654778449059,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 104
+    },
+    {
+      "episode": 299,
+      "timestep": 44978,
+      "reward": -36.13936963785083,
+      "extrinsic": 0.9999999776482582,
+      "success": true,
+      "length": 52
+    },
+    {
+      "episode": 300,
+      "timestep": 44988,
+      "reward": -6.8703823552855035,
+      "extrinsic": 0.0,
+      "success": false,
+      "length": 10
+    },
+    {
+      "episode": 301,
+      "timestep": 45081,
+      "reward": 4.457224106896751,
+      "extrinsic": 0.09999997913837433,
+      "success": false,
+      "length": 93
+    },
+    {
+      "episode": 302,
+      "timestep": 45383,
+      "reward": -200.39992058743843,
+      "extrinsic": -1.4901161193847656e-08,
+      "success": false,
+      "length": 302
+    },
+    {
+      "episode": 303,
+      "timestep": 45509,
+      "reward": -23.03524548104413,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 126
+    },
+    {
+      "episode": 304,
+      "timestep": 45660,
+      "reward": 41.20937526742202,
+      "extrinsic": -0.20000002533197403,
+      "success": false,
+      "length": 151
+    },
+    {
+      "episode": 305,
+      "timestep": 45760,
+      "reward": -32.38413013102701,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 100
+    },
+    {
+      "episode": 306,
+      "timestep": 45931,
+      "reward": -72.62935374109176,
+      "extrinsic": 2.1000000089406967,
+      "success": true,
+      "length": 171
+    },
+    {
+      "episode": 307,
+      "timestep": 46188,
+      "reward": -129.28085019996917,
+      "extrinsic": 0.09999998658895493,
+      "success": false,
+      "length": 257
+    },
+    {
+      "episode": 308,
+      "timestep": 46373,
+      "reward": 4.5976969098825835,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 185
+    },
+    {
+      "episode": 309,
+      "timestep": 46548,
+      "reward": 67.92425819053891,
+      "extrinsic": 0.09999997168779373,
+      "success": false,
+      "length": 175
+    },
+    {
+      "episode": 310,
+      "timestep": 46671,
+      "reward": -76.79355537702818,
+      "extrinsic": 0.09999998658895493,
+      "success": false,
+      "length": 123
+    },
+    {
+      "episode": 311,
+      "timestep": 46726,
+      "reward": -41.09825502276193,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 55
+    },
+    {
+      "episode": 312,
+      "timestep": 46891,
+      "reward": -85.54741629502091,
+      "extrinsic": 1.9999999850988388,
+      "success": true,
+      "length": 165
+    },
+    {
+      "episode": 313,
+      "timestep": 46989,
+      "reward": -75.23690364902556,
+      "extrinsic": 0.09999997913837433,
+      "success": false,
+      "length": 98
+    },
+    {
+      "episode": 314,
+      "timestep": 47193,
+      "reward": -69.92314001990275,
+      "extrinsic": 7.450580596923828e-09,
+      "success": false,
+      "length": 204
+    },
+    {
+      "episode": 315,
+      "timestep": 47445,
+      "reward": -104.59708803724116,
+      "extrinsic": 1.099999986588955,
+      "success": true,
+      "length": 252
+    },
+    {
+      "episode": 316,
+      "timestep": 47633,
+      "reward": -38.49730625718696,
+      "extrinsic": 2.0000000074505806,
+      "success": true,
+      "length": 188
+    },
+    {
+      "episode": 317,
+      "timestep": 47707,
+      "reward": -20.530777357028306,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 74
+    },
+    {
+      "episode": 318,
+      "timestep": 47886,
+      "reward": -35.36647049577773,
+      "extrinsic": 7.450580596923828e-09,
+      "success": false,
+      "length": 179
+    },
+    {
+      "episode": 319,
+      "timestep": 48063,
+      "reward": -114.76796441098728,
+      "extrinsic": 1.0000000074505806,
+      "success": true,
+      "length": 177
+    },
+    {
+      "episode": 320,
+      "timestep": 48174,
+      "reward": -93.92158144516324,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 111
+    },
+    {
+      "episode": 321,
+      "timestep": 48233,
+      "reward": -27.428187901820923,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 59
+    },
+    {
+      "episode": 322,
+      "timestep": 48437,
+      "reward": -89.83640824875916,
+      "extrinsic": 1.0000000074505806,
+      "success": true,
+      "length": 204
+    },
+    {
+      "episode": 323,
+      "timestep": 48637,
+      "reward": -36.24609445176675,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 200
+    },
+    {
+      "episode": 324,
+      "timestep": 48675,
+      "reward": -37.139809048450914,
+      "extrinsic": 0.09999997913837433,
+      "success": false,
+      "length": 38
+    },
+    {
+      "episode": 325,
+      "timestep": 48868,
+      "reward": -20.893364238147168,
+      "extrinsic": 1.6000000014901161,
+      "success": true,
+      "length": 193
+    },
+    {
+      "episode": 326,
+      "timestep": 48994,
+      "reward": -8.7046859692295,
+      "extrinsic": 0.0,
+      "success": false,
+      "length": 126
+    },
+    {
+      "episode": 327,
+      "timestep": 49207,
+      "reward": -45.3056195083374,
+      "extrinsic": 0.7000000029802322,
+      "success": true,
+      "length": 213
+    },
+    {
+      "episode": 328,
+      "timestep": 49308,
+      "reward": 0.0039528226392056,
+      "extrinsic": 0.09999998658895493,
+      "success": true,
+      "length": 101
+    },
+    {
+      "episode": 329,
+      "timestep": 49444,
+      "reward": -37.51079630681826,
+      "extrinsic": 0.6999999955296516,
+      "success": true,
+      "length": 136
+    },
+    {
+      "episode": 330,
+      "timestep": 49680,
+      "reward": -103.11359556054796,
+      "extrinsic": 1.600000023841858,
+      "success": true,
+      "length": 236
+    },
+    {
+      "episode": 331,
+      "timestep": 49889,
+      "reward": -100.3890947758486,
+      "extrinsic": 1.2999999523162842,
+      "success": true,
+      "length": 209
+    },
+    {
+      "episode": 332,
+      "timestep": 49999,
+      "reward": -53.93135498951469,
+      "extrinsic": -0.9000000134110451,
+      "success": false,
+      "length": 110
+    },
+    {
+      "episode": 333,
+      "timestep": 50115,
+      "reward": 0.8586328998887618,
+      "extrinsic": -0.9000000134110451,
+      "success": true,
+      "length": 116
+    }
+  ],
+  "condition": "learned_seedbump",
+  "elapsed_seconds": 240.46229338645935
+}

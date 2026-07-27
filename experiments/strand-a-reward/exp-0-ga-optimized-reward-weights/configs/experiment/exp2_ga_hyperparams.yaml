@@ -1,0 +1,50 @@
+# Experiment 2: GA Hyperparameter Sensitivity (12 configs × 5 seeds)
+experiment:
+  name: "exp2_ga_hyperparams"
+  output_dir: "/Users/ivantha/workspace/atlas-rl/exp-0-ga-optimized-reward-weights/tmp/exp2"
+  seeds: [42, 123, 456, 789, 1337]
+
+training:
+  episodes_per_eval: 50
+  eval_episodes: 80
+  max_steps_per_episode: 500
+
+# Default GA config (others vary one parameter)
+ga_defaults:
+  population_size: 12
+  elite_size: 2
+  generations: 30
+  crossover_prob: 0.7
+  mutation_prob: 0.3
+  tournament_size: 3
+  mutation_sigma: 0.1
+
+variants:
+  # Population size variants
+  pop_8:
+    population_size: 8
+  pop_12:
+    population_size: 12
+  pop_20:
+    population_size: 20
+  # Mutation rate variants
+  mut_01:
+    mutation_prob: 0.1
+  mut_03:
+    mutation_prob: 0.3
+  mut_05:
+    mutation_prob: 0.5
+  # Crossover rate variants
+  cx_05:
+    crossover_prob: 0.5
+  cx_07:
+    crossover_prob: 0.7
+  cx_09:
+    crossover_prob: 0.9
+  # Tournament size variants
+  tourn_2:
+    tournament_size: 2
+  tourn_3:
+    tournament_size: 3
+  tourn_5:
+    tournament_size: 5

@@ -1,0 +1,75 @@
+[phase0] env=craftax budget=12 seed=42 output_dir=tmp/phase0-smoke device=cuda
+[phase0] JAX_PLATFORM_NAME=cpu (JAX on CPU; PyTorch on GPU)
+
+=== [ga] starting ===
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+/mac/workspace/atlas-rl/exp-0-ga-optimized-reward-weights/src/agents/dqn_agent.py:126: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  return torch.FloatTensor(obs).to(self.device)
+Processing Craftax-Classic textures. This will take a minute but will be cached for future use.
+Textures loaded and saved to cache.
+[run] method=ga seed=42 env=craftax budget=12
+[done] ga/seed_0042  fitness=0.2915  evals=12  wall=27.9s  -> tmp/phase0-smoke/ga/seed_0042/results.json
+
+=== [random_search] starting ===
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+/mac/workspace/atlas-rl/exp-0-ga-optimized-reward-weights/src/agents/dqn_agent.py:126: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  return torch.FloatTensor(obs).to(self.device)
+Loading Craftax-Classic textures from cache.
+Textures successfully loaded from cache.
+[run] method=random_search seed=42 env=craftax budget=12
+[done] random_search/seed_0042  fitness=0.8291  evals=12  wall=25.5s  -> tmp/phase0-smoke/random_search/seed_0042/results.json
+
+=== [bayesian_opt] starting ===
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+[I 2026-04-14 03:34:01,497] A new study created in memory with name: no-name-2db02bd9-452c-4adc-ba3c-098b91532c16
+/mac/workspace/atlas-rl/exp-0-ga-optimized-reward-weights/src/agents/dqn_agent.py:126: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  return torch.FloatTensor(obs).to(self.device)
+Loading Craftax-Classic textures from cache.
+Textures successfully loaded from cache.
+[run] method=bayesian_opt seed=42 env=craftax budget=12
+[done] bayesian_opt/seed_0042  fitness=0.6539  evals=12  wall=26.9s  -> tmp/phase0-smoke/bayesian_opt/seed_0042/results.json
+
+=== [cma_es] starting ===
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+/mac/workspace/atlas-rl/exp-0-ga-optimized-reward-weights/src/agents/dqn_agent.py:126: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  return torch.FloatTensor(obs).to(self.device)
+Loading Craftax-Classic textures from cache.
+Textures successfully loaded from cache.
+[run] method=cma_es seed=42 env=craftax budget=12
+[done] cma_es/seed_0042  fitness=0.7634  evals=12  wall=25.8s  -> tmp/phase0-smoke/cma_es/seed_0042/results.json
+
+=== [extrinsic_only] starting ===
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+/mac/workspace/atlas-rl/exp-0-ga-optimized-reward-weights/src/agents/dqn_agent.py:126: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  return torch.FloatTensor(obs).to(self.device)
+Loading Craftax-Classic textures from cache.
+Textures successfully loaded from cache.
+[run] method=extrinsic_only seed=42 env=craftax budget=12
+[done] extrinsic_only/seed_0042  fitness=0.7111  evals=1  wall=6.3s  -> tmp/phase0-smoke/extrinsic_only/seed_0042/results.json
+
+=== [uniform] starting ===
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+/mac/workspace/atlas-rl/exp-0-ga-optimized-reward-weights/src/agents/dqn_agent.py:126: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  return torch.FloatTensor(obs).to(self.device)
+Loading Craftax-Classic textures from cache.
+Textures successfully loaded from cache.
+[run] method=uniform seed=42 env=craftax budget=12
+[done] uniform/seed_0042  fitness=0.2948  evals=1  wall=6.4s  -> tmp/phase0-smoke/uniform/seed_0042/results.json
+
+=== [hand_tuned] starting ===
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+/mac/workspace/atlas-rl/exp-0-ga-optimized-reward-weights/src/agents/dqn_agent.py:126: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  return torch.FloatTensor(obs).to(self.device)
+Loading Craftax-Classic textures from cache.
+Textures successfully loaded from cache.
+[run] method=hand_tuned seed=42 env=craftax budget=12
+[done] hand_tuned/seed_0042  fitness=0.2330  evals=1  wall=5.4s  -> tmp/phase0-smoke/hand_tuned/seed_0042/results.json
+
+[phase0] summary:
+  ga: 0.2915
+  random_search: 0.8291
+  bayesian_opt: 0.6539
+  cma_es: 0.7634
+  extrinsic_only: 0.7111
+  uniform: 0.2948
+  hand_tuned: 0.2330

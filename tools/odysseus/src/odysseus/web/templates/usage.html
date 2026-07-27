@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>odysseus · usage</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1><a href="/" style="color:inherit;text-decoration:none">odysseus</a> · usage</h1>
+    <div class="stats">
+      window: last <strong>{{ days }}</strong> day{% if days != 1 %}s{% endif %}
+      · {{ n_tasks_attributed }}/{{ n_tasks_total }} tasks attributed
+    </div>
+    <div class="actions">
+      <a href="/usage?days=1"><button type="button">1d</button></a>
+      <a href="/usage?days=7"><button type="button">7d</button></a>
+      <a href="/usage?days=30"><button type="button">30d</button></a>
+      <a href="/usage?days=90"><button type="button">90d</button></a>
+      <a href="/"><button type="button">back</button></a>
+    </div>
+  </header>
+
+  <section>
+    <h2>totals</h2>
+    <table class="ledger-table">
+      <thead><tr><th>metric</th><th>value</th></tr></thead>
+      <tbody>
+        <tr><td>GPU energy</td>      <td class="ledger-num">{{ '%.2f' % (grand_total.gpu_wh / 1000.0) }} kWh</td></tr>
+        <tr><td>CPU energy</td>      <td class="ledger-num">{{ '%.2f' % (grand_total.cpu_wh / 1000.0) }} kWh</td></tr>
+        <tr><td>GPU-seconds (work)</td><td class="ledger-num">{{ fmt_seconds(grand_total.gpu_seconds) }}</td></tr>
+        <tr><td>CPU-seconds (work)</td><td class="ledger-num">{{ fmt_seconds(grand_total.cpu_seconds) }}</td></tr>
+        <tr><td>tasks attributed</td><td class="ledger-num">{{ grand_total.n_tasks }}</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  {% set tables = [
+    ('by project', 'project', proj_rows),
+    ('by active campaign', 'campaign', camp_rows),
+    ('by worker', 'worker', wkr_rows)
+  ] %}
+  {% for title, label, rows in tables %}
+    <section>
+      <h2>{{ title }}</h2>
+      <table class="ledger-table">
+        <thead>
+          <tr>
+            <th>{{ label }}</th>
+            <th>wall-h</th>
+            <th>GPU kWh</th>
+            <th>CPU kWh</th>
+            <th>tasks</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for r in rows %}
+          <tr>
+            {% if label == 'campaign' %}
+              <td><a href="/?campaign={{ r.bucket }}">{{ r.bucket }}</a></td>
+            {% elif label == 'worker' %}
+              <td><a href="/workers/{{ r.bucket }}">{{ r.bucket }}</a></td>
+            {% else %}
+              <td>{{ r.bucket }}</td>
+            {% endif %}
+            <td class="ledger-num">{{ '%.1f' % r.wall_hours }}</td>
+            <td class="ledger-num">{{ '%.2f' % r.gpu_kwh }}</td>
+            <td class="ledger-num">{{ '%.2f' % (r.cpu_wh / 1000.0) }}</td>
+            <td class="ledger-num">{{ r.n_tasks_attributed }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="muted">no completed runs in window</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% endfor %}
+</body>
+</html>

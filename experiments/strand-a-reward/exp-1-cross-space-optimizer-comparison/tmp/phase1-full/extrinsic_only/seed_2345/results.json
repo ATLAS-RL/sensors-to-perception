@@ -1,0 +1,105 @@
+{
+  "method": "extrinsic_only",
+  "seed": 2345,
+  "best_chromosome": {
+    "genes": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "gene_configs": [
+      {
+        "name": "curiosity_weight",
+        "min_scaled": 0.0,
+        "max_scaled": 2.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "exploration_bonus",
+        "min_scaled": 0.0,
+        "max_scaled": 1.0,
+        "initial_mean": 0.3,
+        "initial_std": 0.15
+      },
+      {
+        "name": "skill_completion_bonus",
+        "min_scaled": 0.0,
+        "max_scaled": 5.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "death_penalty_scale",
+        "min_scaled": 0.0,
+        "max_scaled": 10.0,
+        "initial_mean": 0.5,
+        "initial_std": 0.2
+      },
+      {
+        "name": "action_entropy_weight",
+        "min_scaled": 0.0,
+        "max_scaled": 0.1,
+        "initial_mean": 0.3,
+        "initial_std": 0.15
+      }
+    ],
+    "fitness": null,
+    "scaled_weights": {
+      "curiosity_weight": 0.0,
+      "exploration_bonus": 0.0,
+      "skill_completion_bonus": 0.0,
+      "death_penalty_scale": 0.0,
+      "action_entropy_weight": 0.0
+    }
+  },
+  "best_fitness": 0.806329612686652,
+  "best_fitness_result": {
+    "success_rate": 0.975,
+    "efficiency": 0.8680256410256411,
+    "average_reward": 0.5197397345965327,
+    "episodes_completed": 80,
+    "total_steps": 13095,
+    "extra_metrics": {
+      "average_loss": 0.022949033201015885,
+      "average_td_error": 0.08988799609074093,
+      "average_episode_length": 163.6875,
+      "extrinsic": 1.5799999868497252,
+      "intrinsic": 0.0
+    }
+  },
+  "n_evaluations": 1,
+  "wall_time_s": 121.39567660301691,
+  "history": [
+    {
+      "i": 1,
+      "fitness": 0.806329612686652,
+      "success_rate": 0.975
+    }
+  ],
+  "extra": {
+    "fixed_config": "extrinsic_only"
+  },
+  "environment": "craftax",
+  "started_at": "2026-04-14T21:55:49.506440+00:00",
+  "ended_at": "2026-04-14T21:57:53.448842+00:00",
+  "hostname": "ivantha-worker-1",
+  "git_sha": "6e004b99b0275434e587f3a630b93f2069282f4f",
+  "args": {
+    "method": "extrinsic_only",
+    "seed": 2345,
+    "env": "craftax",
+    "budget": 96,
+    "training_episodes": 100,
+    "eval_episodes": 80,
+    "max_steps": 500,
+    "device": "cuda",
+    "output_dir": "tmp/phase1-full",
+    "force": false,
+    "wandb": true,
+    "wandb_project": "exp-1-cross-space-optimizer-comparison",
+    "wandb_tags": "phase1-full-n10-add,extrinsic_only,seed-2345"
+  }
+}

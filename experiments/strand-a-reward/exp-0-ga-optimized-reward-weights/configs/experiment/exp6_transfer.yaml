@@ -1,0 +1,24 @@
+# Experiment 6: Training Length Transfer (3 weights × 3 lengths × 5 seeds)
+experiment:
+  name: "exp6_transfer"
+  output_dir: "/Users/ivantha/workspace/atlas-rl/exp-0-ga-optimized-reward-weights/tmp/exp6"
+  seeds: [42, 123, 456, 789, 1337]
+
+weight_sources:
+  - name: "ga_evolved"
+    type: "from_exp1"
+  - name: "hand_tuned"
+    type: "fixed"
+  - name: "random_best"
+    type: "from_exp1"
+
+training_lengths:
+  - episodes: 25
+    label: "100k"
+  - episodes: 50
+    label: "200k"
+  - episodes: 125
+    label: "500k"
+
+evaluation:
+  episodes: 100

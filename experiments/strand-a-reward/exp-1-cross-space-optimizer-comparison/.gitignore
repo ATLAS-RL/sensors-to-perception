@@ -1,0 +1,25 @@
+tmp/
+# CHANGED FOR THE PUBLIC RELEASE. This study writes no per-seed directories.
+# Its outer-loop search records under `tmp/` are the sole basis of its row in
+# the thesis compute manifest, so the matched records ship here (analysis
+# scratch under the same prefix does not). See PROVENANCE.md for the filter.
+!tmp/
+!tmp/**/
+!tmp/**/*.json
+
+.venv/
+outputs/
+__pycache__/
+*.pyc
+*.pyo
+.env
+wandb/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+htmlcov/
+.coverage
+*.pt
+*.pth
+/tea_debug.log

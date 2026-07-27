@@ -1,0 +1,8 @@
+# Phase 1: gaze-policy comparison (fixed-center vs random vs learned)
+# n=10 seeds × 3 conditions × 50k steps
+
+name: phase1_gaze_comparison
+total_timesteps: 50000
+seeds: [42, 123, 456, 789, 1337, 2024, 3141, 4242, 5678, 9999]
+gaze_policies: [fixed_center, random, learned]
+conditions: [gaze_comparison]

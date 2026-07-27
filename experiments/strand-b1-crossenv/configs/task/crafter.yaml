@@ -1,0 +1,36 @@
+# Task-specific configuration: Crafter (Hafner 2021)
+#
+# Replaces exp-3's craftax_classic task. The cross-env trainer runs on Crafter
+# via CrafterFoveatedEnv; the env is built natively at 64x64x3 with 17 discrete
+# actions, and the trainer's `training.max_steps_per_episode` is the binding
+# episode cap (the inner Crafter `length` is set large).
+
+crafter:
+  native_size: 64          # native Crafter obs resolution (64x64x3 RGB)
+  max_episode_steps: 500   # mirrors training.max_steps_per_episode (binding cap)
+
+# Crafter's 22 achievements (also tracked by the skill-completion reward).
+achievements:
+  tracked:
+    - collect_coal
+    - collect_diamond
+    - collect_drink
+    - collect_iron
+    - collect_sapling
+    - collect_stone
+    - collect_wood
+    - defeat_skeleton
+    - defeat_zombie
+    - eat_cow
+    - eat_plant
+    - make_iron_pickaxe
+    - make_iron_sword
+    - make_stone_pickaxe
+    - make_stone_sword
+    - make_wood_pickaxe
+    - make_wood_sword
+    - place_furnace
+    - place_plant
+    - place_stone
+    - place_table
+    - wake_up

@@ -1,0 +1,45 @@
+diff --git a/scripts/prepare_campaign.py b/scripts/prepare_campaign.py
+index 50061e4..7219363 100644
+--- a/scripts/prepare_campaign.py
++++ b/scripts/prepare_campaign.py
+@@ -73,21 +73,27 @@ def _build_command_line(
+     wandb_enabled: bool,
+     extra_overrides: str,
+ ) -> str:
+-    parts = [
+-        f"cd {worker_project_dir}",
+-        (
+-            ".venv/bin/python scripts/run_one.py "
+-            f"--condition {condition} --seed {seed} "
+-            f'--output-dir "{output_dir}" '
+-            f"--total-timesteps {total_timesteps} "
+-            f"--device {device}"
+-        ),
+-    ]
++    """Produce the tasks.txt line for a single (condition, seed).
++
++    The SSH wrapper `cd`s into /home/ivantha/projects/<project>/ on the worker
++    before executing. scripts/ is a symlink to the Mac-side SMB tree; .venv/ is
++    Linux-local. So we DO NOT prepend `cd /mnt/mac/...` — that would break the
++    relative `.venv/bin/python` lookup. `worker_project_dir` is only used for
++    the output path, which must point at the SMB tree so results are visible
++    from the Mac.
++    """
++    cmd = (
++        ".venv/bin/python scripts/run_one.py "
++        f"--condition {condition} --seed {seed} "
++        f'--output-dir "{output_dir}" '
++        f"--total-timesteps {total_timesteps} "
++        f"--device {device}"
++    )
+     if wandb_enabled:
+-        parts[1] += " --wandb"
++        cmd += " --wandb"
+     if extra_overrides:
+-        parts[1] += f' --schedule-overrides "{extra_overrides}"'
+-    return " && ".join(parts)
++        cmd += f' --schedule-overrides "{extra_overrides}"'
++    return cmd
+ 
+ 
+ def main() -> int:

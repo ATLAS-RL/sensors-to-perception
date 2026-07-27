@@ -1,0 +1,250 @@
+diff --git a/src/distillation/runner.py b/src/distillation/runner.py
+index fe95bf8..7274673 100644
+--- a/src/distillation/runner.py
++++ b/src/distillation/runner.py
+@@ -43,6 +43,17 @@ class DistillationExperimentRunner:
+         self.final_eval_episodes = final_eval_episodes
+         self.distill_cfg = distill_cfg or {}
+ 
++        # WandB configuration — read from Hydra config
++        logging_cfg = getattr(cfg, "logging", None)
++        self._wandb_enabled = bool(
++            logging_cfg and getattr(logging_cfg, "use_wandb", False)
++        )
++        self._wandb_project = (
++            getattr(logging_cfg, "wandb_project", "progressive-sensory-dev-exp")
++            if logging_cfg
++            else "progressive-sensory-dev-exp"
++        )
++
+     def run_experiment(
+         self,
+         conditions: List[Tuple],
+@@ -104,6 +115,11 @@ class DistillationExperimentRunner:
+                     device=self.device,
+                     save_path=str(teacher_path),
+                     use_dummy_env=self.use_dummy_env,
++                    wandb_cfg={
++                        "project": self._wandb_project,
++                        "experiment_name": experiment_name,
++                        "enabled": self._wandb_enabled,
++                    },
+                 )
+                 elapsed = time.time() - t0
+                 logger.info("Teacher trained", seed=seed, elapsed=f"{elapsed:.0f}s")
+@@ -155,6 +171,11 @@ class DistillationExperimentRunner:
+                     checkpoint_interval=self.checkpoint_interval,
+                     checkpoint_eval_episodes=self.checkpoint_eval_episodes,
+                     final_eval_episodes=self.final_eval_episodes,
++                    wandb_cfg={
++                        "project": self._wandb_project,
++                        "experiment_name": experiment_name,
++                        "enabled": self._wandb_enabled,
++                    },
+                 )
+                 elapsed = time.time() - t0
+ 
+diff --git a/src/distillation/trainer.py b/src/distillation/trainer.py
+index c8f37d1..4290201 100644
+--- a/src/distillation/trainer.py
++++ b/src/distillation/trainer.py
+@@ -7,7 +7,7 @@ Provides:
+ """
+ 
+ import os
+-from typing import Dict, Optional
++from typing import Any, Dict, Optional
+ 
+ import numpy as np
+ from omegaconf import DictConfig, OmegaConf
+@@ -17,10 +17,18 @@ from src.agents.dqn_agent import DQNAgent, DQNConfig
+ from src.distillation.agent import DistillationConfig, DistillationDQNAgent
+ from src.environments.dual_obs_craftax_wrapper import SYMBOLIC_OBS_DIM
+ from src.rewards.composite import CompositeRewardFactory, RewardWeights
+-from src.utils.logging import MetricTracker
++from src.utils.logging import MetricTracker, finish_wandb_run, init_wandb_run
+ from src.utils.seed import set_all_seeds
+ 
+ 
++def _wandb_log(wandb_run: Optional[Any], data: Dict, step: Optional[int] = None) -> None:
++    """Log metrics to WandB if a run is active."""
++    if wandb_run is not None:
++        import wandb
++
++        wandb.log(data, step=step)
++
++
+ def _resolve_device(device: str) -> str:
+     """Resolve 'auto' device to actual device string."""
+     if device != "auto":
+@@ -131,15 +139,37 @@ def train_teacher(
+     checkpoint_interval: int = 10000,
+     checkpoint_eval_episodes: int = 30,
+     final_eval_episodes: int = 100,
++    wandb_cfg: Optional[Dict] = None,
+ ) -> Dict:
+     """
+     Train a symbolic-obs DQN teacher and save checkpoint.
+ 
+     Returns results dict (same shape as train_single_run).
++
++    Args:
++        wandb_cfg: Dict with keys {project, experiment_name, enabled} for WandB logging.
++                   If None or enabled=False, WandB is not used.
+     """
+     device = _resolve_device(device)
+     set_all_seeds(seed)
+ 
++    # WandB init
++    wandb_cfg = wandb_cfg or {}
++    wandb_run = init_wandb_run(
++        project=wandb_cfg.get("project", "progressive-sensory-dev-exp"),
++        experiment_name=wandb_cfg.get("experiment_name", "distill"),
++        method_or_condition="teacher",
++        seed=seed,
++        config={
++            "mode": "teacher",
++            "seed": seed,
++            "device": device,
++            "total_timesteps": cfg.training.total_timesteps,
++            "checkpoint_interval": checkpoint_interval,
++        },
++        enabled=wandb_cfg.get("enabled", False),
++    )
++
+     env = _make_env(cfg, seed, use_dummy_env, mode="symbolic")
+ 
+     obs_shape = env.observation_space.shape
+@@ -227,6 +257,10 @@ def train_teacher(
+                 )
+                 ckpt["timestep"] = global_step
+                 checkpoint_evals.append(ckpt)
++                _wandb_log(wandb_run, {
++                    "eval/success_rate": ckpt["success_rate"],
++                    "eval/avg_reward": ckpt["avg_reward"],
++                }, step=global_step)
+                 next_checkpoint += checkpoint_interval
+ 
+             if done:
+@@ -247,6 +281,16 @@ def train_teacher(
+             "length": episode_steps,
+         })
+ 
++        # WandB per-episode logging
++        _wandb_log(wandb_run, {
++            "train/episode_reward": float(episode_reward),
++            "train/extrinsic_reward": float(episode_extrinsic),
++            "train/success": float(episode_success),
++            "train/episode_length": episode_steps,
++            "train/epsilon": agent.epsilon,
++            "train/episode": episode,
++        }, step=global_step)
++
+     pbar.close()
+ 
+     # Final evaluation
+@@ -254,10 +298,17 @@ def train_teacher(
+         env, agent, composite_reward, max_steps_per_episode, final_eval_episodes
+     )
+ 
++    # Log final eval to WandB
++    _wandb_log(wandb_run, {
++        "final_eval/success_rate": final_result["success_rate"],
++        "final_eval/avg_reward": final_result["avg_reward"],
++    }, step=global_step)
++
+     # Save teacher checkpoint
+     agent.save(save_path)
+ 
+     env.close()
++    finish_wandb_run(wandb_run)
+ 
+     return {
+         "seed": seed,
+@@ -289,6 +340,7 @@ def train_distillation_run(
+     checkpoint_eval_episodes: int = 30,
+     final_eval_episodes: int = 100,
+     show_progress: bool = True,
++    wandb_cfg: Optional[Dict] = None,
+ ) -> Dict:
+     """
+     Train a student agent with distillation.
+@@ -301,11 +353,31 @@ def train_distillation_run(
+               "distill_q_values", "auxiliary_prediction", "progressive_withdrawal"
+         distill_cfg: Optional dict with distillation params (temperature, distill_weight,
+               aux_weight, etc.). Overrides defaults in DistillationConfig.
++        wandb_cfg: Dict with keys {project, experiment_name, enabled} for WandB logging.
++                   If None or enabled=False, WandB is not used.
+     """
+     device = _resolve_device(device)
+     set_all_seeds(seed)
+     distill_cfg = distill_cfg or {}
+ 
++    # WandB init
++    wandb_cfg = wandb_cfg or {}
++    wandb_run = init_wandb_run(
++        project=wandb_cfg.get("project", "progressive-sensory-dev-exp"),
++        experiment_name=wandb_cfg.get("experiment_name", "distill"),
++        method_or_condition=mode,
++        seed=seed,
++        config={
++            "mode": mode,
++            "seed": seed,
++            "device": device,
++            "total_timesteps": cfg.training.total_timesteps,
++            "checkpoint_interval": checkpoint_interval,
++            "distill_cfg": distill_cfg,
++        },
++        enabled=wandb_cfg.get("enabled", False),
++    )
++
+     is_baseline = mode in ("pixel_baseline", "symbolic_baseline")
+ 
+     # Environment mode
+@@ -480,6 +552,10 @@ def train_distillation_run(
+                 )
+                 ckpt["timestep"] = global_step
+                 checkpoint_evals.append(ckpt)
++                _wandb_log(wandb_run, {
++                    "eval/success_rate": ckpt["success_rate"],
++                    "eval/avg_reward": ckpt["avg_reward"],
++                }, step=global_step)
+                 next_checkpoint += checkpoint_interval
+ 
+             if done:
+@@ -500,6 +576,20 @@ def train_distillation_run(
+             "length": episode_steps,
+         })
+ 
++        # WandB per-episode logging
++        ep_log_data = {
++            "train/episode_reward": float(episode_reward),
++            "train/extrinsic_reward": float(episode_extrinsic),
++            "train/success": float(episode_success),
++            "train/episode_length": episode_steps,
++            "train/epsilon": agent.epsilon,
++            "train/episode": episode,
++        }
++        # Mode-specific metrics from the agent's last train_step
++        if not is_baseline and hasattr(agent, "_current_withdrawal_weight"):
++            ep_log_data["train/withdrawal_weight"] = agent._get_withdrawal_weight()
++        _wandb_log(wandb_run, ep_log_data, step=global_step)
++
+     pbar.close()
+ 
+     # Final evaluation
+@@ -507,7 +597,14 @@ def train_distillation_run(
+         env, agent, composite_reward, max_steps_per_episode, final_eval_episodes
+     )
+ 
++    # Log final eval to WandB
++    _wandb_log(wandb_run, {
++        "final_eval/success_rate": final_result["success_rate"],
++        "final_eval/avg_reward": final_result["avg_reward"],
++    }, step=global_step)
++
+     env.close()
++    finish_wandb_run(wandb_run)
+ 
+     return {
+         "seed": seed,

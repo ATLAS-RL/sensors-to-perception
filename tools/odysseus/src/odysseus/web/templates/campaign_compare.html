@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>odysseus — campaign compare</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1><a href="/">odysseus</a> · campaign compare</h1>
+  </header>
+
+  <form method="get" class="compare-picker">
+    <datalist id="recent-campaigns">
+      {% for c in recent_campaigns %}<option value="{{ c }}">{% endfor %}
+    </datalist>
+    <label>c1 <input name="c1" value="{{ c1 or '' }}" list="recent-campaigns" autocomplete="off" required></label>
+    <label>c2 <input name="c2" value="{{ c2 or '' }}" list="recent-campaigns" autocomplete="off" required></label>
+    <button type="submit">compare</button>
+  </form>
+
+  {% if comparison %}
+  {% set cmp = comparison %}
+
+  {% if not cmp.headline_metric %}
+  <div class="banner">
+    <strong>no headline metric configured</strong> for this project.
+    set <code>projects.&lt;project&gt;.headline_metric</code> in
+    <code>~/.odysseus/config.yaml</code> to enable per-seed comparison
+    (e.g. <code>"conditions.{condition}.score"</code>).
+    rendering rollups only.
+  </div>
+  {% endif %}
+
+  <section class="compare-side-by-side">
+    <table class="compare-table">
+      <thead><tr><th>field</th><th>{{ cmp.c1_id }}</th><th>{{ cmp.c2_id }}</th></tr></thead>
+      <tbody>
+        <tr><td>n done</td><td>{{ cmp.c1.n_done }}</td><td>{{ cmp.c2.n_done }}</td></tr>
+        <tr><td>n failed</td><td>{{ cmp.c1.n_failed }}</td><td>{{ cmp.c2.n_failed }}</td></tr>
+        <tr><td>success %</td>
+          <td>{% if cmp.c1.success_pct is not none %}{{ '%.1f' % cmp.c1.success_pct }}%{% else %}—{% endif %}</td>
+          <td>{% if cmp.c2.success_pct is not none %}{{ '%.1f' % cmp.c2.success_pct }}%{% else %}—{% endif %}</td>
+        </tr>
+        <tr><td>median runtime</td>
+          <td>{{ fmt_seconds(cmp.c1.median_runtime_s) }}</td>
+          <td>{{ fmt_seconds(cmp.c2.median_runtime_s) }}</td>
+        </tr>
+        <tr><td>GPU-hours</td>
+          <td class="ledger-num">{{ '%.1f' % cmp.c1.gpu_hours }}</td>
+          <td class="ledger-num">{{ '%.1f' % cmp.c2.gpu_hours }}</td>
+        </tr>
+        {% if cmp.headline_metric %}
+        <tr><td>{{ cmp.headline_metric }} (mean ± std)</td>
+          <td>
+            {% if cmp.c1.headline_mean is not none %}
+              {{ '%.4f' % cmp.c1.headline_mean }}{% if cmp.c1.headline_std is not none %} ± {{ '%.4f' % cmp.c1.headline_std }}{% endif %}
+              <span class="muted">(n={{ cmp.c1.headline_n }}{% if cmp.c1.headline_n_missing %}, {{ cmp.c1.headline_n_missing }} missing{% endif %})</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if cmp.c2.headline_mean is not none %}
+              {{ '%.4f' % cmp.c2.headline_mean }}{% if cmp.c2.headline_std is not none %} ± {{ '%.4f' % cmp.c2.headline_std }}{% endif %}
+              <span class="muted">(n={{ cmp.c2.headline_n }}{% if cmp.c2.headline_n_missing %}, {{ cmp.c2.headline_n_missing }} missing{% endif %})</span>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endif %}
+        {% if cmp.c1.failure_class_breakdown or cmp.c2.failure_class_breakdown %}
+        <tr><td>failure classes</td>
+          <td>
+            {% for k, v in cmp.c1.failure_class_breakdown.items() %}
+              <span class="fclass fclass-{{ k }}">{{ k }}×{{ v }}</span>
+            {% endfor %}
+            {% if not cmp.c1.failure_class_breakdown %}—{% endif %}
+          </td>
+          <td>
+            {% for k, v in cmp.c2.failure_class_breakdown.items() %}
+              <span class="fclass fclass-{{ k }}">{{ k }}×{{ v }}</span>
+            {% endfor %}
+            {% if not cmp.c2.failure_class_breakdown %}—{% endif %}
+          </td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </section>
+
+  {% if cmp.headline_metric %}
+  <section class="compare-paired">
+    <h2>paired Δ (c1 − c2) by seed</h2>
+    {% if not cmp.paired %}
+      <p class="muted">no seeds with extractable metric on both sides</p>
+    {% else %}
+    {% set sign_class = 'compare-good' if (cmp.paired.mean_delta > 0) == cmp.higher_is_better else 'compare-bad' %}
+    <table class="compare-table">
+      <thead><tr>
+        <th>n pairs</th><th>c1 mean</th><th>c2 mean</th><th>Δ (mean)</th><th>std Δ</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td>{{ cmp.paired.n_pairs }}</td>
+          <td>{{ '%.4f' % cmp.paired.c1_mean }}</td>
+          <td>{{ '%.4f' % cmp.paired.c2_mean }}</td>
+          <td class="{{ sign_class }}">{{ '%+.4f' % cmp.paired.mean_delta }}</td>
+          <td>{% if cmp.paired.std_delta is not none %}{{ '%.4f' % cmp.paired.std_delta }}{% else %}—{% endif %}</td>
+        </tr>
+      </tbody>
+    </table>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% else %}
+  <p class="muted">enter two campaign ids above to compare.</p>
+  {% endif %}
+
+</body>
+</html>
