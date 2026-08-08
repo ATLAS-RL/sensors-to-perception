@@ -2,26 +2,34 @@
 
 Reproduction code for the paper *Paired-Offset Reevaluation: Compute-Efficient Winner's-Curse Correction for Reinforcement-Learning and Tabular Hyperparameter Search* (under review).
 
-This repository contains the vendored DDQN trainer, the GA-winning reward-weight chromosome from the headline cell, the analysis scripts, the cached per-cell catalogue data, and a single-seed retrain script that reproduces the headline Delta_paired figure.
+This directory contains the vendored DDQN trainer, a GA-winning reward-weight chromosome, the
+analysis scripts, cached per-cell catalogue data, and a single-seed candidate-reconstruction smoke
+test.
 
 ## Thesis release context
 
 This directory is the standalone `paired-offset-reevaluation` paper package embedded at
 `experiments/thread-t-reeval/` in the public thesis release. Its 48-cell paper catalogue and
-headline retrain are preserved unchanged in purpose. The thesis uses a frozen twelve-entry
+catalogue analyses are preserved unchanged in purpose. The thesis uses a frozen twelve-entry
 descriptive slice: five selection families across six realised design spaces, backed by 98
 candidate-level rows. The registered four-space/four-family H14 gate was not evaluable as
 registered, so the thesis treats the catalogue as post-selection reassessment evidence rather than
 as a causal selection-bias correction.
 
-## Quick start: verify the headline result
+## Quick start: exercise candidate reconstruction
 
 ```bash
 pip install -e .
 python scripts/quick_test.py
 ```
 
-Re-trains a fresh DDQN agent with the GA-winner reward weights (loaded from `data/ga_winner_5d_reward.json`) on Craftax-Classic at one fresh seed (`--seed 7` by default, a representative in-range draw), then prints `Delta_paired = search_phase_fitness - reeval_fitness`. The paper's headline is `+9.0 pp at n=15` with 95% CI `[+6.0, +12.2] pp` (raw values `+0.0899 [+0.0604, +0.1223]`); a single retrain produces one observation from that distribution. A fixed seed identifies the intended stochastic initialisation, but CUDA training is not bitwise deterministic: repeating the same seed is another run and can produce a different score. Across seeds the selected winner is also fragile under retraining: individual results vary widely and a substantial fraction collapse to a larger gap, so the headline is the `n=15` mean rather than any single draw. The cached smoke check below reproduces the headline figure deterministically without retraining. Runtime: roughly 10 minutes on a consumer GPU (e.g. RTX 3090) at the default 50k-timestep audit-matched budget (100 episodes capped at 500 steps, the per-candidate budget the audit corrects).
+The script reconstructs the bundled chromosome and trains it on Craftax-Classic at fresh seed 7
+by default. Its source score came from a seed-42, 100k-step run, while the default fresh run uses
+50k steps. The printed `Delta_paired` is therefore an illustrative unmatched-budget integration
+check, not a draw from the canonical paired-offset cell. A fixed seed labels the intended
+initialisation but does not make CUDA training bitwise reproducible. Runtime is roughly 10 minutes
+on a consumer GPU at the default fresh-run budget. Use the cached check below to verify the actual
+catalogue headline without retraining.
 
 For a faster smoke check that does not retrain:
 
@@ -45,7 +53,8 @@ experiments/thread-t-reeval/
 ├── figures/                    # 29 cached per-cell catalogue CSVs
 ├── configs/                    # Agent / reward / task YAMLs (default training settings)
 ├── data/
-│   └── ga_winner_5d_reward.json  # Top-1 GA chromosome (headline 5-D reward x GA cell)
+│   ├── ga_winner_5d_reward.json  # Legacy 100k source record for the smoke test
+│   └── real_xgboost/             # 240 sanitized two-offset catalogue records
 ├── docs/
 │   └── REPRODUCING.md          # Script -> figure/table provenance map
 ├── pyproject.toml              # Dependencies
@@ -65,13 +74,14 @@ Dependencies pull in PyTorch, JAX, Craftax, Gymnasium, and OpenCV (training stac
 
 ## Reproduction tiers
 
-### Tier 1: verify the headline retrain (single seed, ~10 min on consumer GPU)
+### Tier 1: run the illustrative retrain (single seed, ~10 min on consumer GPU)
 
 ```bash
 python scripts/quick_test.py
 ```
 
-This is the canonical reproduction the paper points reviewers at. See "Quick start" above.
+This checks that the bundled record can be reconstructed and freshly trained. It does not
+reproduce the canonical n=15 catalogue estimate; see "Quick start" above.
 
 ### Tier 2: re-run downstream analyses from cached per-cell data (minutes, no GPU)
 
@@ -106,11 +116,16 @@ python scripts/cross_substrate_cis.py     # Crafter / Procgen / MinAtar CIs
 ```
 
 The complete one-click retraining environment is not bundled, but the retained JSON inputs used by
-these aggregation scripts are. Remove `$ATLAS_COMPAT_ROOT` after use.
+these aggregation scripts are. The sanitized real-XGBoost anchor metrics live under
+`data/real_xgboost/`. Both scripts validate every expected cell and sample count before atomically
+replacing a cached CSV; `--check` verifies the committed output without writing. Remove
+`$ATLAS_COMPAT_ROOT` after use.
 
 ### Tier 4: re-run a different cell on a consumer GPU (~10 min per cell)
 
-`scripts/quick_test.py` is hardcoded to the headline 5-D reward x GA cell. To retrain a different chromosome, replace `data/ga_winner_5d_reward.json` with the corresponding GA-winner JSON from `runs/...` of the upstream experiment repository, or pass a different chromosome JSON as an argument (left as an extension; see the script's `main()` for the loading point).
+Pass a compatible winner record with `--chromosome-json path/to/winner.json`. The file must contain
+`best_chromosome` and `best_fitness`; interpret the resulting difference only after checking that
+record's source budget against the requested fresh-run budget.
 
 ## Data
 
@@ -118,7 +133,15 @@ these aggregation scripts are. Remove `$ATLAS_COMPAT_ROOT` after use.
 
 Per-cell stratified-paired bootstrap 95% CIs (the canonical per-cell gap source) live in `figures/exp6_wc_gap_cis.csv`, keyed on `(phase, method)`.
 
-`data/ga_winner_5d_reward.json` carries the top-1 GA chromosome from the headline cell: 5 normalized genes plus the per-gene scaling configs, the search-phase fitness (0.8426), and the GA's evolution history.
+`data/ga_winner_5d_reward.json` carries the top-1 chromosome from a legacy seed-42, 100k-step
+5-D reward-weight GA run: five normalized genes, per-gene scaling configs, the search-phase
+fitness (0.8426), and the GA's evolution history. It is the illustrative trainer input, not the
+source record for the canonical n=15 catalogue cell.
+
+`data/real_xgboost/` carries the 240 metrics-only reevaluation records needed to reconstruct the
+twelve real-XGBoost anchor cells. Hostnames, timestamps, and wall-clock metadata were removed from
+the paper workspace records for anonymous release; fitness values, samples, offsets, seeds, and gap
+arithmetic are unchanged.
 
 ## Citation
 

@@ -1,29 +1,29 @@
-"""Quick reproduction test: re-train the headline GA-winner reward weights and report Delta_paired.
+"""Illustrative candidate-reconstruction smoke test for the bundled GA winner.
 
-The 5-D reward weights x GA cell is the headline result of the paper. The GA's
-selected top-1 chromosome (search-phase fitness 0.8426) is bundled in
+The GA's selected top-1 chromosome (search-phase fitness 0.8426) is bundled in
 ``data/ga_winner_5d_reward.json``. This script:
 
   1. Loads the chromosome
   2. Trains a fresh DDQN agent with the chromosome's reward weights at one
-     fresh seed (the "single seed" in the paper's claim)
+     fresh seed
   3. Evaluates the trained agent on a fresh batch of episodes
   4. Reports Delta_paired = search_phase_fitness - reeval_fitness
 
-Expected behaviour: a single-seed Delta_paired in the range [+5, +13] pp.
-The paper's headline 95% CI is [+6.04, +12.23] pp at n=15 (Section 3,
-Table 1, row "phase1_reward_5d / ga"); a single run produces one draw from
-that distribution.
+The bundled source estimate came from a seed-42, 100k-step run. The default
+fresh run uses seed 7 and 50k steps, so the printed difference is an
+unmatched-budget reconstruction check. It is not one observation from the
+paper's canonical n=15 paired-offset cell.
 
 Runtime: roughly 10 minutes on a consumer GPU (e.g. RTX 3090) at the default
-audit-matched budget (50k timesteps, i.e. 100 episodes capped at 500 steps,
-scored over 80 evaluation episodes; the same per-candidate budget the audit
-corrects). CPU-only execution will be substantially slower; we recommend a GPU.
+50k-timestep fresh-run budget (100 episodes capped at 500 steps, scored over
+80 evaluation episodes). CPU-only execution will be substantially slower; we
+recommend a GPU.
 
 Usage:
     python scripts/quick_test.py                  # auto-detect device
     python scripts/quick_test.py --device cpu     # force CPU
     python scripts/quick_test.py --seed 7         # different fresh seed
+    python scripts/quick_test.py --chromosome-json data/ga_winner_5d_reward.json
     python scripts/quick_test.py --training-timesteps 20000  # even shorter smoke
 """
 
@@ -45,14 +45,19 @@ from exp0.environments.craftax_wrapper import make_craftax_env
 from exp0.ga.chromosome import RewardWeightChromosome
 from exp0.training.trainer import evaluate_chromosome
 
-
-GA_WINNER = REPO_ROOT / "data" / "ga_winner_5d_reward.json"
+DEFAULT_CHROMOSOME = REPO_ROOT / "data" / "ga_winner_5d_reward.json"
 CONFIGS = REPO_ROOT / "configs"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 2)[0])
     parser.add_argument("--device", default="auto", help="cuda | cpu | mps | auto")
+    parser.add_argument(
+        "--chromosome-json",
+        type=Path,
+        default=DEFAULT_CHROMOSOME,
+        help="winner record containing best_chromosome and best_fitness",
+    )
     parser.add_argument(
         "--seed",
         type=int,
@@ -64,7 +69,7 @@ def main() -> int:
         "--training-timesteps",
         type=int,
         default=50000,
-        help="training budget (audit used ~50k: 100 episodes capped at 500 steps)",
+        help="fresh-run training budget (default 50k; bundled source estimate used 100k)",
     )
     parser.add_argument("--eval-episodes", type=int, default=80)
     args = parser.parse_args()
@@ -94,11 +99,13 @@ def main() -> int:
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
-    with GA_WINNER.open() as f:
+    chromosome_path = args.chromosome_json.expanduser().resolve()
+    with chromosome_path.open() as f:
         winner_data = json.load(f)
     chromosome = RewardWeightChromosome.from_dict(winner_data["best_chromosome"])
     search_fitness = float(winner_data["best_fitness"])
-    log.info("Loaded GA winner: search-phase fitness = %.4f", search_fitness)
+    log.info("Loaded winner record from %s", chromosome_path)
+    log.info("Search-phase fitness = %.4f", search_fitness)
     log.info("Reward weights: %s", chromosome.get_scaled_weights())
 
     agent_config = yaml.safe_load((CONFIGS / "agent_dqn.yaml").read_text())
@@ -117,7 +124,9 @@ def main() -> int:
         args.training_timesteps,
         args.seed,
     )
-    log.info("This takes roughly 10 minutes on a consumer GPU at the default 50k-timestep budget.")
+    log.info(
+        "This takes roughly 10 minutes on a consumer GPU at the default 50k-timestep budget."
+    )
 
     result = evaluate_chromosome(
         chromosome=chromosome,
@@ -136,14 +145,25 @@ def main() -> int:
 
     print()
     print("=" * 70)
-    print("Headline cell: 5-D reward weights x GA")
+    print("Illustrative reconstruction: 5-D reward weights x GA")
     print("=" * 70)
     print(f"  Search-phase fitness:  {search_fitness:.4f}")
     print(f"  Reeval fitness:        {reeval_fitness:.4f}  (single seed = {args.seed})")
     print(f"  Delta_paired:          {delta_pp:+.2f} pp")
     print()
-    print("Paper headline (n=15):   +8.99 pp, 95% CI [+6.04, +12.23] pp")
-    print("This single-seed draw is one observation from that distribution.")
+    print("Reference catalogue cell: +8.99 pp, 95% CI [+6.04, +12.23] pp at n=15")
+    if chromosome_path == DEFAULT_CHROMOSOME.resolve():
+        print(
+            "Source/fresh budgets:      100k / "
+            f"{args.training_timesteps / 1000:g}k steps"
+        )
+        print(
+            "Interpretation:             unmatched-budget reconstruction smoke, not catalogue draw"
+        )
+    else:
+        print(
+            "Interpretation:             verify the custom record's source budget before comparison"
+        )
     print("=" * 70)
 
     env.close()

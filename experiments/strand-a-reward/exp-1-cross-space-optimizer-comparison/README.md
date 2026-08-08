@@ -133,7 +133,7 @@ existing files, so restarts are safe.
 fitness = 0.4 * success_rate + 0.3 * efficiency + 0.3 * normalized_reward
 ```
 
-Shared across Strands A, B.1, B.2, B.4, and C for comparability.
+This is the objective used for both design-space searches in this study.
 
 ## Provenance
 

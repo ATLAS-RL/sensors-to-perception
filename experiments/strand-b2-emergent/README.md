@@ -28,13 +28,16 @@ task-optimal rather than a neuroscience-inspired design choice.
 At Phase 1, the unmodified `pixel_baseline` reaches **68.0%** and beats **every** masked condition
 by at least **20 pp**.
 
-The Phase 2 β-sweep is monotone worse than pixel across six orders of magnitude,
-β ∈ {0, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2}. Phase 3's winner's-curse reevaluation on the top-3 β values
-confirms that **no β recovers the pixel baseline**.
+The Phase 2 β-sweep is monotone worse than pixel across all six tested settings: five non-zero
+values spanning four orders of magnitude, β ∈ {1e-6, 1e-5, 1e-4, 1e-3, 1e-2}, plus β=0. Phase 3's
+winner's-curse reevaluation on the top-3 β values confirms that **no tested β recovers the pixel
+baseline**.
 
-Emergent soft-mask foveation does not reproduce Strand B.1's prescribed-fovea gain. Read alongside
-B.1, the pair forms the thesis's prescription-versus-learnability dissociation: the hand-specified
-geometry produced a small (unconfirmed) positive, while the learned mask produced a large negative.
+Emergent soft-mask foveation does not reproduce Strand B.1's prescribed-fovea point advantage.
+Read alongside B.1, the pair motivates a prescription-versus-learnability hypothesis: the
+hand-specified geometry produced a small unconfirmed positive in its study, while the learned mask
+produced a large negative here. The studies are not matched, so they do not attribute that
+difference to prescription itself.
 
 The learned soft mask is also the most expensive transform tested in the programme — roughly 1.5×
 to 2× the pixel baseline's cost. A *fixed* mask of the same shape costs about a sixth, so it is
@@ -83,13 +86,11 @@ uv run python scripts/run_one.py condition=<cond> seed=<N>
 uv run python scripts/analyze_phase{1,2}.py
 ```
 
-## Fitness
+## Outcome metric
 
-```
-fitness = 0.4 * success_rate + 0.3 * efficiency + 0.3 * normalized_reward
-```
-
-Shared across Strands A, B.1, B.2, B.4, and C for comparability.
+Phase comparisons and the Phase-3 top-three selection use `eval_success_rate`. Average reward and
+mask diagnostics are secondary outcomes; this study does not use the A/C composite fitness for
+selection or for its headline comparisons.
 
 ## Provenance
 

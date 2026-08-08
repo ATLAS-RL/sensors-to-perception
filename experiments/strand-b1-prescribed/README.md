@@ -62,8 +62,9 @@ data impact.
 
 Phase-2 BO-TPE's *apparent* top-ranked configuration — `fovea_radius=13.53`, `base_blur=0.946`,
 `peripheral_blur=5.63`, `gaze_loss_weight=1.1e-3` — **dropped 14 pp under reevaluation and is not
-the winner.** Trial 9 is. Any port of this geometry must use the trial-9 values; using the apparent
-#1 reproduces the winner's curse rather than the result.
+the canonical configuration.** Trial 9 led the fixed reevaluation ensemble and is the configuration
+carried into later analyses. Any port of this geometry must use the trial-9 values; using the
+apparent #1 reproduces the winner's curse rather than the reported configuration.
 
 ## Superseded results — do not reuse
 
@@ -96,8 +97,8 @@ Phase-by-phase execution and exit criteria are in [`PLAN.md`](PLAN.md).
 fitness = 0.4 * success_rate + 0.3 * efficiency + 0.3 * normalized_reward
 ```
 
-Shared across Strands A, B.1, B.2, B.4, and C for comparability. See F7 above for the one place
-this was not the objective actually optimised.
+This is the current canonical implementation. The executed Phase-2 BO-TPE search instead used the
+F7 variant documented above; its fresh-run conclusions are success-rate contrasts.
 
 ## Provenance
 

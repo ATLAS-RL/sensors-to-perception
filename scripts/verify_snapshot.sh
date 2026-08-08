@@ -30,7 +30,7 @@ SUBTREES=(
   "exp-2-progressive-sensory-development|710b8bf|experiments/strand-b3-sensory"
   "exp-6-cortical-frequency-scaffolding|c6e55b7|experiments/strand-b4-cfs"
   "exp-5-reward-sensory-coevolution|d9afe6c|experiments/strand-c-coevo"
-  "paired-offset-reevaluation|e865778|experiments/thread-t-reeval"
+  "paired-offset-reevaluation|3fca821|experiments/thread-t-reeval"
   "atlas-commons|8d46079|common"
   "odysseus|0c3df22|tools/odysseus"
 )
@@ -46,31 +46,47 @@ EXPECTED_REMOVED=( "CLAUDE.md" "AGENTS.md" )
 # makes later edits to the declared patch set fail until reviewed here.
 # Each entry is "<release subtree>|<relative path>|<sha256>".
 EXPECTED_MODIFIED_PATHS=(
-  "experiments/strand-a-reward/exp-0-ga-optimized-reward-weights|README.md|f1d7d6eb5b0dae3203f6d405e038e0863b08e03869180defe4f397013eef1f17"
+  "experiments/strand-a-reward/exp-0-ga-optimized-reward-weights|README.md|37a4cf18ad0b7c519ee40c2a8e8fe517af87bbf515bb063d9643bacd1db76020"
   "experiments/strand-a-reward/exp-0-ga-optimized-reward-weights|pyproject.toml|b6b04024fab09cb1930449cc420e214c040c0dee529f623bf52e81d90d4808b6"
   "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison|.gitignore|72b8ba1f027eaade74a8c6a029f3f1fec9df444663feac45a933c8e232a580f8"
-  "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison|README.md|a31ed723cdd5ee5a4f79de9949477131d62a0608bd296921fe860cc2f6098eff"
+  "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison|README.md|6962a48ea3b197e737c2662f34d95fdbf7be9d8c622438e768bdbe6c98c32506"
   "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison|pyproject.toml|9439a7580807a26068a51824baa7acc5edbec3562389733532c717787539fdb9"
   "experiments/strand-b1-prescribed|.gitignore|7b33b4247a40b3f4bae84de29fe4439a4f1d390159c410ad36130fec533bc503"
-  "experiments/strand-b1-prescribed|README.md|d9510c3e645cef687c461112b9a3a0c3d609ae74edc8b7bde6a57bd7f5ce2ca1"
+  "experiments/strand-b1-prescribed|README.md|4a6eef0b77271e267f91510e294a1c7f601f1aef7b2d082353f95f7c3ab82f66"
   "experiments/strand-b1-prescribed|pyproject.toml|a23f15d4f4504c65ce520a69f3f5d22ced84bfbb978d9c55231dfb688381723e"
   "experiments/strand-b1-crossenv|README.md|700578059c5391984d82c47fc68ee6473f53d34e8d2f833b6e935290985b6c30"
   "experiments/strand-b1-crossenv|pyproject.toml|e4bbeedc9ed8915f4b32d5321565a9a580068bb26e918b06ca978af666035936"
   "experiments/strand-b2-emergent|.gitignore|5a3811677230862095884d7e71654f0dc1d99c843b244c9c8b4069a2af6241d4"
-  "experiments/strand-b2-emergent|README.md|0b3cd1367d515ffa79ecaf5835655880eaba776855d623806b928e1f0cc8ab17"
+  "experiments/strand-b2-emergent|README.md|6449a4c4f0e4c94c3610efe472833c77239d15980bc21c60e30426299d1a0cb8"
   "experiments/strand-b2-emergent|pyproject.toml|3b99516a5813dddc542f7f474dead5c487a83e2e86007758d4ef7b7f52e93d05"
   "experiments/strand-b3-sensory|README.md|57af8516b7680f24ffef1650a88f2643d1c2efa1a4985d8c4a923d8df97a77c7"
   "experiments/strand-b3-sensory|pyproject.toml|675db578841c6a1121792b9f94fdec694b48ca55a66a66597110abc0da50f5b8"
-  "experiments/strand-b4-cfs|README.md|17723af357dad771d2bc8e16720119938d6106156c795f67775cac4772aa3c10"
+  "experiments/strand-b4-cfs|README.md|5f42eaa8f4412c30649dc92c320f0c8bdb5b1e5f47e3b85ea6597e8eb7258e44"
   "experiments/strand-b4-cfs|pyproject.toml|364cb4e39487ad490bde923a2b7b9ed4bd426c5bc4273f5c675a3ac273cafa87"
   "experiments/strand-c-coevo|.gitignore|b13dc3a7c5b949afa6dc2c4bcdd0f894f1a5bdd109bfb2ea9b6217ae33c4ace5"
-  "experiments/strand-c-coevo|README.md|953892bc7fe5def5123c7732e6d5606f86d44b1430db9669f1d6c80a062ca077"
+  "experiments/strand-c-coevo|README.md|7c0f44e4e0668b4bdf2597f347ec5751bc340d4786da73485f3306f37bd79d0c"
   "experiments/strand-c-coevo|pyproject.toml|9572bc21960e1e0739ab1ef8a5ee92878753a886151f2deebafc2454fa9e6173"
-  "experiments/thread-t-reeval|README.md|d2b0ce2fae0bfeac2c3a9be668aedb02012fb06ae61d74e348a04941418f7d52"
+  "experiments/thread-t-reeval|README.md|7b137bf7c81bc5860337604a2e98a7805dbbf190c753f14f5eb46efd9bc2d81c"
+  "experiments/strand-a-reward/exp-0-ga-optimized-reward-weights|uv.lock|c985831d538c3c88860f4031d15b8d853c8a1b7ee7b3cab00b5219f6eb0df0d4"
+  "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison|uv.lock|e6bc2c5bf0dcfb293e810eee37e1dd4721baca88cdce233f2b65b62b4dd41f27"
+  "experiments/strand-b1-prescribed|uv.lock|e1f51e43378bcc94a556f7213daa22f32ba61f580a82c6f7ac92c9bc9d3d7ac1"
+  "experiments/strand-b1-crossenv|uv.lock|6c22cf849ab45797283d6f760955b656be8d2b588e22339434233158694ab29e"
+  "experiments/strand-b2-emergent|uv.lock|d36c7c1aa0027e6256229cda46c3bc05847772dafb7df54c0edd6d9e05ca14b7"
+  "experiments/strand-b3-sensory|uv.lock|50399b311a2891709388f3684ea7531dd0b3b2307aa05fec287997a546e46c54"
+  "experiments/strand-c-coevo|uv.lock|a53dfdaf8b6b58704dbc882ba87a4a05ba3687893fcb9d5bccbcb66057b011a4"
+  "experiments/strand-b3-sensory|runs/2026-04-14_00-50_plan3-a1-aux-prediction/aggregate_plan3_a1.json|c3818cb149d4a723f4678c3b56e8e911064fcf1a839fc7fc0ce8d55948d8c858"
+  "experiments/strand-b3-sensory|runs/2026-04-14_22-15_plan3-a1-n10-confirm/aggregate_plan3_a1.json|4b0ced520f5ff6bde3a339655b4d2d5b51c5696ef0f054d64522da67adbdb3ab"
+  "experiments/strand-b3-sensory|runs/2026-04-15_08-55_plan3-a1-n15-extend/aggregate_plan3_a1.json|acc05c6f4bc40537b7b15f1cd0a2fcc442a57325557133a29d8b423c22fad4ff"
+  "experiments/strand-b3-sensory|runs/2026-04-15_16-55_plan4-a1/aggregate_plan4_a1.json|3532031d30134083216951efb08f3c2f38a40155e628f5fbedf0b9c4a023f2a9"
 )
 
-# Recovered payload, declared per subtree so the allowance cannot leak to a
-# subtree that has no business carrying it. Each entry is
+# Exact release-added files are approved by path and digest, like modified files.
+EXPECTED_ADDED_FILE_PATHS=(
+  "experiments/strand-b4-cfs|uv.lock|29314c25d4a1433e481a32d8402398ab7b2b47c4a8c284c391b546762c1249ae"
+)
+
+# Recovered payload directories, declared per subtree so the allowance cannot
+# leak to a subtree that has no business carrying it. Each entry is
 # "<release path>|<extended-regex matching the subtree-relative path>".
 # These exist because the source repositories left this data untracked; see
 # PROVENANCE.md "Recovered payload" for what each one is and why it ships.
@@ -99,6 +115,16 @@ is_expected() {  # $1 = subtree-relative path, $2 = diff kind, $3 = release path
         fi
       done ;;
     added)
+      for entry in "${EXPECTED_ADDED_FILE_PATHS[@]}"; do
+        pfx="${entry%%|*}"
+        declared_rel="${entry#*|}"; declared_rel="${declared_rel%%|*}"
+        declared_sha="${entry##*|}"
+        if [[ "$subtree" == "$pfx" && "$rel" == "$declared_rel" ]]; then
+          actual_sha="$(shasum -a 256 "$REL_ROOT/$subtree/$rel" | awk '{print $1}')"
+          [[ "$actual_sha" == "$declared_sha" ]] && return 0
+          return 1
+        fi
+      done
       for entry in "${EXPECTED_ADDED_PATHS[@]}"; do
         pfx="${entry%%|*}"; re="${entry##*|}"
         [[ "$subtree" == "$pfx" && "$rel" =~ $re ]] && return 0
@@ -216,8 +242,8 @@ CHECKS = [
      "b4582fd5c674a20408092a09ed8e85ab50a68eac803b3f76622ab14d35d636bd"),
     ("exp-1-cross-space-optimizer-comparison",
      "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison",
-     "tmp", 254,
-     "6c09766657dc96e4d7347f44737e562acd8e98051f4655ec9727172cb2373978"),
+     "tmp", 1699,
+     "76571931a33e1ab9e3f6933c1f607666043f130ef8a65c1e52408679f6d993c0"),
     ("exp-5-reward-sensory-coevolution", "experiments/strand-c-coevo",
      "tmp", 543,
      "df8e0ed1dfa13eb2545a94182807fd873b4db8d0964ed15506484757c64c4830"),

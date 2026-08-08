@@ -13,7 +13,7 @@ This document maps every script in `scripts/` to the paper artefact it produces.
 
 | Script | Reads | Writes | Used in |
 |---|---|---|---|
-| `bootstrap_gap_cis.py` | upstream (exp-1, exp-3, exp-4, exp-5, exp-6) | `exp6_wc_gap_cis.csv` | Table 1, Figure 1 |
+| `bootstrap_gap_cis.py` | upstream (exp-1, exp-3, exp-4, exp-6) + packaged real-XGBoost metrics | `exp6_wc_gap_cis.csv` | Table 1, Figure 1 |
 | `bootstrap_c_family_cis.py` | cached `exp6_wc_snr.csv` + `exp6_wc_gap_cis.csv` (via `predictive_model.load_data`) | `exp6_wc_c_family_bootstrap_cis.csv` | Table 3 (selection-pressure CIs) |
 | `aggregate_rbv2_xgboost.py` | upstream `rbv2_xgboost` surrogate | `exp6_wc_rbv2_xgboost_cells.csv` | Appendix sigma-sweep / surrogate calibration (instance 16); NOT the Table 1 YAHPO rows, which come from `bootstrap_gap_cis.py` (`phase = yahpo_lcbench_8d`) |
 | `run_rbv2_xgboost_cell.py` | YAHPO surrogate | per-seed JSONs | Generates upstream YAHPO data |
@@ -72,7 +72,17 @@ This document maps every script in `scripts/` to the paper artefact it produces.
 
 ## Quick verification
 
-`scripts/quick_test.py` re-trains a fresh DDQN agent with the GA-winner reward weights from `data/ga_winner_5d_reward.json` on Craftax-Classic at one fresh seed (default `--seed 2026`), then prints `Delta_paired = search_phase_fitness - reeval_fitness`. Runtime roughly 10 minutes on a consumer GPU at the default 50k-timestep audit-matched budget. The paper headline at `n=15` is `+8.99 pp` with 95% CI `[+6.04, +12.23] pp`; one retrain is one observation from that distribution.
+`scripts/quick_test.py` re-trains a fresh DDQN agent with the GA-winner reward weights from
+`data/ga_winner_5d_reward.json` on Craftax-Classic at one fresh seed (default `--seed 7`), then
+prints `Delta_paired = search_phase_fitness - reeval_fitness`. The bundled source score used 100k
+steps and the fresh run defaults to 50k, so this is an unmatched-budget candidate-reconstruction
+smoke test, not one observation from the canonical n=15 paired-offset cell. Pass another compatible
+record with `--chromosome-json`.
+
+The two catalogue aggregation scripts enforce the complete expected cell set and sample counts
+before replacing their output. Use `--check` to compare regenerated content with the committed CSV
+without writing; a missing upstream directory or partial result set exits non-zero and leaves the
+cached artefact untouched.
 
 For a millisecond bundle-integrity check (no torch/JAX install needed), read the cached headline row directly:
 

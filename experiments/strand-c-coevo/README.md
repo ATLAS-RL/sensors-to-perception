@@ -1,4 +1,4 @@
-# Strand C — Joint reward × sensory coevolution
+# Strand C — Joint reward × sensory search
 
 Thesis Strand C of *From Sensors to Perception: Prescription, Search, and the Winner's Curse in
 Pixel-Based Reinforcement Learning*.
@@ -19,15 +19,20 @@ win once the sensor is allowed to vary.
 **Extrinsic-only has the highest realised fresh-run point mean; C-H1 is not evaluable as
 registered.**
 
-Post-reevaluation on the 18-D joint space:
+Observed fresh-run point means on the 18-D joint space. Search-method values average the two
+reassessment scores within each of ten selected outputs; Extrinsic Only is a separate ten-run
+Phase-1 reference sample.
 
-| Method | Post-reeval fitness |
+| Method | Reassessment / separate reference |
 |---|---|
 | Extrinsic Only | **0.807** |
 | BO | 0.795 |
 | GA | 0.765 |
 | Random Search | 0.754 |
 | CMA-ES | 0.745 |
+
+Uniform and Hand-tuned were the other two fixed Phase-1 baselines (means 0.658 and 0.631). They were
+not part of the four search-versus-Extrinsic contrast family summarised here.
 
 The surviving exploratory comparison is unmatched: Extrinsic versus GA differs by +0.0418 fitness
 units, with raw Welch *p* = 0.024 and Holm *p* = 0.094. No unmatched contrast survives correction.
@@ -45,11 +50,13 @@ be quoted with that axis attached:
 The correction was necessary because the old naive mean was **not monotone in richness**:
 `summarize_x_halves` now negates the blur genes and drops the timing and shape genes.
 
-The C-H4 descriptive difference changes from −0.048 to −0.126 under the corrected axis
-(*g* impoverished = −0.444, *g* full = −0.318). Neither value has a trajectory-calibrated test.
+The signed C-H4 difference, *g* impoverished minus *g* full, changes from −0.048 to −0.126 under the
+corrected axis (*g* impoverished = −0.444, *g* full = −0.318); the corresponding magnitude gaps are
++0.048 and +0.126. Neither value has a trajectory-calibrated test.
 The row-permutation *p*-values and associated power curve are retired because the 40 optimiser-run
-trajectories, not the 3,200 adaptively chosen rows, are the independent experimental units. C-H2's
-former paired result is withdrawn for the same missing-block reason as C-H1.
+trajectories, not the 3,200 adaptively chosen rows, are the independent experimental units. C-H2
+is withdrawn because its registered selected-configuration usage analysis was not executed; the
+Phase-3 one-axis substitution study does not estimate that hypothesis.
 
 ## Superseded / withdrawn
 
@@ -57,6 +64,13 @@ The historical paired Wilcoxon comparison reported Extrinsic minus GA = +0.042 w
 and was once used to call H1 supported. Do not reuse that inference. Repeated seed labels did not
 define common random blocks because the seed path never reached Craftax, so the paired test and its
 verdict are withdrawn.
+
+The exported `scripts/analyze_ranking_stability.py` and its generated
+`tmp/phase2-analysis/{paired_vs_extrinsic,ranking_bootstrap}.{json,md}` outputs encode that retired
+paired analysis. They remain in the snapshot as historical artefacts, not as current analysis
+entry points or evidence. Historical `PLAN.md` and `runs/*/run.md` narratives are likewise retained
+verbatim; where they conflict with this README, this canonical result and the audited thesis
+supersede them.
 
 ## Executed budget differs from plan
 
@@ -75,10 +89,14 @@ landed only 5 of 9 tasks. **The thesis headline uses the executed B=80 numbers.*
 - **Methods.** Seven thesis methods, four searchers and three fixed baselines, with PBT deferred:
   `ga`, `random_search`,
   `bayesian_opt`, `cma_es`, `extrinsic_only`, `uniform`, `hand_tuned`.
-- **Winner's-curse reevaluation.** Paired offsets +10,000 / +20,000 on the top-1 per (method, seed),
-  reusing the Strand A scripts verbatim.
-- **Phase 3 mechanism study.** Two-way ANOVA on the Phase 1 evaluations, plus a factorial slice on
-  the top-5 configurations across four sensor regimes.
+- **Fresh-run reassessment.** Numerical offsets +10,000 / +20,000 on the top-1 per
+  (method, seed-label), reusing the Strand A scripts. The offsets reset Python, NumPy, and Torch,
+  but did not reach Craftax; Extrinsic Only came from a separate Phase-1 sample, so the
+  method-versus-baseline comparisons are unmatched.
+- **Interaction summary.** Exploratory two-way ANOVA projection of the Phase-1 evaluations; the
+  adaptively chosen rows are clustered within optimiser trajectories.
+- **Phase 3 mechanism study.** Exploratory one-axis substitutions on the top-5 configurations,
+  across four reward settings and four sensor regimes.
 
 The campaign completed 2026-04-20: 70 Phase-1 cells, 80 Phase-2 reevaluation cells, and 200 Phase-3
 factorial cells.
@@ -116,7 +134,8 @@ uv run python scripts/run_phase3_factorial.py
 uv run python scripts/analyze_phase{1,3}.py
 ```
 
-There is no Phase 2 analyser; Phase 2 folds into the Phase 1 outputs.
+There is no current canonical Phase-2 analyser; Phase 2 folds into the Phase-1 outputs. The retained
+`analyze_ranking_stability.py` is the retired historical analysis identified above.
 
 ## Fitness
 
@@ -124,10 +143,12 @@ There is no Phase 2 analyser; Phase 2 folds into the Phase 1 outputs.
 fitness = 0.4 * success_rate + 0.3 * efficiency + 0.3 * normalized_reward
 ```
 
-Shared across Strands A, B.1, B.2, B.4, and C for comparability.
+This is the A/C-lineage objective used for the joint search and for the fitness point means above.
+It is not a thesis-wide shared outcome metric.
 
 ## Provenance
 
 Source repository `exp-5-reward-sensory-coevolution` at commit `d9afe6c`, the thesis's audited pin.
-The repository name retains its historical numbering. See
-[`../../PROVENANCE.md`](../../PROVENANCE.md).
+The repository and release-directory names retain the historical “coevolution” label; the executed
+method scores one joint vector at a time and does not maintain reciprocally adapting populations.
+See [`../../PROVENANCE.md`](../../PROVENANCE.md).

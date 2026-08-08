@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import json
 import math
 import subprocess
 import sys
@@ -60,77 +61,180 @@ ROOT = Path(__file__).resolve().parents[1]
 # that "no per-seed dirs" stays an asserted fact about that study, not an
 # absence a future export could reproduce silently.
 SEED_EVIDENCE = [
-    ("experiments/strand-a-reward/exp-0-ga-optimized-reward-weights",
-     "Strand A (exp-0 GA reward-weight pilot)", 41, 41),
-    ("experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison",
-     "Strand A (exp-1 cross-space optimiser comparison)", 0, 177),
-    ("experiments/strand-b1-prescribed",
-     "Strand B.1 (prescribed foveation + power campaign)", 277, 277),
-    ("experiments/strand-b1-crossenv",
-     "Strand B.1 transfer (Crafter cross-environment)", 45, 45),
-    ("experiments/strand-b2-emergent",
-     "Strand B.2 (emergent foveation)", 120, 120),
-    ("experiments/strand-b3-sensory",
-     "Strand B.3 (progressive sensory development)", 454, 444),
-    ("experiments/strand-b4-cfs",
-     "Strand B.4 (cortical-frequency scaffolding)", 638, 636),
-    ("experiments/strand-c-coevo",
-     "Strand C (reward x sensory coevolution)", 0, 0),
-    ("experiments/thread-t-reeval",
-     "Thread T (paired-offset reevaluation)", 0, 0),
+    (
+        "experiments/strand-a-reward/exp-0-ga-optimized-reward-weights",
+        "Strand A (exp-0 GA reward-weight pilot)",
+        41,
+        41,
+    ),
+    (
+        "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison",
+        "Strand A (exp-1 cross-space optimiser comparison)",
+        0,
+        177,
+    ),
+    (
+        "experiments/strand-b1-prescribed",
+        "Strand B.1 (prescribed foveation + power campaign)",
+        277,
+        277,
+    ),
+    (
+        "experiments/strand-b1-crossenv",
+        "Strand B.1 transfer (Crafter cross-environment)",
+        45,
+        45,
+    ),
+    ("experiments/strand-b2-emergent", "Strand B.2 (emergent foveation)", 120, 120),
+    (
+        "experiments/strand-b3-sensory",
+        "Strand B.3 (progressive sensory development)",
+        454,
+        444,
+    ),
+    (
+        "experiments/strand-b4-cfs",
+        "Strand B.4 (cortical-frequency scaffolding)",
+        638,
+        636,
+    ),
+    ("experiments/strand-c-coevo", "Strand C (reward x sensory coevolution)", 0, 0),
+    ("experiments/thread-t-reeval", "Thread T (paired-offset reevaluation)", 0, 0),
 ]
 
 # Artifacts the thesis names by path. Each entry is (path, why it is cited).
 # `min_files` is used when the path is a directory whose contents matter.
 NAMED_ARTIFACTS = [
-    ("experiments/strand-b1-prescribed/runs/2026-04-17_07-39_003-phase2-hp-search/trials.jsonl",
-     "B.1 Bayesian-optimisation search log (appendix compute manifest, hyperparameters)", 0),
-    ("experiments/strand-b1-prescribed/tmp/phase3/commands.txt",
-     "B.1 Phase-3 command set, 30 emitted commands (appendix compute manifest)", 0),
-    ("experiments/strand-b1-prescribed/scripts/gen_phase3_commands.py",
-     "script that emitted the B.1 Phase-3 command set", 0),
-    ("experiments/strand-b1-prescribed/runs/PREREGISTRATION-2026-06-19-corl-nbump.md",
-     "B.1 registered H1 stopping rule (36/36)", 0),
-    ("experiments/strand-b1-prescribed/runs/PREREGISTRATION-2026-07-12-prescribed-vs-learned-power.md",
-     "B.1 prescribed-versus-learned power preregistration", 0),
-    ("experiments/strand-b1-crossenv/runs/2026-06-20_01-40_slice02-crafter-crossenv/PREREGISTRATION.md",
-     "B.1 cross-environment transfer preregistration", 0),
-    ("experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/tmp",
-     "Strand A outer-loop search records, sole input to the exp-1 manifest row", 254),
-    ("analysis/strand-b1/per_seed_success.csv",
-     "B.1 per-seed success data behind the registered H1 result", 0),
-    ("analysis/strand-b1/stats_results.json",
-     "B.1 machine-readable statistics record cross-checked by perrung_stats.py", 0),
-    ("analysis/strand-b1/perrung_stats.py",
-     "B.1 statistics regeneration script (thesis appendix, regeneration scripts)", 0),
-    ("analysis/compute-manifest/build_compute_manifest.py",
-     "compute-manifest regeneration script (thesis appendix, regeneration scripts)", 0),
-    ("analysis/transform-overhead/build_transform_overhead.py",
-     "transform-overhead regeneration script (thesis appendix, regeneration scripts)", 0),
-    ("analysis/transform-overhead/transform_overhead.csv",
-     "transform-overhead audit trail, one row per measured group", 0),
-    ("analysis/figure-data",
-     "checked-in tabular inputs behind thesis figures and evidence-state checks", 25),
-    ("analysis/figure-data/plan34_winners_curse.csv",
-     "final audited winner's-curse plot input", 0),
-    ("analysis/figure-data/thread_t_candidate_ledger.csv",
-     "98-row candidate-level audit trail behind the Thread T catalogue", 0),
-    ("analysis/figure-data/strand_a_fresh_run_vectors.csv",
-     "Strand A fresh-run vectors used by the paired-offset analysis", 0),
-    ("experiments/strand-c-coevo/scripts/analyze_h3_power.py",
-     "Strand C superseded H3 power analysis, retained for provenance", 0),
+    (
+        "experiments/strand-b1-prescribed/runs/2026-04-17_07-39_003-phase2-hp-search/trials.jsonl",
+        "B.1 Bayesian-optimisation search log (appendix compute manifest, hyperparameters)",
+        0,
+    ),
+    (
+        "experiments/strand-b1-prescribed/tmp/phase3/commands.txt",
+        "B.1 Phase-3 command set, 30 emitted commands (appendix compute manifest)",
+        0,
+    ),
+    (
+        "experiments/strand-b1-prescribed/scripts/gen_phase3_commands.py",
+        "script that emitted the B.1 Phase-3 command set",
+        0,
+    ),
+    (
+        "experiments/strand-b1-prescribed/runs/PREREGISTRATION-2026-06-19-corl-nbump.md",
+        "B.1 registered H1 stopping rule (36/36)",
+        0,
+    ),
+    (
+        "experiments/strand-b1-prescribed/runs/PREREGISTRATION-2026-07-12-prescribed-vs-learned-power.md",
+        "B.1 prescribed-versus-learned power preregistration",
+        0,
+    ),
+    (
+        "experiments/strand-b1-crossenv/runs/2026-06-20_01-40_slice02-crafter-crossenv/PREREGISTRATION.md",
+        "B.1 cross-environment transfer preregistration",
+        0,
+    ),
+    (
+        "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/tmp",
+        "Strand A search, paired-offset reevaluation, and Crafter aggregation records",
+        1699,
+    ),
+    (
+        "analysis/strand-b1/per_seed_success.csv",
+        "B.1 per-seed success data behind the registered H1 result",
+        0,
+    ),
+    (
+        "analysis/strand-b1/stats_results.json",
+        "B.1 machine-readable statistics record cross-checked by perrung_stats.py",
+        0,
+    ),
+    (
+        "analysis/strand-b1/perrung_stats.py",
+        "B.1 statistics regeneration script (thesis appendix, regeneration scripts)",
+        0,
+    ),
+    (
+        "analysis/compute-manifest/build_compute_manifest.py",
+        "compute-manifest regeneration script (thesis appendix, regeneration scripts)",
+        0,
+    ),
+    (
+        "analysis/transform-overhead/build_transform_overhead.py",
+        "transform-overhead regeneration script (thesis appendix, regeneration scripts)",
+        0,
+    ),
+    (
+        "analysis/transform-overhead/transform_overhead.csv",
+        "transform-overhead audit trail, one row per measured group",
+        0,
+    ),
+    (
+        "analysis/strand-b3/build_transient_trajectory.py",
+        "B.3 checkpoint-trajectory figure-data regeneration script",
+        0,
+    ),
+    (
+        "analysis/strand-b3/evaluation-b3-transient-trajectory-meta.json",
+        "B.3 checkpoint-trajectory input manifest and bootstrap specification",
+        0,
+    ),
+    (
+        "analysis/figure-data",
+        "checked-in tabular inputs behind thesis figures and evidence-state checks",
+        25,
+    ),
+    (
+        "analysis/figure-data/plan34_winners_curse.csv",
+        "final audited winner's-curse plot input",
+        0,
+    ),
+    (
+        "analysis/figure-data/thread_t_candidate_ledger.csv",
+        "98-row candidate-level audit trail behind the Thread T catalogue",
+        0,
+    ),
+    (
+        "analysis/figure-data/strand_a_fresh_run_vectors.csv",
+        "Strand A fresh-run vectors used by the paired-offset analysis",
+        0,
+    ),
+    (
+        "experiments/strand-c-coevo/scripts/analyze_h3_power.py",
+        "Strand C superseded H3 power analysis, retained for provenance",
+        0,
+    ),
     # Strand C writes no per-seed directories, so SEED_EVIDENCE records it as
     # (0, 0) and this entry is the assertion that actually guards the study.
     # Without it the study's evidence could vanish and both checks stay green,
     # which is what happened until the thesis reproduction package was written.
-    ("experiments/strand-c-coevo/tmp",
-     "Strand C per-trial phase records, sole input to every reported Strand C table", 543),
-    ("common/src/atlas_commons/runtime/seed_lists.py",
-     "canonical seed lists named by the thesis reproduction package", 0),
-    ("tools/odysseus",
-     "job dispatcher named by the implementation chapter and reproduction package", 101),
-    ("scripts/verify_snapshot.sh",
-     "snapshot faithfulness check named by the thesis reproduction package", 0),
+    (
+        "experiments/strand-c-coevo/tmp",
+        "Strand C per-trial phase records, sole input to every reported Strand C table",
+        543,
+    ),
+    (
+        "experiments/thread-t-reeval/data/real_xgboost",
+        "metrics-only two-offset inputs for the twelve real-XGBoost catalogue cells",
+        241,
+    ),
+    (
+        "common/src/atlas_commons/runtime/seed_lists.py",
+        "canonical seed lists named by the thesis reproduction package",
+        0,
+    ),
+    (
+        "tools/odysseus",
+        "job dispatcher named by the implementation chapter and reproduction package",
+        101,
+    ),
+    (
+        "scripts/verify_snapshot.sh",
+        "snapshot faithfulness check named by the thesis reproduction package",
+        0,
+    ),
+    ("scripts/verify_locks.sh", "release lock-consistency check", 0),
 ]
 
 # Release-wide record counts the thesis reproduction package states in print.
@@ -143,77 +247,157 @@ NAMED_ARTIFACTS = [
 # away from the release it describes.
 CAMPAIGN_EVIDENCE = [
     # Strand B.1
-    ("experiments/strand-b1-prescribed/runs/2026-04-17_06-46_002-phase1-gaze-comparison",
-     "B.1 Phase-1 gaze-policy comparison"),
-    ("experiments/strand-b1-prescribed/runs/2026-04-17_12-30_004-phase3-reeval",
-     "B.1 Phase-3 reassessment"),
-    ("experiments/strand-b1-prescribed/runs/*_corl-seed-bump-*",
-     "B.1 registered H1 and sensitivity waves"),
-    ("experiments/strand-b1-crossenv/runs/2026-06-20_01-40_slice02-crafter-crossenv",
-     "B.1 Crafter transfer"),
-    ("experiments/strand-b1-crossenv/runs/2026-07-12_11-45_fixedcentre-recentre",
-     "B.1 Crafter corrected-centre arm"),
+    (
+        "experiments/strand-b1-prescribed/runs/2026-04-17_06-46_002-phase1-gaze-comparison",
+        "B.1 Phase-1 gaze-policy comparison",
+    ),
+    (
+        "experiments/strand-b1-prescribed/runs/2026-04-17_12-30_004-phase3-reeval",
+        "B.1 Phase-3 reassessment",
+    ),
+    (
+        "experiments/strand-b1-prescribed/runs/*_corl-seed-bump-*",
+        "B.1 registered H1 and sensitivity waves",
+    ),
+    (
+        "experiments/strand-b1-crossenv/runs/2026-06-20_01-40_slice02-crafter-crossenv",
+        "B.1 Crafter transfer",
+    ),
+    (
+        "experiments/strand-b1-crossenv/runs/2026-07-12_11-45_fixedcentre-recentre",
+        "B.1 Crafter corrected-centre arm",
+    ),
     # Strand B.2
-    ("experiments/strand-b2-emergent/runs/2026-04-17_17-25_003-phase1-mask-comparison",
-     "B.2 Phase-1 mask comparison"),
-    ("experiments/strand-b2-emergent/runs/2026-04-17_20-10_005-phase3-reeval",
-     "B.2 registered Phase-3 result"),
-    ("experiments/strand-b2-emergent/runs/2026-05-21_17-38_corl-beta-enlargement",
-     "B.2 selected-arm sensitivity"),
+    (
+        "experiments/strand-b2-emergent/runs/2026-04-17_17-25_003-phase1-mask-comparison",
+        "B.2 Phase-1 mask comparison",
+    ),
+    (
+        "experiments/strand-b2-emergent/runs/2026-04-17_20-10_005-phase3-reeval",
+        "B.2 registered Phase-3 result",
+    ),
+    (
+        "experiments/strand-b2-emergent/runs/2026-05-21_17-38_corl-beta-enlargement",
+        "B.2 selected-arm sensitivity",
+    ),
     # Strand B.3
-    ("experiments/strand-b3-sensory/runs/2026-03-05_*_clean-transition-step8",
-     "B.3 confirmation, step 8"),
-    ("experiments/strand-b3-sensory/runs/2026-03-05_*_clean-transition-step9",
-     "B.3 confirmation, step 9"),
-    ("experiments/strand-b3-sensory/runs/2026-03-05_*_clean-transition-step10",
-     "B.3 confirmation, step 10"),
-    ("experiments/strand-b3-sensory/runs/2026-03-06_04-30_clean-transition-final",
-     "B.3 confirmation, final"),
-    ("experiments/strand-b3-sensory/runs/2026-04-16_04-52_plan5-a1-progwd-100k",
-     "B.3 long-horizon variance sequence"),
+    (
+        "experiments/strand-b3-sensory/runs/2026-03-05_*_clean-transition-step8",
+        "B.3 confirmation, step 8",
+    ),
+    (
+        "experiments/strand-b3-sensory/runs/2026-03-05_*_clean-transition-step9",
+        "B.3 confirmation, step 9",
+    ),
+    (
+        "experiments/strand-b3-sensory/runs/2026-03-05_*_clean-transition-step10",
+        "B.3 confirmation, step 10",
+    ),
+    (
+        "experiments/strand-b3-sensory/runs/2026-03-06_04-30_clean-transition-final",
+        "B.3 confirmation, final",
+    ),
+    (
+        "experiments/strand-b3-sensory/runs/2026-04-16_04-52_plan5-a1-progwd-100k",
+        "B.3 long-horizon variance sequence",
+    ),
     # Strand B.4
-    ("experiments/strand-b4-cfs/runs/2026-04-18_15-40_001-phase1-main",
-     "B.4 Phase-1 results"),
-    ("experiments/strand-b4-cfs/runs/2026-04-19_01-30_001-phase3-reeval-top5",
-     "B.4 Phase-3 rank re-ordering, first offset"),
-    ("experiments/strand-b4-cfs/runs/2026-04-19_04-38_001-phase3-reeval-top5",
-     "B.4 Phase-3 rank re-ordering, second offset"),
+    (
+        "experiments/strand-b4-cfs/runs/2026-04-18_15-40_001-phase1-main",
+        "B.4 Phase-1 results",
+    ),
+    (
+        "experiments/strand-b4-cfs/runs/2026-04-19_01-30_001-phase3-reeval-top5",
+        "B.4 Phase-3 rank re-ordering, first offset",
+    ),
+    (
+        "experiments/strand-b4-cfs/runs/2026-04-19_04-38_001-phase3-reeval-top5",
+        "B.4 Phase-3 rank re-ordering, second offset",
+    ),
     # Strand A
-    ("experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/runs"
-     "/2026-04-15_05-50_009-phase1-analysis-n10", "A search-phase ranking"),
-    ("experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/runs"
-     "/2026-04-15_03-50_008-phase1-reeval", "A search-to-fresh gap, first offset"),
-    ("experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/runs"
-     "/2026-04-15_06-00_011-phase1-reeval-b", "A search-to-fresh gap, second offset"),
-    ("experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/runs"
-     "/2026-04-17_05-00_014-phase1-analysis-final", "A fresh-run ranking"),
-    ("experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/runs"
-     "/2026-04-19_10-32_015-phase2-schedules-n10-worker0", "A Phase-2 fresh-run ranking"),
+    (
+        "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/runs"
+        "/2026-04-15_05-50_009-phase1-analysis-n10",
+        "A search-phase ranking",
+    ),
+    (
+        "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/runs"
+        "/2026-04-15_03-50_008-phase1-reeval",
+        "A search-to-fresh gap, first offset",
+    ),
+    (
+        "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/runs"
+        "/2026-04-15_06-00_011-phase1-reeval-b",
+        "A search-to-fresh gap, second offset",
+    ),
+    (
+        "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/runs"
+        "/2026-04-17_05-00_014-phase1-analysis-final",
+        "A fresh-run ranking",
+    ),
+    (
+        "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/runs"
+        "/2026-04-19_10-32_015-phase2-schedules-n10-worker0",
+        "A Phase-2 fresh-run ranking",
+    ),
     # Strand C
-    ("experiments/strand-c-coevo/runs/2026-04-18_15-10_002-phase1-joint-campaign",
-     "C unmatched contrasts and sum-of-squares projection"),
-    ("experiments/strand-c-coevo/runs/2026-04-20_00-30_003-phase2-reeval",
-     "C post-selection gaps and fresh-run order"),
-    ("experiments/strand-c-coevo/runs/2026-04-20_03-00_004-phase3-factorial",
-     "C factorial substitutions"),
+    (
+        "experiments/strand-c-coevo/runs/2026-04-18_15-10_002-phase1-joint-campaign",
+        "C unmatched contrasts and sum-of-squares projection",
+    ),
+    (
+        "experiments/strand-c-coevo/runs/2026-04-20_00-30_003-phase2-reeval",
+        "C post-selection gaps and fresh-run order",
+    ),
+    (
+        "experiments/strand-c-coevo/runs/2026-04-20_03-00_004-phase3-factorial",
+        "C factorial substitutions",
+    ),
     ("experiments/strand-c-coevo/tmp/phase1", "C Phase-1 per-trial records"),
     ("experiments/strand-c-coevo/tmp/phase1-analysis", "C Phase-1 analysis outputs"),
     ("experiments/strand-c-coevo/tmp/phase2-analysis", "C Phase-2 analysis outputs"),
     ("experiments/strand-c-coevo/tmp/phase3-analysis", "C Phase-3 analysis outputs"),
-    ("experiments/strand-c-coevo/tmp/phase3-factorial", "C factorial per-trial records"),
+    (
+        "experiments/strand-c-coevo/tmp/phase3-factorial",
+        "C factorial per-trial records",
+    ),
 ]
 
 GLOB_EVIDENCE = [
-    ("resolved per-campaign configurations", 81,
-     ["experiments/*/runs/*/config.yaml", "experiments/strand-a-reward/*/runs/*/config.yaml"]),
-    ("per-campaign environment locks", 80,
-     ["experiments/*/runs/*/env.lock", "experiments/strand-a-reward/*/runs/*/env.lock"]),
-    ("campaign narratives", 92,
-     ["experiments/*/runs/*/run.md", "experiments/strand-a-reward/*/runs/*/run.md"]),
-    ("per-study repository locks", 8,
-     ["experiments/*/uv.lock", "experiments/strand-a-reward/*/uv.lock"]),
-    ("per-seed record directories", 1752,
-     ["experiments/*/runs/*/seeds/*", "experiments/strand-a-reward/*/runs/*/seeds/*"]),
+    (
+        "resolved per-campaign configurations",
+        81,
+        [
+            "experiments/*/runs/*/config.yaml",
+            "experiments/strand-a-reward/*/runs/*/config.yaml",
+        ],
+    ),
+    (
+        "per-campaign environment locks",
+        80,
+        [
+            "experiments/*/runs/*/env.lock",
+            "experiments/strand-a-reward/*/runs/*/env.lock",
+        ],
+    ),
+    (
+        "campaign narratives",
+        92,
+        ["experiments/*/runs/*/run.md", "experiments/strand-a-reward/*/runs/*/run.md"],
+    ),
+    (
+        "per-study repository locks",
+        9,
+        ["experiments/*/uv.lock", "experiments/strand-a-reward/*/uv.lock"],
+    ),
+    (
+        "per-seed record directories",
+        1752,
+        [
+            "experiments/*/runs/*/seeds/*",
+            "experiments/strand-a-reward/*/runs/*/seeds/*",
+        ],
+    ),
 ]
 
 
@@ -223,27 +407,183 @@ def count_seed_files(exp: Path, name: str) -> int:
     return sum(1 for p in exp.glob("runs/**/seeds/*/" + name))
 
 
+def validate_strand_a_ledger_sources(rows: list[dict], failures: list[str]) -> None:
+    """Recompute all 80 Strand A ledger rows from their released source records."""
+
+    exp1 = (
+        ROOT
+        / "experiments"
+        / "strand-a-reward"
+        / "exp-1-cross-space-optimizer-comparison"
+    )
+    strand_a = [row for row in rows if row.get("strand") == "A"]
+    if len(strand_a) != 80:
+        failures.append(
+            f"thread_t_candidate_ledger.csv: {len(strand_a)} Strand A rows, expected 80"
+        )
+        return
+
+    for row in strand_a:
+        entry_id = row.get("entry_id", "<unknown>")
+        try:
+            source_dir = exp1 / row["source_record"]
+            results = json.loads(
+                (source_dir / "results.json").read_text(encoding="utf-8")
+            )
+            reeval_a = json.loads(
+                (source_dir / "reevaluation.json").read_text(encoding="utf-8")
+            )
+            reeval_b = json.loads(
+                (source_dir / "reevaluation_b.json").read_text(encoding="utf-8")
+            )
+            search = float(results["best_fitness"])
+            fresh_a = float(reeval_a["reeval_fitness"])
+            fresh_b = float(reeval_b["reeval_fitness"])
+            fresh = (fresh_a + fresh_b) / 2
+            gap = search - fresh
+            expected = (
+                float(row["search_estimate"]),
+                float(row["fresh_estimate"]),
+                float(row["gap"]),
+            )
+            actual = (search, fresh, gap)
+            if not all(
+                math.isclose(a, e, rel_tol=0, abs_tol=1e-9)
+                for a, e in zip(actual, expected)
+            ):
+                raise ValueError(f"ledger {expected} != source {actual}")
+            if source_dir.name != row["candidate_id"]:
+                raise ValueError("candidate_id does not match source directory")
+            for label, payload in (("a", reeval_a), ("b", reeval_b)):
+                if not math.isclose(
+                    float(payload["orig_fitness"]), search, rel_tol=0, abs_tol=1e-12
+                ):
+                    raise ValueError(f"offset {label} source fitness mismatch")
+                if not math.isclose(
+                    search - float(payload["reeval_fitness"]),
+                    float(payload["gap"]),
+                    rel_tol=0,
+                    abs_tol=1e-12,
+                ):
+                    raise ValueError(f"offset {label} gap arithmetic mismatch")
+        except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+            failures.append(f"Thread T Strand A source {entry_id}: {exc}")
+
+
+def validate_real_xgboost_sources(failures: list[str]) -> None:
+    root = ROOT / "experiments" / "thread-t-reeval" / "data" / "real_xgboost"
+    instances = ("31", "1067", "1464")
+    methods = ("bayesian_opt", "cma_es", "ga", "random_search")
+    expected_cells = {
+        f"yahpo_rbv2_xgboost_real_{instance}_{method}"
+        for instance in instances
+        for method in methods
+    }
+    paths = sorted(root.glob("*/seed_*/reevaluation*.json"))
+    if len(paths) != 240:
+        failures.append(
+            f"real-XGBoost inputs: {len(paths)} records, expected exactly 240"
+        )
+    if {path.parents[1].name for path in paths} != expected_cells:
+        failures.append("real-XGBoost inputs: catalogue cell membership differs")
+    for cell in expected_cells:
+        cell_root = root / cell
+        seeds = [path for path in cell_root.glob("seed_*") if path.is_dir()]
+        if len(seeds) != 10:
+            failures.append(
+                f"real-XGBoost inputs: {cell} has {len(seeds)} seeds, expected 10"
+            )
+        for seed in seeds:
+            if {path.name for path in seed.glob("reevaluation*.json")} != {
+                "reevaluation.json",
+                "reevaluation_b.json",
+            }:
+                failures.append(f"real-XGBoost inputs: incomplete offsets in {seed}")
+    for path in paths:
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            if not math.isclose(
+                float(payload["orig_fitness"]) - float(payload["reeval_fitness"]),
+                float(payload["gap"]),
+                rel_tol=0,
+                abs_tol=1e-12,
+            ):
+                raise ValueError("gap arithmetic mismatch")
+            forbidden = {"hostname", "reevaluated_at", "wall_time_s"} & payload.keys()
+            if forbidden:
+                raise ValueError(f"non-anonymous metadata present: {sorted(forbidden)}")
+        except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+            failures.append(f"real-XGBoost input {path.relative_to(ROOT)}: {exc}")
+
+
+def validate_json_payloads(failures: list[str]) -> None:
+    """Ensure every tracked JSON payload is accepted by a standard parser."""
+
+    if (ROOT / ".git").is_dir():
+        try:
+            result = subprocess.run(
+                ["git", "ls-files", "-z", "*.json"],
+                cwd=ROOT,
+                check=True,
+                capture_output=True,
+            )
+            paths = [ROOT / item for item in result.stdout.decode().split("\0") if item]
+        except (OSError, subprocess.CalledProcessError, UnicodeDecodeError) as exc:
+            failures.append(f"cannot enumerate tracked JSON files: {exc}")
+            return
+    else:
+        paths = [
+            path
+            for path in ROOT.rglob("*.json")
+            if not {".git", ".venv", "wandb", "__pycache__"} & set(path.parts)
+        ]
+    malformed = []
+    for path in paths:
+        try:
+            json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            malformed.append(f"{path.relative_to(ROOT)} ({exc})")
+    if malformed:
+        failures.append(
+            f"tracked JSON payloads: {len(malformed)} malformed; "
+            + "; ".join(malformed[:8])
+        )
+    print(f"  Parsed {len(paths)} tracked JSON files with the standard library")
+
+
 def validate_final_audit_ledgers(failures: list[str]) -> None:
     thread_path = ROOT / "analysis/figure-data/thread_t_candidate_ledger.csv"
     thread_sha256 = "e831873d2b699a6d538d6db6411cc4be899d38e410057d854ca31e7c0ac4650c"
     thread_columns = {
-        "entry_id", "strand", "selection", "design_space", "candidate_id", "source_n",
-        "fresh_n", "unit", "search_estimate", "fresh_estimate", "gap", "source_record",
+        "entry_id",
+        "strand",
+        "selection",
+        "design_space",
+        "candidate_id",
+        "source_n",
+        "fresh_n",
+        "unit",
+        "search_estimate",
+        "fresh_estimate",
+        "gap",
+        "source_record",
     }
-    expected_catalogue = Counter({
-        ("A", "BO-TPE", "reward_weights", "fitness", 1, 2): 10,
-        ("A", "BO-TPE", "sensory_schedules", "fitness", 1, 2): 10,
-        ("A", "CMA-ES", "reward_weights", "fitness", 1, 2): 10,
-        ("A", "CMA-ES", "sensory_schedules", "fitness", 1, 2): 10,
-        ("A", "GA", "reward_weights", "fitness", 1, 2): 10,
-        ("A", "GA", "sensory_schedules", "fitness", 1, 2): 10,
-        ("A", "Random Search", "reward_weights", "fitness", 1, 2): 10,
-        ("A", "Random Search", "sensory_schedules", "fitness", 1, 2): 10,
-        ("B.1", "BO-TPE", "prescribed_fovea", "success_pp", 3, 6): 5,
-        ("B.2", "Grid", "learned_mask_beta", "success_pp", 5, 6): 3,
-        ("B.4", "BO-TPE", "input_low_pass", "fitness", 3, 6): 5,
-        ("B.4", "BO-TPE", "kernel_weight_support", "fitness", 3, 6): 5,
-    })
+    expected_catalogue = Counter(
+        {
+            ("A", "BO-TPE", "reward_weights", "fitness", 1, 2): 10,
+            ("A", "BO-TPE", "sensory_schedules", "fitness", 1, 2): 10,
+            ("A", "CMA-ES", "reward_weights", "fitness", 1, 2): 10,
+            ("A", "CMA-ES", "sensory_schedules", "fitness", 1, 2): 10,
+            ("A", "GA", "reward_weights", "fitness", 1, 2): 10,
+            ("A", "GA", "sensory_schedules", "fitness", 1, 2): 10,
+            ("A", "Random Search", "reward_weights", "fitness", 1, 2): 10,
+            ("A", "Random Search", "sensory_schedules", "fitness", 1, 2): 10,
+            ("B.1", "BO-TPE", "prescribed_fovea", "success_pp", 3, 6): 5,
+            ("B.2", "Grid", "learned_mask_beta", "success_pp", 5, 6): 3,
+            ("B.4", "BO-TPE", "input_low_pass", "fitness", 3, 6): 5,
+            ("B.4", "BO-TPE", "kernel_weight_support", "fitness", 3, 6): 5,
+        }
+    )
     try:
         if hashlib.sha256(thread_path.read_bytes()).hexdigest() != thread_sha256:
             failures.append(
@@ -279,7 +619,9 @@ def validate_final_audit_ledgers(failures: list[str]) -> None:
                 "sizes differ from the final audited design"
             )
         if len({r["entry_id"] for r in rows}) != len(rows):
-            failures.append("thread_t_candidate_ledger.csv: entry_id values are not unique")
+            failures.append(
+                "thread_t_candidate_ledger.csv: entry_id values are not unique"
+            )
         positive = 0
         for row in rows:
             search, fresh, gap = (
@@ -298,13 +640,19 @@ def validate_final_audit_ledgers(failures: list[str]) -> None:
             failures.append(
                 f"thread_t_candidate_ledger.csv: {positive} positive gaps, expected 94"
             )
+        validate_strand_a_ledger_sources(rows, failures)
     except (OSError, csv.Error, KeyError, TypeError, ValueError) as exc:
         failures.append(f"thread_t_candidate_ledger.csv: malformed ledger ({exc})")
 
     strand_a_path = ROOT / "analysis/figure-data/strand_a_fresh_run_vectors.csv"
     strand_a_sha256 = "52477cfb65bb99715d62f85cf16b8f61c57a9df8310b5904b2d4af1f455dd809"
     methods = {
-        "ga", "random_search", "bayesian_opt", "cma_es", "extrinsic_only", "uniform",
+        "ga",
+        "random_search",
+        "bayesian_opt",
+        "cma_es",
+        "extrinsic_only",
+        "uniform",
         "hand_tuned",
     }
     expected_seeds = {42, 123, 456, 789, 1234, 1337, 2345, 3456, 4567, 5678}
@@ -326,7 +674,9 @@ def validate_final_audit_ledgers(failures: list[str]) -> None:
                 f"strand_a_fresh_run_vectors.csv: {len(rows)} rows, expected exactly 10"
             )
         if {int(r["seed"]) for r in rows} != expected_seeds:
-            failures.append("strand_a_fresh_run_vectors.csv: seed membership does not match")
+            failures.append(
+                "strand_a_fresh_run_vectors.csv: seed membership does not match"
+            )
         for row in rows:
             values = [float(row[m]) for m in methods]
             if not all(math.isfinite(v) and 0 <= v <= 1 for v in values):
@@ -369,7 +719,9 @@ def main() -> int:
             ok = n >= min_files
             status = f"{n} files" if ok else f"{n} files  <== expected >= {min_files}"
             if not ok:
-                failures.append(f"{rel}: {n} files, expected at least {min_files} ({why})")
+                failures.append(
+                    f"{rel}: {n} files, expected at least {min_files} ({why})"
+                )
         else:
             ok, status = False, "MISSING"
             failures.append(f"missing directory: {rel} ({why})")
@@ -378,7 +730,9 @@ def main() -> int:
 
     plan34 = ROOT / "analysis/figure-data/plan34_winners_curse.csv"
     if plan34.is_file():
-        plan34_sha256 = "458b9e666a47d47bfbbd1b9c532a317465ecb5a49cb042dff4a970c56ae76a53"
+        plan34_sha256 = (
+            "458b9e666a47d47bfbbd1b9c532a317465ecb5a49cb042dff4a970c56ae76a53"
+        )
         expected_header = ["plan", "n", "mean", "ci_lo", "ci_hi"]
         expected = [
             ("plan3", 3, 9.0, -38.912313, 56.912313),
@@ -402,7 +756,9 @@ def main() -> int:
                 if len(row) == 5
             ]
         except (OSError, csv.Error, StopIteration, TypeError, ValueError) as exc:
-            failures.append(f"analysis/figure-data/plan34_winners_curse.csv: malformed ({exc})")
+            failures.append(
+                f"analysis/figure-data/plan34_winners_curse.csv: malformed ({exc})"
+            )
         else:
             if header != expected_header or len(raw_rows) != 4 or got != expected:
                 failures.append(
@@ -419,6 +775,10 @@ def main() -> int:
         )
 
     validate_final_audit_ledgers(failures)
+    validate_real_xgboost_sources(failures)
+
+    print("\nRelease JSON integrity\n")
+    validate_json_payloads(failures)
 
     print("\nCampaigns named by the thesis reproduction-package table\n")
     missing_campaigns = 0
@@ -429,8 +789,10 @@ def main() -> int:
             missing_campaigns += 1
             print(f"  [XX] {label:52s} MISSING")
             print(f"       {pattern}")
-    print(f"  {len(CAMPAIGN_EVIDENCE) - missing_campaigns} of {len(CAMPAIGN_EVIDENCE)}"
-          f" named campaigns present")
+    print(
+        f"  {len(CAMPAIGN_EVIDENCE) - missing_campaigns} of {len(CAMPAIGN_EVIDENCE)}"
+        f" named campaigns present"
+    )
 
     print("\nRelease-wide record counts stated by the thesis\n")
     for label, expected, patterns in GLOB_EVIDENCE:
@@ -438,16 +800,22 @@ def main() -> int:
         ok = n >= expected
         if not ok:
             failures.append(f"{label}: found {n}, thesis states at least {expected}")
-        print(f"  [{'ok' if ok else 'XX'}] {label:42s} {n:5d}"
-              f"{'' if ok else f'  <== expected >= {expected}'}")
+        print(
+            f"  [{'ok' if ok else 'XX'}] {label:42s} {n:5d}"
+            f"{'' if ok else f'  <== expected >= {expected}'}"
+        )
 
     print()
     if failures:
         print("THESIS-INPUT VERIFICATION FAILED:")
         for f in failures:
             print(f"  - {f}")
-        print("\nA failure means cited evidence is absent, short, malformed, or inconsistent")
-        print("with the final audited records. Repair the release; do not lower the expectation.")
+        print(
+            "\nA failure means cited evidence is absent, short, malformed, or inconsistent"
+        )
+        print(
+            "with the final audited records. Repair the release; do not lower the expectation."
+        )
         return 1
     print(
         "THESIS INPUTS VERIFIED: cited artifacts are present at scale and final-audit "

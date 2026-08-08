@@ -9,13 +9,14 @@ Strand B.3's pixel-blur curricula came back null. This strand tests the **wrong-
 maybe a spatial blur was simply the wrong axis, and a *frequency* curriculum grounded in cortical
 rather than retinal development would work.
 
-Two transforms, run as a 2×2 factorial:
+Two binary transforms form a 2×2 factorial:
 
-1. **Input side** — a DCT-based discrete frequency-band curriculum, coarse-to-fine, as an analogue
+1. **Neither** — the unmodified `pixel_baseline`.
+2. **Input only** — a DCT-based discrete frequency-band curriculum, coarse-to-fine, as an analogue
    of the V1 magnocellular→parvocellular pathway.
-2. **Network side** — kernel-mask receptive-field growth on the first convolutional layer, as an
+3. **Network only** — kernel-mask receptive-field growth on the first convolutional layer, as an
    analogue of dendritic arborisation.
-3. **Coupled** — both, phase-locked on a shared schedule. This was the key novel condition.
+4. **Coupled** — both, phase-locked on a shared schedule. This was the key novel condition.
 
 It also extends the winner's-curse reevaluation methodology to a fourth design space.
 
@@ -23,13 +24,14 @@ It also extends the winner's-curse reevaluation methodology to a fourth design s
 
 **The pre-registered gate was not met.** `cfs_coupled` was required to reach Hedges' *g* ≥ +0.3 with
 Holm-corrected *p* < 0.05. It scored ***g* = −0.492** — worse than the pixel baseline, not better.
-Both single-axis conditions individually outperform the coupled condition, so phase-locking the two
-schedules actively hurt.
+Both single-axis conditions have higher point estimates than the coupled condition. This is a
+negative result for the tested coupled formulation, not an isolated effect of phase-locking.
 
-**Phase 6 isolates why the modest `cfs_net` effect exists.** With ρ pinned at 2.5 — capacity
-constrained but *static*, no growth schedule — the mean effect against `pixel_baseline` collapses to
-**0.00 pp** (Hedges' *g* = 0.000) at n=30, 25k steps. So the growth **schedule**, not the capacity
-constraint, carries whatever small mean gain `cfs_net` shows.
+**Phase 6 probes, but does not isolate, the modest `cfs_net` point difference.** With ρ pinned at
+2.5 — capacity constrained but *static*, with no growth schedule — the mean effect against
+`pixel_baseline` is **0.00 pp** (Hedges' *g* = 0.000) at n=30, 25k steps. The scheduled arm's point
+estimate is 1.33 pp higher, but the prospective trigger for the ablation was not crossed and the
+direct contrast is non-significant. The result cannot attribute the point difference to growth.
 
 ## Conditions
 
@@ -120,7 +122,8 @@ uv run python scripts/analyze_phase{1,2,3}.py runs/<phase-dir>
 fitness = 0.4 * success_rate + 0.3 * efficiency + 0.3 * normalized_reward
 ```
 
-Shared across Strands A, B.1, B.2, B.4, and C for comparability.
+This is the Phase-2 configuration-search and Phase-3 reassessment objective. The headline treatment
+gates are success-rate contrasts.
 
 ## Provenance
 

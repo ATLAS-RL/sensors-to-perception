@@ -9,6 +9,10 @@ Removing them would have discarded real research-integrity material, so the subs
 relocated rather than deleted. This file maps every relocated claim to its new home, so the move is
 auditable.
 
+The scope is the `CLAUDE.md` content present at each source commit recorded in `PROVENANCE.md`.
+Public READMEs also incorporate later thesis-audit corrections; those additions are canonical but
+are not presented here as claims relocated from an earlier file.
+
 ## Why this matters
 
 Most of what was carried across is **unflattering**: retracted statistics, superseded result states,
@@ -24,7 +28,7 @@ actually supports.
 | `exp-3-foveated-vision/CLAUDE.md` | Fresh-30 selection-free sensitivity: 0.564, +3.3 pp, *g*=0.206, CI [−0.27, +0.73] | `experiments/strand-b1-prescribed/README.md` § Canonical result |
 | `exp-3-foveated-vision/CLAUDE.md` | Audit F7: Phase-2 BO objective was `0.7·success + 0.3·norm_reward`, not the canonical composite; ranking not recomputable offline | `experiments/strand-b1-prescribed/README.md` § Audit findings |
 | `exp-3-foveated-vision/CLAUDE.md` | Audit F14: fitness-minus-success gap formula from a later refactor; zero data impact | `experiments/strand-b1-prescribed/README.md` § Audit findings |
-| `exp-3-foveated-vision/CLAUDE.md` | Trial 9 is the true winner; Phase-2's apparent #1 dropped 14 pp under reeval | `experiments/strand-b1-prescribed/README.md` § Caveat for downstream consumers |
+| `exp-3-foveated-vision/CLAUDE.md` | Trial 9 led the fixed reevaluation ensemble and is the canonical configuration; Phase-2's apparent #1 dropped 14 pp under reeval | `experiments/strand-b1-prescribed/README.md` § Caveat for downstream consumers |
 | `exp-3-foveated-vision/CLAUDE.md` | Superseded states marked never-reuse: n=6 (72.7%, +19.5 pp), n=18 (0.640, +10.8 pp) | `experiments/strand-b1-prescribed/README.md` § Superseded results |
 | `exp-3-crafter-crossenv/CLAUDE.md` | Audit F3: centre tile was 32 (left edge), corrected to 36 | `experiments/strand-b1-crossenv/README.md` § Audit findings |
 | `exp-3-crafter-crossenv/CLAUDE.md` | Corrected canonical headline: 0.415 vs 0.425, −1.1 pp, *g*=−0.05, Wilcoxon *p*=0.98, n=15 | `experiments/strand-b1-crossenv/README.md` § Canonical result |
@@ -37,12 +41,12 @@ actually supports.
 | `exp-2-progressive-sensory-development/CLAUDE.md` | GA provenance: runs 007/009 exploratory, did not match full perception | `experiments/strand-b3-sensory/README.md` § GA provenance |
 | `exp-2-progressive-sensory-development/CLAUDE.md` | `aux_w*` + CUDA + Craftax deadlock, and the resulting treatment/device coupling | `experiments/strand-b3-sensory/README.md` § Running it |
 | `exp-6-cortical-frequency-scaffolding/CLAUDE.md` | Pre-registered gate not met: `cfs_coupled` *g*=−0.492 | `experiments/strand-b4-cfs/README.md` § Canonical result |
-| `exp-6-cortical-frequency-scaffolding/CLAUDE.md` | Phase 6: static ρ=2.5 collapses the mean effect to 0.00 pp; schedule not capacity carries the gain | `experiments/strand-b4-cfs/README.md` § Canonical result |
+| `exp-6-cortical-frequency-scaffolding/CLAUDE.md` | Phase 6: static ρ=2.5 has a 0.00 pp point difference; the exploratory direct contrast cannot attribute the scheduled arm's point difference to growth | `experiments/strand-b4-cfs/README.md` § Canonical result |
 | `exp-6-cortical-frequency-scaffolding/CLAUDE.md` | Audit F2 floor-lifting retraction, with the corrected uncoupled *r* table | `experiments/strand-b4-cfs/README.md` § Retracted analysis |
 | `exp-6-cortical-frequency-scaffolding/CLAUDE.md` | Phase 6 "dissociation" claim retracted | `experiments/strand-b4-cfs/README.md` § Retracted analysis |
 | `exp-6-cortical-frequency-scaffolding/CLAUDE.md` | Stale `phase4_wc_catalogue.json` Panel C (0.039 vs canonical +0.096) | `experiments/strand-b4-cfs/README.md` § Known stale artefact |
 | `exp-6-cortical-frequency-scaffolding/CLAUDE.md` | DCT-replaces-blur branch exclusivity rule | `experiments/strand-b4-cfs/README.md` § Conventions |
-| `exp-4-emergent-foveation/CLAUDE.md` | Negative headline: pixel_baseline 68.0% beats every masked condition by ≥20 pp; no β recovers it | `experiments/strand-b2-emergent/README.md` § Canonical result |
+| `exp-4-emergent-foveation/CLAUDE.md` | Negative headline: pixel_baseline 68.0% beats every masked condition by ≥20 pp; no tested β recovers it | `experiments/strand-b2-emergent/README.md` § Canonical result |
 | `exp-1-cross-space-optimizer-comparison/CLAUDE.md` | Phase 1 pair-averaged ranking and Holm results | `experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/README.md` § Canonical result |
 | `exp-1-cross-space-optimizer-comparison/CLAUDE.md` | Audit F11/F12: pre-audit headline superseded; use balanced n=10 | `experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/README.md` § Audit findings |
 | `exp-1-cross-space-optimizer-comparison/CLAUDE.md` | Phase 2 directional-not-certified status; H2 not supported | `experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/README.md` § Canonical result |

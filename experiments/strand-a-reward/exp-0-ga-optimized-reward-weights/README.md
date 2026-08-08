@@ -49,8 +49,9 @@ propagate widely. It is preserved as a frozen substrate.
 - `exp0/environments/` — `craftax_wrapper.py` (Craftax JAX → Gymnasium) and `dummy_env.py`, a
   no-JAX test environment.
 - `configs/` — Hydra tree.
-- `runs/` — frozen campaign outputs. Per-seed results also appear under
-  `tmp/expN/<method>/seed_XXXX/results.json`; runs are resumable and existing results are skipped.
+- `runs/` — frozen campaign outputs. The runner also creates resumable
+  `tmp/expN/<method>/seed_XXXX/results.json` paths during execution, but that generated `tmp/`
+  tree was not retained in this historical snapshot.
 
 The original phase plan is in [`PLAN.md`](PLAN.md), retained for history and superseded by the
 optimiser comparison.
@@ -69,7 +70,7 @@ make                                     # lint + tests
 fitness = 0.4 * success_rate + 0.3 * efficiency + 0.3 * normalized_reward
 ```
 
-Shared across Strands A, B.1, B.2, B.4, and C for comparability.
+This is the objective used for the reward-weight search in this study.
 
 ## Provenance
 
