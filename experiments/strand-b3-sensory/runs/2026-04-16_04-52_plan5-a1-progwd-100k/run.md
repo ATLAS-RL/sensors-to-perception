@@ -186,5 +186,20 @@ resamples from NumPy `default_rng(42)`, sample SDs (`ddof=1`), and linear
 `numpy.percentile` limits, giving [0.436940, 0.853216]. The producing script records its
 NumPy version and writes the thesis CSV from that canonical record.
 
+**Addendum 2026-11-18 (interval converged).** The [0.436940, 0.853216] record above was
+not converged. The ratio of population SDs equals the ratio of sample SDs at equal n, so
+the two earlier procedures differ only in random stream and percentile rule, and the gap
+between 0.85 and 0.91 is Monte Carlo noise. At 1000 resamples the upper bound runs from
+0.843 to 0.927 across 200 `default_rng` seeds (mean 0.888, sd 0.016; 1.5% of seeds at or
+below 0.855), and at 10,000 it still runs from 0.882 to 0.899 across 40 seeds. The
+canonical export now uses 200,000 paired-seed resamples from `default_rng(1)` with the
+same SD and percentile conventions, giving [0.451056, 0.887987].
+`canonical_variance_result.json` records the two seed sweeps under
+`upper_bound_stability` and lists both earlier intervals under `supersedes`. PLAN5.md
+specified 1000 resamples for this descriptive interval, so the higher count is a
+post-hoc change; the interval is not part of the registered gate (ratio at most 0.7 with
+Pitman-Morgan p below 0.05). The point ratio, both tests and the registered ten-pair
+verdict are unchanged.
+
 **Thesis reconciliation.** Strand B.3 chapter, introduction, conclusion, discussion, and
 the privileged-perception appendix updated 2026-07-12 (thesis repo, same-day commits).

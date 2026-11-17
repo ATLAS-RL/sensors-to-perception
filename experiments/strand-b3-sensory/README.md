@@ -21,7 +21,9 @@ The pre-registered Plan 5 variance test stopped at ten pairs and failed: Pitmanâ
 *p* = 0.0905.
 
 An **unplanned continuation** to 25 pairs produced an exploratory SD ratio of **0.627**, nominal
-*p* = 0.0294, with a canonical 1,000-resample paired-bootstrap interval of [0.4369, 0.8532].
+*p* = 0.0294, with a canonical 200,000-resample paired-bootstrap interval of [0.4511, 0.8880].
+An earlier 1,000-resample interval, [0.4369, 0.8532], was a low draw of an unconverged estimator
+and is kept only as provenance in `canonical_variance_result.json`.
 
 That later result **does not replace the registered verdict**, for two reasons. It was not
 pre-registered, and it is **capacity-confounded**: the `progwd_abs10k` condition uses a dual encoder
@@ -104,6 +106,6 @@ rather than treating the arms as equivalent.
 
 ## Provenance
 
-Source repository `exp-2-progressive-sensory-development` at commit `710b8bf`, the thesis's
+Source repository `exp-2-progressive-sensory-development` at commit `3136b23`, the thesis's
 canonical pin for the registered-versus-exploratory variance record. See
 [`../../PROVENANCE.md`](../../PROVENANCE.md).

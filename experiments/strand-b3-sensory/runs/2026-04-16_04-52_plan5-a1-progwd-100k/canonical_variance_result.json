@@ -3,26 +3,54 @@
   "n_paired": 25,
   "sigma_ratio": 0.6268674716118472,
   "bootstrap_95_ci_sigma_ratio": [
-    0.43693997894168274,
-    0.8532156598546737
+    0.45105648865330544,
+    0.8879871081014528
   ],
   "pitman_morgan_p": 0.02943469731349713,
   "procedure": {
     "implementation": "scripts/build_thesis_csvs.py::_bootstrap_sigma_ratio_ci",
-    "resamples": 1000,
+    "resamples": 200000,
     "rng": "numpy.random.default_rng",
-    "rng_seed": 42,
+    "rng_seed": 1,
     "sd": "numpy.std(ddof=1)",
     "quantiles": "numpy.percentile([2.5, 97.5], method='linear')",
     "numpy_version": "2.4.2",
     "scipy_version": "1.17.0",
     "sampling_unit": "paired seed label"
   },
-  "supersedes": {
-    "interval": [
-      0.4440665361397965,
-      0.9085864330712335
-    ],
-    "procedure": "scripts/analyze_variance.py: random.Random(42), statistics.pstdev, integer order statistics, 1000 resamples"
-  }
+  "upper_bound_stability": [
+    {
+      "resamples": 1000,
+      "rng_seeds": 200,
+      "upper_min": 0.842836180920501,
+      "upper_max": 0.9274580026889111,
+      "upper_mean": 0.8884078758864143,
+      "upper_sd": 0.015537082881697235
+    },
+    {
+      "resamples": 10000,
+      "rng_seeds": 40,
+      "upper_min": 0.881525838813224,
+      "upper_max": 0.8987962978077619,
+      "upper_mean": 0.89016942524132,
+      "upper_sd": 0.004844085631567789
+    }
+  ],
+  "supersedes": [
+    {
+      "interval": [
+        0.43693997894168274,
+        0.8532156598546737
+      ],
+      "procedure": "scripts/build_thesis_csvs.py: numpy.random.default_rng(42), numpy.std(ddof=1), linear percentiles, 1000 resamples",
+      "reason": "upper bound is a low draw; not converged at 1000 resamples"
+    },
+    {
+      "interval": [
+        0.4440665361397965,
+        0.9085864330712335
+      ],
+      "procedure": "scripts/analyze_variance.py: random.Random(42), statistics.pstdev, integer order statistics, 1000 resamples"
+    }
+  ]
 }

@@ -239,8 +239,17 @@ def fig_winners_curse(pl3_by_n: dict[int, Paired], pl4_by_n: dict[int, Paired]) 
     )
 
 
+# The ratio interval's upper bound is unstable at 1000 resamples: on the 25 pairs it runs
+# from 0.84 to 0.93 across RNG seeds. 200k resamples hold it at 0.89.
+RATIO_CI_RESAMPLES = 200_000
+RATIO_CI_SEED = 1
+
+
 def _bootstrap_sigma_ratio_ci(
-    pix: Sequence[float], treat: Sequence[float], n_boot: int = 1000, seed: int = 42
+    pix: Sequence[float],
+    treat: Sequence[float],
+    n_boot: int = RATIO_CI_RESAMPLES,
+    seed: int = RATIO_CI_SEED,
 ) -> tuple[float, float]:
     """Paired bootstrap 95% CI for σ(treat) / σ(pix)."""
     rng = np.random.default_rng(seed)
@@ -255,6 +264,23 @@ def _bootstrap_sigma_ratio_ci(
         ratios[i] = st / sp if sp > 0 else np.nan
     ratios = ratios[np.isfinite(ratios)]
     return float(np.percentile(ratios, 2.5)), float(np.percentile(ratios, 97.5))
+
+
+def _upper_bound_spread(
+    pix: Sequence[float], treat: Sequence[float], n_boot: int, n_seeds: int
+) -> dict[str, float | int]:
+    """Spread of the interval's upper bound across RNG seeds 0..n_seeds-1 at one resample count."""
+    ups = np.array(
+        [_bootstrap_sigma_ratio_ci(pix, treat, n_boot=n_boot, seed=s)[1] for s in range(n_seeds)]
+    )
+    return {
+        "resamples": n_boot,
+        "rng_seeds": n_seeds,
+        "upper_min": float(ups.min()),
+        "upper_max": float(ups.max()),
+        "upper_mean": float(ups.mean()),
+        "upper_sd": float(ups.std(ddof=1)),
+    }
 
 
 def _pitman_morgan_p(x: Sequence[float], y: Sequence[float]) -> float:
@@ -286,7 +312,7 @@ def fig_plan5_variance(pix: Sequence[float], treat: Sequence[float]) -> None:
         st_boot[i] = tr_arr[rng.integers(0, n, size=n)].std(ddof=1)
     sp_lo, sp_hi = np.percentile(sp_boot, [2.5, 97.5])
     st_lo, st_hi = np.percentile(st_boot, [2.5, 97.5])
-    ratio_lo, ratio_hi = _bootstrap_sigma_ratio_ci(pix_arr, tr_arr, n_boot=n_boot, seed=42)
+    ratio_lo, ratio_hi = _bootstrap_sigma_ratio_ci(pix_arr, tr_arr)
     pitman_morgan_p = _pitman_morgan_p(pix_arr, tr_arr)
     canonical = {
         "status": "canonical_thesis_export",
@@ -296,22 +322,37 @@ def fig_plan5_variance(pix: Sequence[float], treat: Sequence[float]) -> None:
         "pitman_morgan_p": pitman_morgan_p,
         "procedure": {
             "implementation": "scripts/build_thesis_csvs.py::_bootstrap_sigma_ratio_ci",
-            "resamples": n_boot,
+            "resamples": RATIO_CI_RESAMPLES,
             "rng": "numpy.random.default_rng",
-            "rng_seed": 42,
+            "rng_seed": RATIO_CI_SEED,
             "sd": "numpy.std(ddof=1)",
             "quantiles": "numpy.percentile([2.5, 97.5], method='linear')",
             "numpy_version": np.__version__,
             "scipy_version": scipy.__version__,
             "sampling_unit": "paired seed label",
         },
-        "supersedes": {
-            "interval": [0.4440665361397965, 0.9085864330712335],
-            "procedure": (
-                "scripts/analyze_variance.py: random.Random(42), statistics.pstdev, "
-                "integer order statistics, 1000 resamples"
-            ),
-        },
+        # Why the count is 200k: the evidence behind the "not converged" reason below.
+        "upper_bound_stability": [
+            _upper_bound_spread(pix_arr, tr_arr, n_boot=1000, n_seeds=200),
+            _upper_bound_spread(pix_arr, tr_arr, n_boot=10_000, n_seeds=40),
+        ],
+        "supersedes": [
+            {
+                "interval": [0.43693997894168274, 0.8532156598546737],
+                "procedure": (
+                    "scripts/build_thesis_csvs.py: numpy.random.default_rng(42), "
+                    "numpy.std(ddof=1), linear percentiles, 1000 resamples"
+                ),
+                "reason": "upper bound is a low draw; not converged at 1000 resamples",
+            },
+            {
+                "interval": [0.4440665361397965, 0.9085864330712335],
+                "procedure": (
+                    "scripts/analyze_variance.py: random.Random(42), statistics.pstdev, "
+                    "integer order statistics, 1000 resamples"
+                ),
+            },
+        ],
     }
     _write_json(PLAN5_CAMPAIGN / "canonical_variance_result.json", canonical)
 

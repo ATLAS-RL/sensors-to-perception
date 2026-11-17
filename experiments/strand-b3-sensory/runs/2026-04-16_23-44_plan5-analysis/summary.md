@@ -16,7 +16,7 @@
 | σ progwd_abs10k | **7.79** |
 | mean Δ (progwd − pixel) | −2.68 pp |
 | **σ-ratio** | **0.627** |
-| canonical bootstrap 95% CI | **[0.4369, 0.8532]** |
+| canonical bootstrap 95% CI (200k resamples) | **[0.4511, 0.8880]** |
 | Pitman-Morgan p | **0.029** |
 | Levene p | **0.011** |
 

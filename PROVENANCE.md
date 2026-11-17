@@ -19,7 +19,7 @@ differences are the ones declared here.
 | `experiments/strand-b1-prescribed/` | `exp-3-foveated-vision` | `d103760` | `b071196` | canonical |
 | `experiments/strand-b1-crossenv/` | `exp-3-crafter-crossenv` | `6eabcd2` | `87047a5`, `eca6def` | producing |
 | `experiments/strand-b2-emergent/` | `exp-4-emergent-foveation` | `deaef49` | `deaef49` | audited |
-| `experiments/strand-b3-sensory/` | `exp-2-progressive-sensory-development` | `710b8bf` | `710b8bf` | canonical |
+| `experiments/strand-b3-sensory/` | `exp-2-progressive-sensory-development` | `3136b23` | `3136b23` | canonical |
 | `experiments/strand-b4-cfs/` | `exp-6-cortical-frequency-scaffolding` | `c6e55b7` | `c6e55b7` | audited |
 | `experiments/strand-c-coevo/` | `exp-5-reward-sensory-coevolution` | `d9afe6c` | `d9afe6c` | audited |
 | `experiments/thread-t-reeval/` | `paired-offset-reevaluation` | `3fca821` | `3fca821` | released |

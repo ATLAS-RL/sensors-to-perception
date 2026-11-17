@@ -36,7 +36,7 @@ actually supports.
 | `exp-3-crafter-crossenv/CLAUDE.md` | The `crafter_fovea_hp()` default-values trap | `experiments/strand-b1-crossenv/README.md` § Arms |
 | `exp-3-crafter-crossenv/CLAUDE.md` | Env-seam adapter contract and uint8→float32 normalisation rationale | `experiments/strand-b1-crossenv/README.md` § The environment seam |
 | `exp-2-progressive-sensory-development/CLAUDE.md` | Registered Plan 5 variance test failed at ten pairs (Pitman–Morgan *p*=0.0905) | `experiments/strand-b3-sensory/README.md` § Canonical result |
-| `exp-2-progressive-sensory-development/CLAUDE.md` | Unplanned 25-pair continuation: SD ratio 0.627, *p*=0.0294, bootstrap [0.4369, 0.8532]; capacity-confounded | `experiments/strand-b3-sensory/README.md` § Canonical result |
+| `exp-2-progressive-sensory-development/CLAUDE.md` | Unplanned 25-pair continuation: SD ratio 0.627, *p*=0.0294, bootstrap [0.4511, 0.8880]; capacity-confounded | `experiments/strand-b3-sensory/README.md` § Canonical result |
 | `exp-2-progressive-sensory-development/CLAUDE.md` | Plan-3/4 floor-lifting retraction; uncoupled *r* values (+0.448 ns, −0.185 ns) | `experiments/strand-b3-sensory/README.md` § Retracted analysis |
 | `exp-2-progressive-sensory-development/CLAUDE.md` | GA provenance: runs 007/009 exploratory, did not match full perception | `experiments/strand-b3-sensory/README.md` § GA provenance |
 | `exp-2-progressive-sensory-development/CLAUDE.md` | `aux_w*` + CUDA + Craftax deadlock, and the resulting treatment/device coupling | `experiments/strand-b3-sensory/README.md` § Running it |

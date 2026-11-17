@@ -146,7 +146,7 @@ campaign's `run.md`. Descriptive result:
 | σ pixel_baseline | 12.42 |
 | σ progwd_abs10k | **7.79** |
 | **σ-ratio** | **0.627** |
-| 95% CI (canonical bootstrap) | **[0.4369, 0.8532]** |
+| 95% CI (canonical bootstrap, 200k resamples) | **[0.4511, 0.8880]** |
 | Pitman-Morgan p | **0.029** |
 | Levene p | **0.011** |
 
