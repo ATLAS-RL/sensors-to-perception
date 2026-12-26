@@ -16,7 +16,7 @@ differences are the ones declared here.
 |---|---|---|---|---|
 | `experiments/strand-a-reward/exp-0-ga-optimized-reward-weights/` | `exp-0-ga-optimized-reward-weights` | `192d91a` | `192d91a` | audited |
 | `experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/` | `exp-1-cross-space-optimizer-comparison` | `e8f6376` | `e8f6376` | audited |
-| `experiments/strand-b1-prescribed/` | `exp-3-foveated-vision` | `d103760` | `b071196` | canonical |
+| `experiments/strand-b1-prescribed/` | `exp-3-foveated-vision` | `a9e7e02` | `b071196` | canonical |
 | `experiments/strand-b1-crossenv/` | `exp-3-crafter-crossenv` | `6eabcd2` | `87047a5`, `eca6def` | producing |
 | `experiments/strand-b2-emergent/` | `exp-4-emergent-foveation` | `4119a18` | `deaef49` | audited |
 | `experiments/strand-b3-sensory/` | `exp-2-progressive-sensory-development` | `3136b23` | `3136b23` | canonical |
@@ -36,10 +36,7 @@ checked against — it is not proof that every historical run used that commit. 
 
 Six of nine experiment subtrees match their thesis pins. Three use later exports.
 
-**`experiments/strand-b1-prescribed/`** — exported at `d103760`, thesis cites `b071196`. The three
-intervening commits are: a package rename from `src/` to `exp3/`, an agent-instructions commit
-(since stripped), and an unrelated negative-result autopsy document. The rename is
-behaviour-preserving.
+**`experiments/strand-b1-prescribed/`** — exported at `a9e7e02`, thesis cites `b071196`. The original export at `d103760` included the package rename to `exp3/`, internal instructions (stripped) and an autopsy document. The updated export includes a documentation rename and the Trial 9 cohort audit. Its manifest joins 285 saved results to resolved gaze settings and recorded arguments. It omits W&B account and machine metadata. Training logic, scores and preregistrations are unchanged.
 
 **`experiments/strand-b1-crossenv/`** — exported at `6eabcd2`, thesis cites `87047a5` and `eca6def`.
 The four intervening commits are: the same `src/` → `exp3/` rename, a hatchling packaging migration,

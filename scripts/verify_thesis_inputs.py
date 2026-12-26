@@ -106,6 +106,16 @@ SEED_EVIDENCE = [
 # `min_files` is used when the path is a directory whose contents matter.
 NAMED_ARTIFACTS = [
     (
+        "experiments/strand-b1-prescribed/trial9_cohorts.csv",
+        "B.1 run-level Trial 9 selection, extension and control records",
+        0,
+    ),
+    (
+        "experiments/strand-b1-prescribed/scripts/trial9_cohorts.py",
+        "B.1 cohort reconstruction and independent fresh comparison",
+        0,
+    ),
+    (
         "experiments/strand-b1-prescribed/runs/2026-04-17_07-39_003-phase2-hp-search/trials.jsonl",
         "B.1 Bayesian-optimisation search log (appendix compute manifest, hyperparameters)",
         0,

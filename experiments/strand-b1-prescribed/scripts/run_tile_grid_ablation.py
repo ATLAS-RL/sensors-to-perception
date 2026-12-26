@@ -4,8 +4,8 @@ Strengthening run for the CoRL 2026 paper. The headline +10.8 pp advantage was
 established at GRID_SIZE=9 (81 tiles). Reviewers will ask whether the gain is
 specific to that grid choice. This script reruns trial 9 at GRID_SIZE=7 (49
 tiles, TILE_SIZE=9) and GRID_SIZE=21 (441 tiles, TILE_SIZE=3) holding every
-other fovea hyperparameter constant, so the comparison isolates the gaze
-action-space size from the foveal geometry.
+other fovea hyperparameter at its seed-bump setting. The original six
+Phase 3 runs used a different gaze-loss weight.
 
 Substrate constraint: GRID_SIZE must divide NATIVE_SIZE=63 evenly. Of the clean
 divisors {1, 3, 7, 9, 21, 63}, 7 and 21 are the natural near-9x9 neighbours.
@@ -48,8 +48,8 @@ TRIAL9_FOVEA_RADIUS = 13.577349437974163
 TRIAL9_BASE_BLUR = 0.44240159876394114
 TRIAL9_PERIPHERAL_BLUR = 4.50269698154904
 
-# gaze_loss_weight remains at the trainer default 1e-3, matching the canonical
-# n=18 headline (the trial-9 footnote in main.tex documents this).
+# The default 1e-3 matches the twelve May extensions only. The pooled
+# n=18 reference also includes six selection runs at 0.001410.
 
 VALID_GRID_SIZES = (7, 21)
 

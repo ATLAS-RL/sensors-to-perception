@@ -1,23 +1,11 @@
-"""Seed bump — trial-9 prescribed-foveation winner, fresh independent seeds.
+"""Extend Trial 9 with learned gaze and the selected fovea geometry.
 
-Strengthening run for the CoRL 2026 paper (papers/01-foveation-prescribed-vs-
-emergent/2026-05-29_corl-2026/). Phase 3 reeval established trial 9 as the true
-winner at success ~0.727. This script appends *fresh, independent* seed samples
-so the pooled reeval n rises from 9 to ~20, the single most likely reviewer ask.
-
-This is NOT a new trainer. It reuses the exact Phase 3 stack — `ExperimentRunner`
--> `train_single_run` — and only differs from `run_phase3_reevaluate.py` by (a)
-training trial 9 *only* (not the full top-5) and (b) taking one seed per process
-so `odysseus enqueue-seeds` can fan it across the queue with resume-safety.
-
-REPLICATION CONTRACT (do not "fix" without understanding the consequence):
-`run_phase3_reevaluate.py` builds `FoveaHP` from trial 9's decoded fovea params
-but never threads `decoded["gaze_loss_weight"]` into `cfg.agent.gaze`. `FoveaHP`
-has no gaze_loss_weight field, so the agent used the trainer default glw=1e-3
-(see trainer.py:113), NOT the searched 1.41e-3 the README advertises. To keep
-the new samples poolable with the existing n=9, we replicate Phase 3 EXACTLY:
-fovea params from trial 9, gaze_loss_weight left at the 1e-3 default. Setting it
-to 1.41e-3 would create a different condition and silently bias the headline.
+The six Phase 3 runs that selected Trial 9 used scripts/run_one.py with
+--gaze-loss-weight 0.001410 (tmp/phase3/commands.txt, lines 19-24).
+run_phase3_reevaluate.py is a different path. This runner uses the default
+0.001, confirmed in all 120 extension configs. The June H1 pool combines
+6 + 30 and the later sensitivity 6 + 120. Only the extensions enter the
+July 120-vs-120 comparison. See trial9_cohorts.csv for the run-level join.
 
 Dispatch (worker-1-only is enforced by odysseus project config):
 
@@ -42,10 +30,8 @@ from omegaconf import DictConfig
 from exp3.sensory import FoveaHP
 from exp3.training.runner import ExperimentRunner
 
-# Trial 9 fovea hyperparameters — verbatim from tmp/phase2/trials.jsonl line 9
-# (the Phase-2 record), mirroring run_phase3_reevaluate.py:71-77. gaze_loss_weight
-# is intentionally absent here: FoveaHP has no such field and Phase 3 never
-# overrode the agent default. See REPLICATION CONTRACT above.
+# Full-precision Phase 2 geometry. Phase 3 passed four-decimal geometry
+# and set the gaze coefficient separately on the agent.
 TRIAL9_FOVEA_RADIUS = 13.577349437974163
 TRIAL9_BASE_BLUR = 0.44240159876394114
 TRIAL9_PERIPHERAL_BLUR = 4.50269698154904
@@ -54,7 +40,7 @@ CONDITION = "trial9_seedbump"
 TOTAL_STEPS = 50_000  # Phase 3 training horizon
 FINAL_EVAL_EPISODES = 50  # Phase 3 used 50
 
-# Seeds already consumed by the n=9 Phase 3 reeval pool. The bump MUST NOT
+# Seeds already consumed by the six-run Phase 3 reeval pool. The bump MUST NOT
 # re-emit any of these or the "fresh independent samples" claim is false.
 # base seeds [42, 123, 456] x offsets {+10000, +20000}.
 RESERVED_SEEDS = {10042, 10123, 10456, 20042, 20123, 20456}
@@ -102,7 +88,7 @@ def main(cfg: DictConfig) -> None:
     seed = training_seed(bump_index)
     if seed in RESERVED_SEEDS:
         raise SystemExit(
-            f"seed {seed} collides with the existing n=9 reeval pool "
+            f"seed {seed} collides with the existing six-run reeval pool "
             f"{sorted(RESERVED_SEEDS)} — the offset scheme is wrong."
         )
 

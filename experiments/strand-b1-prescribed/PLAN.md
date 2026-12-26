@@ -24,7 +24,7 @@ Create `/Users/ivantha/workspace/atlas-rl/exp-3-foveated-vision/` mirroring exp-
 
 ### Top-level
 - `pyproject.toml` **[edit from exp-2]** — name → `exp-3-foveated-vision`; add `cma>=3.3.0` and `optuna>=3.3.0` deps.
-- `README.md`, `CLAUDE.md`, `PLAN.md` **[new]** — mirror exp-2's structure; `PLAN.md` = this plan.
+- `README.md`, `AGENTS.md`, `PLAN.md` **[new]** — mirror exp-2's structure; `PLAN.md` = this plan.
 - `.gitignore` **[copy from exp-2]**.
 - `configs/`, `src/`, `scripts/`, `tests/`, `runs/`, `tmp/`, `wandb/` — directories.
 

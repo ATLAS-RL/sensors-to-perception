@@ -1,5 +1,8 @@
 """Phase 3 — winner's-curse reevaluation on top-5 Phase-2 configs.
 
+Historical Phase 3 used gen_phase3_commands.py and run_one.py. This separate
+runner passes geometry alone and cannot reproduce the selected gaze weights.
+
 For each of the top-5 fovea HPs from Phase 2, train on paired offset seeds
 (+10000, +20000) and evaluate at two horizons (h=100 and h=200 episode steps).
 Produces the winner's-curse gap table comparable to exp-1 Table 3.

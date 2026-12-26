@@ -37,8 +37,17 @@ Two qualifications matter for reading this number:
 - At equal scale the comparison against **learned gaze reverses direction** — see the fresh-120
   contrast in [`../../analysis/strand-b1/`](../../analysis/strand-b1/).
 
-The selected geometry is **trial 9**: `fovea_radius=13.58`, `base_blur=0.442`,
-`peripheral_blur=4.50`, `gaze_loss_weight=1.4e-3`.
+### Trial 9 cohorts
+
+All Trial 9 runs used learned gaze with selected geometry (radius 13.58, base blur 0.442, peripheral blur 4.50). The six Phase 3 runs used weight 0.001410, as recorded in [commands 19 to 24](tmp/phase3/commands.txt#L19). All 120 extensions used 0.001. The registered 36 and later 126 therefore contain 6 + 30 and 6 + 120 runs at the two weights. The fresh 30 and fresh 120 omit the same six. The latter give +1.96 pp against the 36 fixed-centre runs. The separate 120-versus-120 comparison uses 0.001 for both learned-gaze arms (two-sided Mann–Whitney U = 6764.5, p = 0.418). Neither weight nor selection history varies independently in the pooled comparison.
+
+The [manifest](trial9_cohorts.csv) records the script, arguments and resolved weight from each saved configuration alongside its seed, role and final result. Phase 2 search runs enter only the historical nine-run summary. The weight is inactive for fixed centre. Original paths are provenance identifiers. Raw W&B logs and temporary seed trees are outside this release. Each configuration pattern matched exactly one saved file. The June and July registrations retain their original wording, including the incorrect assumption of parity with the six selection runs.
+
+From this directory, with SciPy installed, check the seed grids, weights and 282 analysis scores against the supplement and recompute the contrasts.
+
+```sh
+python3 scripts/trial9_cohorts.py --supplement ../../analysis/strand-b1/per_seed_success.csv
+```
 
 ## Audit findings
 
@@ -102,5 +111,5 @@ F7 variant documented above; its fresh-run conclusions are success-rate contrast
 
 ## Provenance
 
-Source repository `exp-3-foveated-vision` at commit `d103760`; the thesis cites `b071196` as the
+Source repository `exp-3-foveated-vision` at commit `a9e7e02`; the thesis cites `b071196` as the
 canonical pin. See [`../../PROVENANCE.md`](../../PROVENANCE.md) for the delta.

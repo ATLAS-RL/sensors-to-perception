@@ -3,6 +3,8 @@
 The per-seed data and statistics ledger behind the prescribed-foveation results in
 Strand B.1, plus the script that recomputes them.
 
+The [Trial 9 audit](../../experiments/strand-b1-prescribed/README.md#trial-9-cohorts) links the individual results to the recorded weights. Prescribed indices 0 to 5 used 0.001410 and helped select Trial 9. Indices 6 to 35 are the fresh 30 and 6 to 125 the fresh 120, all at 0.001. The equal-scale comparison uses only the latter against default-geometry learned gaze at 0.001. A row index in this export is not a training seed.
+
 ## Files
 
 | File | What it is |
@@ -42,7 +44,7 @@ verdict; the later pools are sensitivities reported alongside it, not replacemen
 
 ## Provenance
 
-Both data files originate from the `papers` repository at commit `f33ee1b`, which is not published.
+The two data files in this directory originate from the `papers` repository at commit `f33ee1b`, which is not published.
 `perrung_stats.py` is a copy of the thesis-root script of the same name, with one change: its
 default input path pointed into the private `papers` repository, so it only ran on a machine that
 happened to have that repository checked out alongside the thesis. This copy defaults to the CSV

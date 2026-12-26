@@ -22,6 +22,8 @@ audit findings that weakened a headline, a search that optimised the wrong objec
 point. A release that quietly dropped these would present a cleaner record than the research
 actually supports.
 
+The [Trial 9 cohort audit](experiments/strand-b1-prescribed/README.md#trial-9-cohorts) corrects the earlier assumption of a common gaze-loss weight. The B.1 entries below refer to the original export before the source instruction file was renamed.
+
 ## Mapping
 
 | Source file (removed) | Claim preserved | Now lives in |
