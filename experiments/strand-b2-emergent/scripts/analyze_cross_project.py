@@ -1,13 +1,11 @@
 """Unified cross-project winner's-curse analysis (exp-1 + exp-3 + exp-4).
 
-Produces the headline table + figure for the methodology paper:
-three independent RL design spaces, each showing that post-correction,
-simpler baselines beat cleverer-looking optimized configurations.
+Compare historical success rates across three RL design spaces.
 
 Data sources (auto-discovered, fall back gracefully if missing):
   exp-1: `../exp-1-cross-space-optimizer-comparison/runs/<campaign>/`
   exp-3: `../exp-3-foveated-vision/runs/2026-04-17_12-30_004-phase3-reeval/reeval_results.json`
-  exp-4: local Phase 1 + Phase 3 campaign dirs (passed via --phase4-p1 / --phase4-p3)
+  exp-4: local Phase 1 + Phase 3 campaign dirs (passed via --phase4-phase1 / --phase4-phase3)
 
 Usage:
     uv run python scripts/analyze_cross_project.py \\
@@ -21,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -160,12 +159,48 @@ def exp4_summary(phase1_dir: Path, phase3_dir: Optional[Path]) -> Dict:
     return summary
 
 
+def phase1_comparison(p1: Dict) -> tuple[dict[str, float], set[str], str]:
+    """Compare unrounded success means. Positive margins favour pixels."""
+    scores = {name: row["mean"] for name, row in p1.items()}
+    if "pixel_baseline" not in scores or len(scores) < 2:
+        return {}, set(), "No comparison available. Phase 1 needs pixels and at least one mask."
+
+    pixel = scores["pixel_baseline"]
+
+    # Identical rates averaged in different seed orders can differ by a few ulps.
+    def tied(a, b):
+        return math.isclose(a, b, rel_tol=0, abs_tol=1e-12)
+
+    margins = {
+        name: 0.0 if tied(pixel, score) else (pixel - score) * 100
+        for name, score in scores.items()
+        if name != "pixel_baseline"
+    }
+    strongest = min(margins, key=margins.get)
+    weakest = max(margins, key=margins.get)
+    minimum = margins[strongest]
+    maximum = margins[weakest]
+    best = max(scores.values())
+    leaders = {name for name, score in scores.items() if tied(score, best)}
+    if minimum > 0:
+        outcome = "Pixels led every mask"
+    elif minimum == 0:
+        outcome = "Pixels tied for first"
+    else:
+        outcome = "Pixels trailed the best mask"
+    description = (
+        f"{outcome}. The minimum pixel margin was **{minimum:+.2f} pp** against `{strongest}`"
+        f" and the maximum was **{maximum:+.2f} pp** against `{weakest}`."
+    )
+    return margins, leaders, description
+
+
 def format_md(exp1: Dict, exp3: Dict, exp4: Dict) -> str:
     lines = []
     lines.append("# Winner's Curse in RL Optimization — Unified Analysis")
     lines.append("")
     lines.append(
-        "Three independent RL design spaces, three independent optimizers / learning mechanisms, one consistent lesson: simpler baselines beat cleverer-looking optimized configurations after paired-offset reevaluation."
+        "The tables compare historical success rates for reward weights, prescribed foveation and learned masks."
     )
     lines.append("")
 
@@ -217,36 +252,32 @@ def format_md(exp1: Dict, exp3: Dict, exp4: Dict) -> str:
     # exp-4
     lines.append("## 3. Learned soft-mask bandwidth bottleneck (exp-4)")
     lines.append("")
-    lines.append("### Phase 1 — 5 mask policies × 10 seeds × 50k")
+    lines.append("### Phase 1 mask comparison")
     lines.append("")
     p1 = exp4.get("phase1", {})
+    margins, leaders, comparison = phase1_comparison(p1)
     if p1:
-        order = [
-            c
-            for c in (
-                "pixel_baseline",
-                "uniform_mask",
-                "onehot_center",
-                "learned_b1e-5",
-                "learned_b1e-3",
-            )
-            if c in p1
-        ]
-        lines.append("| Condition | n | eval_success [95% CI] | unique top-1 tiles |")
-        lines.append("|---|---|---|---|")
-        pixel_mean = p1.get("pixel_baseline", {}).get("mean")
-        for cond in order:
-            r = p1[cond]
-            ci = f"{r['mean']:.3f} [{r['ci_lo']:.3f}, {r['ci_hi']:.3f}]"
-            marker = " ← **winner**" if cond == "pixel_baseline" else ""
-            lines.append(f"| {cond} | {r['n']} | {ci}{marker} | {r['unique_top1_mean']:.1f} |")
-        lines.append("")
-        if pixel_mean is not None:
-            worst = min(r["mean"] for r in p1.values())
+        lines.append(
+            "| Condition | n | eval_success [95% CI] | Pixel minus condition (pp) | Unique top-1 tiles |"
+        )
+        lines.append("|---|---|---|---|---|")
+        for cond, r in sorted(p1.items(), key=lambda item: -item[1]["mean"]):
+            ci = f"{r['mean']:.5f} [{r['ci_lo']:.3f}, {r['ci_hi']:.3f}]"
+            marker = ""
+            if cond in leaders:
+                marker = " ← **winner**" if len(leaders) == 1 else " ← **tied for first**"
+            gap = f"{margins[cond]:+.2f}" if cond in margins else "n/a"
             lines.append(
-                f"**Lesson:** `pixel_baseline` (no mask at all) beats every learned or prescribed mask by ≥ {(pixel_mean - worst) * 100:.0f}pp. Learned attention is task-adaptive (`learned_b1e-5` visits 18.8 unique top-1 tiles across training) but the bandwidth bottleneck always destroys more information than it saves."
+                f"| {cond} | {r['n']} | {ci}{marker} | {gap} | {r['unique_top1_mean']:.1f} |"
             )
         lines.append("")
+    lines.append(comparison)
+    if margins:
+        lines.append("")
+        lines.append(
+            "Margins use unrounded means and are rounded to the nearest 0.01 percentage point."
+        )
+    lines.append("")
     p3 = exp4.get("phase3")
     if p3:
         lines.append("### Phase 3 — winner's-curse reeval on top-3 β values")
@@ -266,14 +297,11 @@ def format_md(exp1: Dict, exp3: Dict, exp4: Dict) -> str:
         "1. **exp-1** (4-D intrinsic reward weights) — GA-optimized configurations look superior by 20pp pre-correction; post-correction, the zero-intrinsic-reward baseline beats them by 10pp."
     )
     lines.append(
-        "2. **exp-3** (4-D prescribed fovea HPs) — 4 of the BO top-5 configs drop 10-23pp after paired-offset reevaluation; only the median HP choice (trial 9) survives."
+        "2. **exp-3** compares Phase 2 and paired-offset success rates within selected trials."
     )
     lines.append(
-        "3. **exp-4** (learned soft-mask bandwidth bottleneck) — no β value in the sweep matches the pixel baseline; the learned attention mechanism is task-adaptive but always net-destructive of information."
-    )
-    lines.append("")
-    lines.append(
-        "The common thread: **optimization methods over RL hyperparameters or learned mechanisms produce configurations that look best on the validation distribution but systematically lose to simpler baselines under paired-offset reevaluation.** Paired-offset reevaluation at independent seed offsets (h=+10000, h=+20000) is a reliable corrective and should be standard for any RL HP / architecture selection reported at scale."
+        "3. **exp-4** compares observed Phase 1 means. The paired-offset reevaluation in Phase 3 "
+        "covers selected masks and does not establish a paired margin over pixels."
     )
     return "\n".join(lines)
 
@@ -302,13 +330,14 @@ def main():
             THESIS_COLORS,
             apply_thesis_style,
             save_figure,
-            wide,
         )
 
         apply_thesis_style()
 
-        # 3-panel landscape figure (will downscale ~70% in thesis if used at \textwidth).
-        fig, axes = plt.subplots(1, 3, figsize=wide(0.45), sharey=True)
+        # Use the full success scale so the reward panel cannot clip mask results.
+        fig, axes = plt.subplots(1, 3, figsize=(11, 3.6), sharey=True)
+        axes[0].set_ylim(0, 1)
+        axes[0].set_ylabel("Mean evaluation success")
 
         primary = THESIS_COLORS["blue"]
         winner = THESIS_COLORS["green"]
@@ -322,19 +351,22 @@ def main():
             ax.bar(range(len(names)), vals, color=colors)
             ax.set_xticks(range(len(names)))
             ax.set_xticklabels(names, rotation=30, ha="right")
-            ax.set_ylim(0.65, 0.82)
-            ax.set_ylabel("post-correction success")
             ax.set_title("exp-1: intrinsic rewards\n(GA loses to Extrinsic Only)")
             ax.axhline(vals[0], linestyle="--", color=winner, alpha=0.4)
 
         # exp-3 bar: phase2 mean vs reeval mean per trial
         ax = axes[1]
+        trials = (exp3 or {}).get("data") or []
         if exp3 and "trials" in exp3:
-            ts = exp3["trials"]
-            xs = range(len(ts))
-            p2s = [t[2] for t in ts]
-            res = [t[3] for t in ts]
-            labels = [f"T{t[1]}" for t in ts]
+            trials = [
+                {"trial": tid, "phase2_mean": p2, "reeval_mean": re}
+                for _, tid, p2, re, _ in exp3["trials"]
+            ]
+        if isinstance(trials, list) and trials:
+            xs = range(len(trials))
+            p2s = [t["phase2_mean"] for t in trials]
+            res = [t["reeval_mean"] for t in trials]
+            labels = [f"T{t['trial']}" for t in trials]
             width = 0.4
             ax.bar([x - width / 2 for x in xs], p2s, width, label="Phase 2", color=primary)
             ax.bar(
@@ -342,32 +374,28 @@ def main():
             )
             ax.set_xticks(list(xs))
             ax.set_xticklabels(labels)
-            ax.set_title("exp-3: prescribed fovea HPs\n(4 of 5 collapse post-reeval)")
+            ax.set_title("exp-3: prescribed foveation\nHistorical trial means")
             ax.legend()
 
         # exp-4 bar: phase 1 conditions
         ax = axes[2]
         p1 = exp4.get("phase1", {})
         if p1:
-            order = [
-                c
-                for c in (
-                    "pixel_baseline",
-                    "uniform_mask",
-                    "onehot_center",
-                    "learned_b1e-5",
-                    "learned_b1e-3",
-                )
-                if c in p1
-            ]
+            margins, leaders, _ = phase1_comparison(p1)
+            order = sorted(p1, key=lambda name: -p1[name]["mean"])
             means = [p1[c]["mean"] for c in order]
             errs_lo = [p1[c]["mean"] - p1[c]["ci_lo"] for c in order]
             errs_hi = [p1[c]["ci_hi"] - p1[c]["mean"] for c in order]
-            colors = [winner if c == "pixel_baseline" else primary for c in order]
+            colors = [winner if c in leaders else primary for c in order]
             ax.bar(range(len(order)), means, yerr=[errs_lo, errs_hi], color=colors, capsize=2.5)
             ax.set_xticks(range(len(order)))
             ax.set_xticklabels([c.replace("_", "\n") for c in order], rotation=0)
-            ax.set_title("exp-4: learned mask bandwidth\n(no mask beats pixel)")
+            caption = (
+                f"Minimum pixel margin {min(margins.values()):+.2f} pp"
+                if margins
+                else "No pixel comparison available"
+            )
+            ax.set_title(f"exp-4: Phase 1 masks\n{caption}")
 
         fig.suptitle("Winner's curse in RL optimization: three independent design spaces", y=1.02)
         plt.tight_layout()

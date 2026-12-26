@@ -25,8 +25,7 @@ task-optimal rather than a neuroscience-inspired design choice.
 
 **Negative, and decisively so.**
 
-At Phase 1, the unmodified `pixel_baseline` reaches **68.0%** and beats **every** masked condition
-by at least **20 pp**.
+In [Phase 1](analysis/winners_curse_unified.md#phase-1-mask-comparison), the unmodified `pixel_baseline` reached **68.0%**. Its smallest lead was **20.33 percentage points** over `onehot_center`. Its largest was **36.00 points** over `learned_b1e-3`.
 
 The Phase 2 β-sweep is monotone worse than pixel across all six tested settings: five non-zero
 values spanning four orders of magnitude, β ∈ {1e-6, 1e-5, 1e-4, 1e-3, 1e-2}, plus β=0. Phase 3's
@@ -94,5 +93,4 @@ selection or for its headline comparisons.
 
 ## Provenance
 
-Source repository `exp-4-emergent-foveation` at commit `deaef49`, which is also the thesis's
-audited pin. See [`../../PROVENANCE.md`](../../PROVENANCE.md).
+The thesis audited `exp-4-emergent-foveation` at `deaef49`. This export uses `4119a18` for the corrected Phase 1 comparison. See [provenance](../../PROVENANCE.md).

@@ -18,7 +18,7 @@ differences are the ones declared here.
 | `experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/` | `exp-1-cross-space-optimizer-comparison` | `e8f6376` | `e8f6376` | audited |
 | `experiments/strand-b1-prescribed/` | `exp-3-foveated-vision` | `d103760` | `b071196` | canonical |
 | `experiments/strand-b1-crossenv/` | `exp-3-crafter-crossenv` | `6eabcd2` | `87047a5`, `eca6def` | producing |
-| `experiments/strand-b2-emergent/` | `exp-4-emergent-foveation` | `deaef49` | `deaef49` | audited |
+| `experiments/strand-b2-emergent/` | `exp-4-emergent-foveation` | `4119a18` | `deaef49` | audited |
 | `experiments/strand-b3-sensory/` | `exp-2-progressive-sensory-development` | `3136b23` | `3136b23` | canonical |
 | `experiments/strand-b4-cfs/` | `exp-6-cortical-frequency-scaffolding` | `c6e55b7` | `c6e55b7` | audited |
 | `experiments/strand-c-coevo/` | `exp-5-reward-sensory-coevolution` | `d9afe6c` | `d9afe6c` | audited |
@@ -34,7 +34,7 @@ checked against — it is not proof that every historical run used that commit. 
 
 ### Where the export commit differs from the thesis pin
 
-Seven of nine experiment subtrees were exported at exactly the commit the thesis cites. Two differ:
+Six of nine experiment subtrees match their thesis pins. Three use later exports.
 
 **`experiments/strand-b1-prescribed/`** — exported at `d103760`, thesis cites `b071196`. The three
 intervening commits are: a package rename from `src/` to `exp3/`, an agent-instructions commit
@@ -47,9 +47,11 @@ an agent-instructions commit (stripped), and a documentation commit recording th
 corrected-centre campaign results. **`eca6def` is an ancestor of `87047a5`**, verified, so this
 single export covers both pinned arms.
 
-The later commit was exported in both cases so that every subtree in this release ships the same
+The two B.1 exports use later commits so that every subtree in this release ships the same
 `expN/` package-naming convention. A reader trying to run the code benefits from that consistency
 more than from byte-matching a commit they cannot fetch anyway.
+
+**`experiments/strand-b2-emergent/`** uses `4119a18` to correct the Phase 1 pixel margins in the unified report and figure. The previous report gave the largest lead as the minimum. The thesis cites `deaef49` and its lower bound of 20 percentage points still holds. The seed results and training code are unchanged.
 
 ## Declared patches
 

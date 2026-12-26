@@ -1,6 +1,6 @@
 # Winner's Curse in RL Optimization — Unified Analysis
 
-Three independent RL design spaces, three independent optimizers / learning mechanisms, one consistent lesson: simpler baselines beat cleverer-looking optimized configurations after paired-offset reevaluation.
+The tables compare historical success rates for reward weights, prescribed foveation and learned masks.
 
 ## 1. Intrinsic reward weights (exp-1 / exp-0)
 
@@ -22,17 +22,19 @@ Source: ../exp-3-foveated-vision/runs/2026-04-17_12-30_004-phase3-reeval/reeval_
 
 ## 3. Learned soft-mask bandwidth bottleneck (exp-4)
 
-### Phase 1 — 5 mask policies × 10 seeds × 50k
+### Phase 1 mask comparison
 
-| Condition | n | eval_success [95% CI] | unique top-1 tiles |
-|---|---|---|---|
-| pixel_baseline | 10 | 0.680 [0.597, 0.757] ← **winner** | 0.0 |
-| uniform_mask | 10 | 0.420 [0.327, 0.507] | 1.0 |
-| onehot_center | 10 | 0.477 [0.413, 0.540] | 1.0 |
-| learned_b1e-5 | 10 | 0.417 [0.350, 0.483] | 18.8 |
-| learned_b1e-3 | 10 | 0.320 [0.207, 0.433] | 9.0 |
+| Condition | n | eval_success [95% CI] | Pixel minus condition (pp) | Unique top-1 tiles |
+|---|---|---|---|---|
+| pixel_baseline | 10 | 0.68000 [0.597, 0.757] ← **winner** | n/a | 0.0 |
+| onehot_center | 10 | 0.47667 [0.413, 0.540] | +20.33 | 1.0 |
+| uniform_mask | 10 | 0.42000 [0.327, 0.507] | +26.00 | 1.0 |
+| learned_b1e-5 | 10 | 0.41667 [0.350, 0.483] | +26.33 | 18.8 |
+| learned_b1e-3 | 10 | 0.32000 [0.207, 0.433] | +36.00 | 9.0 |
 
-**Lesson:** `pixel_baseline` (no mask at all) beats every learned or prescribed mask by ≥ 36pp. Learned attention is task-adaptive (`learned_b1e-5` visits 18.8 unique top-1 tiles across training) but the bandwidth bottleneck always destroys more information than it saves.
+Pixels led every mask. The minimum pixel margin was **+20.33 pp** against `onehot_center` and the maximum was **+36.00 pp** against `learned_b1e-3`.
+
+Margins use unrounded means and are rounded to the nearest 0.01 percentage point.
 
 ### Phase 3 — winner's-curse reeval on top-3 β values
 
@@ -50,7 +52,5 @@ Source: ../exp-3-foveated-vision/runs/2026-04-17_12-30_004-phase3-reeval/reeval_
 Across three independent design spaces:
 
 1. **exp-1** (4-D intrinsic reward weights) — GA-optimized configurations look superior by 20pp pre-correction; post-correction, the zero-intrinsic-reward baseline beats them by 10pp.
-2. **exp-3** (4-D prescribed fovea HPs) — 4 of the BO top-5 configs drop 10-23pp after paired-offset reevaluation; only the median HP choice (trial 9) survives.
-3. **exp-4** (learned soft-mask bandwidth bottleneck) — no β value in the sweep matches the pixel baseline; the learned attention mechanism is task-adaptive but always net-destructive of information.
-
-The common thread: **optimization methods over RL hyperparameters or learned mechanisms produce configurations that look best on the validation distribution but systematically lose to simpler baselines under paired-offset reevaluation.** Paired-offset reevaluation at independent seed offsets (h=+10000, h=+20000) is a reliable corrective and should be standard for any RL HP / architecture selection reported at scale.
+2. **exp-3** compares Phase 2 and paired-offset success rates within selected trials.
+3. **exp-4** compares observed Phase 1 means. The paired-offset reevaluation in Phase 3 covers selected masks and does not establish a paired margin over pixels.

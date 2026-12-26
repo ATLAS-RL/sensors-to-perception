@@ -31,7 +31,7 @@ Create `/Users/ivantha/workspace/atlas-rl/exp-4-emergent-foveation/` mirroring e
 
 ### Top-level
 - `pyproject.toml` **[edit from exp-3]** — name → `exp-4-emergent-foveation`. No new deps required.
-- `README.md`, `CLAUDE.md`, `PLAN.md` **[new]** — mirror exp-3; `PLAN.md` = the final version of this document.
+- `README.md`, `AGENTS.md`, `PLAN.md` **[new]** — mirror exp-3; `PLAN.md` = the final version of this document.
 - `.gitignore` **[copy from exp-3]**.
 - `configs/`, `src/`, `scripts/`, `tests/`, `runs/`, `tmp/`, `wandb/` — directories.
 
