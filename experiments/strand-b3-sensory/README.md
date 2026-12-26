@@ -11,7 +11,13 @@ at the Strand A values (`curiosity=1.0, exploration=0.5, skill=2.0, death=5.0, e
 that only the perceptual schedule varies.
 
 The programme also tests two privileged-perception mechanisms: an auxiliary symbolic-prediction
-path, and progressive withdrawal of privileged input.
+path, and progressive withdrawal of symbolic input to value updates.
+
+## What progressive withdrawal changes
+
+In Plans 4 and 5, [`progwd_abs10k`](scripts/run_plan4.py) changes **value updates only**. The [student loop](exp2/distillation/trainer.py) stores current and next symbols in replay but calls `select_action(obs)` with pixels alone. The [agent](exp2/distillation/agent.py) uses `forward_pixel_only` for greedy actions from the start, including checkpoint and final evaluation. Random exploration also needs no symbols.
+
+For each update at environment step `t`, the current Q estimate, online next-action choice for the Bellman target and target valuation use replayed symbols with weight `max(1 - t / 10000, 0)`. From step 10,000 the symbolic features contribute zero. The dual encoder and wider head remain.
 
 ## Canonical result
 

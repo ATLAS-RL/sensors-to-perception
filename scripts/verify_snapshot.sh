@@ -59,7 +59,7 @@ EXPECTED_MODIFIED_PATHS=(
   "experiments/strand-b2-emergent|.gitignore|5a3811677230862095884d7e71654f0dc1d99c843b244c9c8b4069a2af6241d4"
   "experiments/strand-b2-emergent|README.md|6449a4c4f0e4c94c3610efe472833c77239d15980bc21c60e30426299d1a0cb8"
   "experiments/strand-b2-emergent|pyproject.toml|3b99516a5813dddc542f7f474dead5c487a83e2e86007758d4ef7b7f52e93d05"
-  "experiments/strand-b3-sensory|README.md|bc01569f25add458a353f3dff1a848a45f1cb67d4aa0a0fb7dbce58c74ad482e"
+  "experiments/strand-b3-sensory|README.md|764a3959df6e78b6f48ccccd7a50cf2e16e1a5047264960160b244b0903778db"
   "experiments/strand-b3-sensory|pyproject.toml|675db578841c6a1121792b9f94fdec694b48ca55a66a66597110abc0da50f5b8"
   "experiments/strand-b4-cfs|README.md|5f42eaa8f4412c30649dc92c320f0c8bdb5b1e5f47e3b85ea6597e8eb7258e44"
   "experiments/strand-b4-cfs|pyproject.toml|364cb4e39487ad490bde923a2b7b9ed4bd426c5bc4273f5c675a3ac273cafa87"
