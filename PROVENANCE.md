@@ -52,11 +52,12 @@ more than from byte-matching a commit they cannot fetch anyway.
 
 ## Declared patches
 
-Beyond the removals and recovered payload described below, thirty-two exported files were modified
+Beyond the removals and recovered payload described below, thirty-three exported files were modified
 after export: eight `pyproject.toml` dependency declarations, nine experiment `README.md` files
 rewritten for external readers, four `.gitignore` files narrowed to admit recovered evidence,
-seven repository locks regenerated after the dependency rewrites, and four historical aggregate
-JSON files normalized by removing trailing NUL padding. Strand B.4's release lock and the
+seven repository locks regenerated after the dependency rewrites, four historical aggregate
+JSON files normalized by removing trailing NUL padding and the Strand C Phase 3 analyser.
+Strand C’s budget regression test, Strand B.4's release lock and the
 release-native Strand A umbrella README were added rather than exported. The snapshot verifier
 recognises these paths separately and rejects every undeclared difference.
 
@@ -122,6 +123,10 @@ per-seed results, campaign `run.md` narratives, `PLAN.md` documents, and resolve
 The four byte-normalized JSON files and release-reconstructed repository locks are the explicit
 exceptions above.
 
+### Strand C substitution audit
+
+The [budget audit](experiments/strand-c-coevo/README.md#phase-3-budget-audit) updates `scripts/analyze_phase3.py` and adds `tests/test_phase3_factorial.py` within Strand C. The verifier pins both files by digest. The historical export stays at `d9afe6c`, including its trainer, campaign narratives and all recovered records. The new analysis separates one short run and leaves the Top1 full-perception effect unestimated. The compute manifest counts its training cap as 100 steps.
+
 ## Recovered payload
 
 A `git archive` export carries only files the source repository **tracked**. Four trees that the
@@ -129,7 +134,7 @@ thesis cites as evidence were untracked there, so the published snapshot did not
 them, and `verify_snapshot.sh` passed anyway: it compares the release against that same export, so
 it was structurally blind to the omission. They were recovered from the source working trees and
 now ship. Each corresponding release `.gitignore` was narrowed accordingly, which accounts for the
-four `.gitignore` modifications in the twenty-one-file deviation set above.
+four `.gitignore` modifications in the declared patches above.
 
 | Recovered | Files | Was excluded by | Why it is needed |
 |---|---|---|---|

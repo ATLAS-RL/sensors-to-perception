@@ -64,7 +64,8 @@ EXPECTED_MODIFIED_PATHS=(
   "experiments/strand-b4-cfs|README.md|5f42eaa8f4412c30649dc92c320f0c8bdb5b1e5f47e3b85ea6597e8eb7258e44"
   "experiments/strand-b4-cfs|pyproject.toml|364cb4e39487ad490bde923a2b7b9ed4bd426c5bc4273f5c675a3ac273cafa87"
   "experiments/strand-c-coevo|.gitignore|b13dc3a7c5b949afa6dc2c4bcdd0f894f1a5bdd109bfb2ea9b6217ae33c4ace5"
-  "experiments/strand-c-coevo|README.md|7c0f44e4e0668b4bdf2597f347ec5751bc340d4786da73485f3306f37bd79d0c"
+  "experiments/strand-c-coevo|README.md|a2b23988283249e673aa0c2babf36eedbb1b351e41c5056a465d83ab2a57a575"
+  "experiments/strand-c-coevo|scripts/analyze_phase3.py|b6ca3295ef6d721664432fff828b7a9d6d71f6995f5a0064db513f1820eeaa17"
   "experiments/strand-c-coevo|pyproject.toml|9572bc21960e1e0739ab1ef8a5ee92878753a886151f2deebafc2454fa9e6173"
   "experiments/thread-t-reeval|README.md|7b137bf7c81bc5860337604a2e98a7805dbbf190c753f14f5eb46efd9bc2d81c"
   "experiments/strand-a-reward/exp-0-ga-optimized-reward-weights|uv.lock|c985831d538c3c88860f4031d15b8d853c8a1b7ee7b3cab00b5219f6eb0df0d4"
@@ -82,6 +83,7 @@ EXPECTED_MODIFIED_PATHS=(
 
 # Exact release-added files are approved by path and digest, like modified files.
 EXPECTED_ADDED_FILE_PATHS=(
+  "experiments/strand-c-coevo|tests/test_phase3_factorial.py|1f093718b85e37c211fc7bbec475262a988eb027a89c778d4cd9e3ceb4dc7591"
   "experiments/strand-b4-cfs|uv.lock|29314c25d4a1433e481a32d8402398ab7b2b47c4a8c284c391b546762c1249ae"
 )
 

@@ -25,7 +25,7 @@ Usage:
     uv run python scripts/analyze_phase3.py \
         --phase1-dir tmp/phase1 \
         --phase3-dir tmp/phase3-factorial \
-        --out tmp/phase3-analysis
+        --out tmp/phase3-audit
 """
 
 from __future__ import annotations
@@ -82,8 +82,15 @@ def _bootstrap_ci(
 # ---------------------------------------------------------------------------
 
 
-def _load_factorial(phase3_dir: Path) -> Dict[str, Dict]:
-    """Returns {label: {config_idx, method, variant_axis, variant_name, fitnesses: [...]}}."""
+# Executed Phase 3 protocol (run 004), distinct from the launcher's planned budget.
+PHASE3_BUDGET = {"training_episodes": 50, "eval_episodes": 80, "max_steps": 500}
+PHASE3_SEEDS = (42, 123, 456, 789, 1337)
+
+
+def _load_factorial(
+    phase3_dir: Path, budget: dict = PHASE3_BUDGET, seeds: tuple = PHASE3_SEEDS
+) -> Dict[str, Dict]:
+    """Keep off-protocol records visible but outside the per-label sample."""
     out: Dict[str, Dict] = {}
     for rj in sorted(phase3_dir.glob("*/seed_*/results.json")):
         d = json.loads(rj.read_text())
@@ -97,10 +104,31 @@ def _load_factorial(phase3_dir: Path) -> Dict[str, Dict]:
                 "variant_name": d.get("variant_name"),
                 "fitnesses": [],
                 "seeds": [],
+                "expected_budget": budget,
+                "excluded": [],
             },
         )
+        seed = int(d["seed"])
+        actual = {key: d.get("args", {}).get(key) for key in budget}
+        completed = d.get("best_fitness_result", {}).get("episodes_completed")
+        if actual != budget or completed != budget["eval_episodes"] or seed not in seeds:
+            entry["excluded"].append(
+                {
+                    "path": str(rj.relative_to(phase3_dir)),
+                    "seed": seed,
+                    "budget": actual,
+                    "episodes_completed": completed,
+                    "fitness": d["best_fitness"],
+                }
+            )
+            continue
+        if seed in entry["seeds"]:
+            raise ValueError(f"Duplicate factorial result for {label} seed {seed}")
         entry["fitnesses"].append(float(d["best_fitness"]))
-        entry["seeds"].append(int(d["seed"]))
+        entry["seeds"].append(seed)
+    for entry in out.values():
+        entry["missing_seeds"] = sorted(set(seeds) - set(entry["seeds"]))
+        entry["complete"] = not entry["missing_seeds"]
     return out
 
 
@@ -111,35 +139,27 @@ def _factorial_summary(factorial: Dict[str, Dict]) -> Dict[str, Dict]:
         by_config[e["config_idx"]].append((label, e))
 
     summary: Dict[str, Dict] = {}
-    for cfg_idx, entries in sorted(by_config.items()):
+    for entries in by_config.values():
         # Find "self" baseline per axis if present.
         self_by_axis: Dict[str, List[float]] = {}
         for _lab, e in entries:
-            if e["variant_name"] == "self":
+            if e["variant_name"] == "self" and e["complete"]:
                 self_by_axis[e["variant_axis"]] = e["fitnesses"]
         for label, e in entries:
             vals = e["fitnesses"]
-            mean = float(np.mean(vals))
-            std = float(np.std(vals, ddof=1)) if len(vals) > 1 else 0.0
-            ci_lo, ci_hi = _bootstrap_ci(vals)
-            self_vals = self_by_axis.get(e["variant_axis"], [])
-            g_vs_self = (
-                _hedges_g(vals, self_vals)
-                if self_vals and e["variant_name"] != "self"
-                else float("nan")
-            )
+            self_vals = self_by_axis.get(e["variant_axis"])
+            g_vs_self = None
+            if e["complete"] and self_vals and e["variant_name"] != "self":
+                g_vs_self = _hedges_g(vals, self_vals)
+            ci_lo, ci_hi = _bootstrap_ci(vals) if len(vals) > 1 else (None, None)
             summary[label] = {
-                "config_idx": cfg_idx,
-                "source_method": e["source_method"],
-                "variant_axis": e["variant_axis"],
-                "variant_name": e["variant_name"],
+                **e,
                 "n": len(vals),
-                "mean": mean,
-                "std": std,
+                "mean": float(np.mean(vals)) if vals else None,
+                "std": float(np.std(vals, ddof=1)) if len(vals) > 1 else None,
                 "ci_lo": ci_lo,
                 "ci_hi": ci_hi,
                 "hedges_g_vs_self": g_vs_self,
-                "fitnesses": vals,
             }
     return summary
 
@@ -294,22 +314,74 @@ def _decoded_top5_plot(factorial: Dict[str, Dict], out_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
+def _factorial_report(factorial: dict, budget: dict, seeds: tuple) -> List[str]:
+    lines = ["## Phase 3 factorial variant effects (Hedges' g vs self-control)", ""]
+    lines += [
+        f"Required budget (train/eval/step cap): {budget['training_episodes']}/"
+        f"{budget['eval_episodes']}/{budget['max_steps']}. Expected labels: {seeds}.",
+        "Incomplete means are sensitivities only. Both cells must be complete to report g.",
+        "",
+        "| config | axis | variant | n | mean | g vs self | status |",
+        "|-------:|------|---------|--:|------|----------:|--------|",
+    ]
+    for s in sorted(
+        factorial.values(),
+        key=lambda entry: (entry["config_idx"], entry["variant_axis"], entry["variant_name"]),
+    ):
+        g = s["hedges_g_vs_self"]
+        g_str = f"{g:+.3f}" if g is not None else "—"
+        mean = f"{s['mean']:.5f}" if s["n"] else "—"
+        status = "complete" if s["complete"] else f"incomplete, missing {s['missing_seeds']}"
+        if s["complete"] and s["variant_name"] != "self" and g is None:
+            status += ", no complete self"
+        lines.append(
+            f"| top{s['config_idx']} | {s['variant_axis']} | {s['variant_name']} | "
+            f"{s['n']} | {mean} | {g_str} | {status} |"
+        )
+    lines.append("")
+    for cell in factorial.values():
+        for row in cell["excluded"]:
+            lines.append(
+                f"- Excluded `{row['path']}`, budget {row['budget']}, "
+                f"scored {row['episodes_completed']}, fitness {row['fitness']}."
+            )
+
+    return lines
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--phase1-dir", type=Path, default=Path("tmp/phase1"))
     parser.add_argument("--phase3-dir", type=Path, default=Path("tmp/phase3-factorial"))
-    parser.add_argument("--out", type=Path, default=Path("tmp/phase3-analysis"))
+    parser.add_argument("--out", type=Path, default=Path("tmp/phase3-audit"))
+    for key, value in PHASE3_BUDGET.items():
+        parser.add_argument("--" + key.replace("_", "-"), type=int, default=value)
+    parser.add_argument("--seeds", default=",".join(map(str, PHASE3_SEEDS)))
+    parser.add_argument("--factorial-only", action="store_true", help="Skip Phase 1 and figures")
     args = parser.parse_args()
+    seeds = tuple(int(seed) for seed in args.seeds.split(","))
+    if len(set(seeds)) != len(seeds) or len(seeds) < 2:
+        parser.error("provide at least two distinct seed labels")
+    budget = {key: vars(args)[key] for key in PHASE3_BUDGET}
 
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "phase3_figs").mkdir(parents=True, exist_ok=True)
 
     # Factorial summary.
-    factorial_raw = _load_factorial(args.phase3_dir) if args.phase3_dir.exists() else {}
-    factorial = _factorial_summary(factorial_raw) if factorial_raw else {}
-    (args.out / "factorial_summary.json").write_text(json.dumps(factorial, indent=2, default=float))
+    factorial_raw = _load_factorial(args.phase3_dir, budget, seeds)
+    if args.factorial_only and not factorial_raw:
+        parser.error(f"No factorial results under {args.phase3_dir}")
+    factorial = _factorial_summary(factorial_raw)
+    (args.out / "factorial_summary.json").write_text(
+        json.dumps(factorial, indent=2, allow_nan=False)
+    )
+
+    if args.factorial_only:
+        lines = _factorial_report(factorial, budget, seeds)
+        (args.out / "analysis.md").write_text("\n".join(lines) + "\n")
+        return 0
 
     # Phase 1 ANOVA.
+    (args.out / "phase3_figs").mkdir(parents=True, exist_ok=True)
     anova_out: dict = {}
     h4_out: dict = {}
     if args.phase1_dir.exists():
@@ -371,21 +443,8 @@ def main() -> int:
     else:
         lines += ["(No Phase 1 evals yet.)", ""]
 
-    # Factorial variant summary.
     if factorial:
-        lines += ["## Phase 3 factorial variant effects (Hedges' g vs self-control)", ""]
-        lines += ["| config | axis | variant | n | mean | g vs self |"]
-        lines += ["|-------:|------|---------|--:|------|----------:|"]
-        for label, s in sorted(
-            factorial.items(),
-            key=lambda kv: (kv[1]["config_idx"], kv[1]["variant_axis"], kv[1]["variant_name"]),
-        ):
-            g = s["hedges_g_vs_self"]
-            g_str = f"{g:+.3f}" if not (g != g) else "—"
-            lines.append(
-                f"| top{s['config_idx']} | {s['variant_axis']} | {s['variant_name']} | "
-                f"{s['n']} | {s['mean']:.4f} | {g_str} |"
-            )
+        lines += _factorial_report(factorial, budget, seeds)
 
     (args.out / "analysis.md").write_text("\n".join(lines))
     print(f"Wrote Phase 3 analysis to {args.out}/")

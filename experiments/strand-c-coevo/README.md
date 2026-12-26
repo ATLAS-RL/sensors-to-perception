@@ -98,8 +98,17 @@ landed only 5 of 9 tasks. **The thesis headline uses the executed B=80 numbers.*
 - **Phase 3 mechanism study.** Exploratory one-axis substitutions on the top-5 configurations,
   across four reward settings and four sensor regimes.
 
-The campaign completed 2026-04-20: 70 Phase-1 cells, 80 Phase-2 reevaluation cells, and 200 Phase-3
-factorial cells.
+The April campaign produced 70 Phase-1 records, 80 Phase-2 reassessments and 200 Phase-3 records in 40 cells.
+
+## Phase 3 budget audit
+
+Of 200 saved runs, 199 used 50 training episodes, 80 evaluation episodes and a 500-step cap per episode. In `top1_bayesian_opt_s2026__sensor_full_perception`, label 42 used 2 training episodes, 2 evaluation episodes and a 50-step cap. The two scored episodes totalled 100 steps. Pooling its 0.3000 with the other scores produced the historical mean of 0.71077 and Hedges’ g of −0.58068.
+
+The other four scores average **0.81346**, a sensitivity only. The sensor control averages 0.81523 over five runs. Leave the five-run contrast unestimated. Among complete default substitutions, extrinsic-only reward had the higher mean in three of five comparisons and full perception in four of four. These seven directions in nine comparisons cannot establish component necessity, compensation or equivalence. C-H2 remains withdrawn.
+
+Run `uv run python scripts/analyze_phase3.py --factorial-only` from this directory. It writes `tmp/phase3-audit/{factorial_summary.json,analysis.md}` separately from the original `tmp/phase3-analysis/`. The audit checks the recorded budget, completed evaluation count and run labels before estimating effects. For another protocol specify `--training-episodes`, `--eval-episodes`, `--max-steps` and `--seeds` explicitly.
+
+This correction supersedes the substitution claims in the [April campaign record](runs/2026-04-20_03-00_004-phase3-factorial/run.md) and the [publication summary](runs/2026-04-20_12-30_007-publication-summary/run.md). Historical scores used the original sensory schedules during evaluation.
 
 ## Layout
 

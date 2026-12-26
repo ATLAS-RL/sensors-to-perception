@@ -425,14 +425,15 @@ MANUAL_OVERRIDES: dict[str, Override] = {
                "campaign is walked separately by is_exp3_power_campaign."),
     ),
     "exp-5 (reward x sensory coevolution)": Override(
-        seeds=350, env_steps=87_750_000, gpu_hours=150.0,
+        seeds=350, env_steps=3_509 * 25_000 + 2 * 50, gpu_hours=150.0,
         hardware="worker-1",
         notes=("350 outer method/seed records comprise 70 Phase-1 tasks, 80 Phase-2 "
-               "reevaluations, and 200 Phase-3 factorial cells. The Phase-1 search "
+               "reevaluations, and 200 Phase-3 records. The Phase-1 search "
                "tasks contain 3,200 candidate evaluations, while its 30 fixed-baseline "
                "tasks contain one each; with Phases 2 and 3 this is 3,510 candidate "
-               "trainings x 25k env-steps = 87.75M. Source: the released Strand C "
-               "campaign run.md files."),
+               "trainings. The Top1 full-perception run labelled 42 had a cap of 2 x 50 "
+               "training steps. The other 3,509 caps were 25k each. Sources: Strand C "
+               "campaign notes and tmp/phase3-factorial results.json budgets."),
     ),
     "exp-5 (full-budget sensitivity)": Override(
         seeds=5, env_steps=15_350_000, gpu_hours=7.44,
