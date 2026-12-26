@@ -13,6 +13,8 @@ The scope is the `CLAUDE.md` content present at each source commit recorded in `
 Public READMEs also incorporate later thesis-audit corrections; those additions are canonical but
 are not presented here as claims relocated from an earlier file.
 
+The [December correction to the B.1 cross-environment comparison](experiments/strand-b1-crossenv/README.md#audit-findings) is one such later addition. It withdraws only the supporting Δ-IRIS interpretation in the frozen June narrative.
+
 ## Why this matters
 
 Most of what was carried across is **unflattering**: retracted statistics, superseded result states,

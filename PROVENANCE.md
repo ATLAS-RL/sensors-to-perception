@@ -199,6 +199,8 @@ and recomputes all 80 Strand A candidate rows from the now-released source recor
 
 ### Historical documents are frozen
 
+The [B.1 cross-environment correction](experiments/strand-b1-crossenv/README.md#audit-findings) of 26 December 2026 supersedes the Δ-IRIS interpretation in [the June narrative, line 33](experiments/strand-b1-crossenv/runs/2026-06-20_01-40_slice02-crafter-crossenv/run.md#L33). The export remains at `6eabcd2`. Only the curated README changed within this subtree, with its new digest pinned in the snapshot verifier.
+
 `runs/*/run.md` and `PLAN.md` files are **contemporaneous records**, left exactly as written. They
 therefore contain things a reader should expect and not mistake for errors in the release:
 

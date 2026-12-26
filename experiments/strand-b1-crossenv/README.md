@@ -33,6 +33,8 @@ This result supplies the thesis's "environment-specific" qualifier on the B.1 ga
 
 ## Audit findings
 
+**Correction of 26 December 2026.** The [June run note, line 33](runs/2026-06-20_01-40_slice02-crafter-crossenv/run.md#L33) cites a separate Δ-IRIS experiment as evidence of a null effect and increased variance. We withdraw that corroboration. Its 100k-frame summaries (Runs 003, 005 and 015) describe random collection before the first actor update. Neither their spread nor the comparison after recentring measures a trained policy. The separate checkpoint evaluation and multi-epoch study address different comparisons. This correction leaves the Double DQN results above unchanged.
+
 **F3 — the centre tile was the left edge.** Until the 2026-07-12 fix (commit `87047a5`), the
 "centre" tile on the 8×8 grid was computed as `64 // 2 = 32`, which is (row 4, col 0) — the **left
 edge**, not the centre. The correct centre is **36** = (row 4, col 4), by the formula

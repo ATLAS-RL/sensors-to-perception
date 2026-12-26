@@ -54,7 +54,7 @@ EXPECTED_MODIFIED_PATHS=(
   "experiments/strand-b1-prescribed|.gitignore|7b33b4247a40b3f4bae84de29fe4439a4f1d390159c410ad36130fec533bc503"
   "experiments/strand-b1-prescribed|README.md|4a6eef0b77271e267f91510e294a1c7f601f1aef7b2d082353f95f7c3ab82f66"
   "experiments/strand-b1-prescribed|pyproject.toml|a23f15d4f4504c65ce520a69f3f5d22ced84bfbb978d9c55231dfb688381723e"
-  "experiments/strand-b1-crossenv|README.md|700578059c5391984d82c47fc68ee6473f53d34e8d2f833b6e935290985b6c30"
+  "experiments/strand-b1-crossenv|README.md|66ff3fec2c8631f37f445832f548bb39c5ceab84f0686eeb5a88829bfa17c08d"
   "experiments/strand-b1-crossenv|pyproject.toml|e4bbeedc9ed8915f4b32d5321565a9a580068bb26e918b06ca978af666035936"
   "experiments/strand-b2-emergent|.gitignore|5a3811677230862095884d7e71654f0dc1d99c843b244c9c8b4069a2af6241d4"
   "experiments/strand-b2-emergent|README.md|de624a746d8ad0ffd0ab443fead61f3e05abbbb43576bd0afda98b9c30a2d325"
