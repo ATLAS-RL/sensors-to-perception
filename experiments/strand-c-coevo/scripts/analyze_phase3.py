@@ -7,7 +7,7 @@ Consumes:
 Produces:
   <out>/factorial_summary.json   — per-variant mean / std / 95% CI / Hedges' g vs self
   <out>/anova.json               — descriptive nested fits on both Phase 1 sensory axes
-  <out>/h4_conditional.json      — conditional Hedges' g per sensor regime
+  <out>/h4_conditional.json      — Q4 minus Q1 fitness by axis, grouping and sensory half
   <out>/phase3_figs/fig2_decoded_top5.png
   <out>/phase3_figs/fig3_interaction.png
   <out>/analysis.md              — descriptive projections and factorial audit
@@ -31,7 +31,7 @@ from typing import Dict, List, Tuple
 import numpy as np
 
 from exp5.analysis.interaction_analysis import (
-    conditional_hedges_g,
+    conditional_reward_contrast,
     summarize_x_halves,
     two_way_anova,
 )
@@ -219,14 +219,54 @@ def _interaction_report(result: dict) -> List[str]:
 
 
 def _h4_conditional(fitnesses: np.ndarray, xs: np.ndarray) -> dict:
-    r_sum, s_sum = summarize_x_halves(xs)
-    g_full = conditional_hedges_g(fitnesses, r_sum, s_sum, "full")
-    g_poor = conditional_hedges_g(fitnesses, r_sum, s_sum, "impoverished")
+    weights, corrected = summarize_x_halves(xs)
+    axes = {"registered_naive": xs[:, 5:18].mean(axis=1), "post_hoc_corrected": corrected}
+    out = {}
+    for axis, scores in axes.items():
+        out[axis] = {}
+        for grouping in ("global", "within_regime"):
+            row = {
+                regime: conditional_reward_contrast(fitnesses, weights, scores, regime, grouping)
+                for regime in ("full", "impoverished")
+            }
+            full, imp = row["full"]["g"], row["impoverished"]["g"]
+            available = full is not None and imp is not None
+            row["signed_gap"] = imp - full if available else None
+            row["magnitude_gap"] = abs(imp) - abs(full) if available else None
+            out[axis][grouping] = row
     return {
-        "hedges_g_reward_effect_under_full": float(g_full),
-        "hedges_g_reward_effect_under_impoverished": float(g_poor),
-        "delta": float(g_poor - g_full),
+        "analysis": "descriptive",
+        "contrast": "Q4 minus Q1 fitness by mean reward weight",
+        "gap_order": "impoverished minus full",
+        "axes": out,
     }
+
+
+def _h4_report(results: dict) -> list[str]:
+    def display(value):
+        return f"{value:+.3f}" if value is not None else "unestimated"
+
+    lines = [
+        "## H4 conditional magnitude",
+        "",
+        "Descriptive Phase 1 rows clustered within optimiser runs. H4 remains unresolved.",
+        "Full and impoverished denote the upper and lower sensory halves.",
+        "The original analysis used global cutoffs. The thesis specifies within-regime cutoffs.",
+        "Hedges’ g compares fitness in Q4 minus Q1 of mean reward weight.",
+        "Both gaps subtract full from impoverished, using g and |g| respectively.",
+        "",
+        "| Sensory axis | Cutoffs | Full Q1/Q2/Q3/Q4 | g | Impoverished Q1/Q2/Q3/Q4 | g | Signed gap | Magnitude gap |",
+        "|---|---|---|---:|---|---:|---:|---:|",
+    ]
+    for axis, groupings in results["axes"].items():
+        for grouping, row in groupings.items():
+            cells = [axis.replace("_", " "), grouping.replace("_", " ")]
+            for regime in ("full", "impoverished"):
+                counts = row[regime]["counts_q1_to_q4"]
+                cells.extend(["/".join(map(str, counts)), display(row[regime]["g"])])
+            cells.extend([display(row["signed_gap"]), display(row["magnitude_gap"])])
+            lines.append("| " + " | ".join(cells) + " |")
+    return lines + [""]
 
 
 # ---------------------------------------------------------------------------
@@ -261,7 +301,7 @@ def _interaction_plot(fitnesses: np.ndarray, xs: np.ndarray, out_path: Path) -> 
             mask = (r_bin == r_i) & (s_bin == s_idx)
             if mask.any():
                 means.append(float(np.mean(fitnesses[mask])))
-                xs_bins.append(r_i)
+                xs_bins.append(r_i + 1)
         ax.plot(
             xs_bins,
             means,
@@ -269,9 +309,10 @@ def _interaction_plot(fitnesses: np.ndarray, xs: np.ndarray, out_path: Path) -> 
             color=color,
             label=s_label,
         )
-    ax.set_xlabel("Reward-gene mean quartile (low → high)")
+    ax.set_xticks([1, 2, 3, 4])
+    ax.set_xlabel("Global reward-weight quartile (low → high)")
     ax.set_ylabel("Mean fitness")
-    ax.set_title("Phase 1 means by sensory richness half")
+    ax.set_title("Phase 1 fitness by corrected richness")
     ax.legend()
     fig.tight_layout()
     save_figure(fig, Path(out_path).with_suffix(""))
@@ -399,7 +440,7 @@ def main() -> int:
             except Exception as e:
                 (args.out / "phase3_figs" / "fig3_error.txt").write_text(str(e))
     (args.out / "anova.json").write_text(json.dumps(anova_out, indent=2, allow_nan=False))
-    (args.out / "h4_conditional.json").write_text(json.dumps(h4_out, indent=2, default=float))
+    (args.out / "h4_conditional.json").write_text(json.dumps(h4_out, indent=2, allow_nan=False))
 
     # Top-5 decoded schedule fig (placeholder for now).
     try:
@@ -419,17 +460,10 @@ def main() -> int:
     ]
     lines += _interaction_report(anova_out)
 
-    lines += ["## H4 — Conditional positivity", ""]
     if h4_out:
-        lines += [
-            f"- Hedges' g (reward effect | higher richness):         {h4_out['hedges_g_reward_effect_under_full']:+.3f}",
-            f"- Hedges' g (reward effect | lower richness): {h4_out['hedges_g_reward_effect_under_impoverished']:+.3f}",
-            f"- Δ = {h4_out['delta']:+.3f}",
-            "Descriptive row contrasts only. C-H4 remains unresolved.",
-            "",
-        ]
+        lines += _h4_report(h4_out)
     else:
-        lines += ["(No Phase 1 evals yet.)", ""]
+        lines += ["## H4 conditional magnitude", "", "(No Phase 1 evals yet.)", ""]
 
     if factorial:
         lines += _factorial_report(factorial, budget, seeds)

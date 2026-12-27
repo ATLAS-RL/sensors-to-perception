@@ -121,7 +121,7 @@ def test_conditional_hedges_g_sign():
     f = r + 0.2 * s + 0.05 * rng.standard_normal(n)
     g_full = conditional_hedges_g(f, r, s, "full")
     g_poor = conditional_hedges_g(f, r, s, "impoverished")
-    assert g_full > 0, "best-reward-bin should exceed worst-reward-bin under full sensors"
+    assert g_full > 0, "Q4 should exceed Q1 in the full half of this additive surface"
     assert g_poor > 0, "same under impoverished sensors"
 
 

@@ -41,7 +41,7 @@ def _bin_quantile(x: np.ndarray, n_bins: int) -> np.ndarray:
     """Return bin index in [0, n_bins) for each value in x, split at quantiles."""
     x = np.asarray(x, dtype=float)
     # Handle degenerate case where all values are identical.
-    if np.allclose(x, x[0]):
+    if not x.size or np.allclose(x, x[0]):
         return np.zeros_like(x, dtype=int)
     qs = np.quantile(x, np.linspace(0, 1, n_bins + 1))
     # np.digitize: right=False → bin i = [qs[i], qs[i+1])
@@ -170,45 +170,54 @@ def permutation_p_interaction(
     return (count + 1) / (n_permutations + 1)
 
 
+def conditional_reward_contrast(
+    fitnesses: np.ndarray,
+    reward_summary: np.ndarray,
+    sensory_summary: np.ndarray,
+    sensory_regime: str,
+    grouping: str,
+) -> dict:
+    """Describe Q4 minus Q1 fitness by mean reward weight in one sensory half.
+
+    Global cutoffs reproduce the executed grouping. Within-regime cutoffs
+    implement the thesis definition. Never substitute an interior bin for
+    an empty tail or compare a single occupied bin with itself.
+    """
+    if sensory_regime not in ("full", "impoverished"):
+        raise ValueError(f"unknown regime: {sensory_regime}")
+    mask = _bin_quantile(sensory_summary, 2) == int(sensory_regime == "full")
+    if grouping == "global":
+        bins = _bin_quantile(reward_summary, 4)[mask]
+    elif grouping == "within_regime":
+        bins = _bin_quantile(reward_summary[mask], 4)
+    else:
+        raise ValueError(f"unknown grouping: {grouping}")
+
+    counts = np.bincount(bins, minlength=4).tolist()
+    values = fitnesses[mask]
+    high, low = values[bins == 3], values[bins == 0]
+    nh, nl = len(high), len(low)
+    g = None
+    if min(nh, nl) >= 2:
+        pooled = np.sqrt(((nh - 1) * high.var(ddof=1) + (nl - 1) * low.var(ddof=1)) / (nh + nl - 2))
+        if pooled > 0:
+            correction = 1 - 3 / (4 * (nh + nl) - 9)
+            g = float((high.mean() - low.mean()) / pooled * correction)
+    return {"counts_q1_to_q4": counts, "g": g}
+
+
 def conditional_hedges_g(
     fitnesses: np.ndarray,
     reward_summary: np.ndarray,
     sensory_summary: np.ndarray,
-    sensory_regime: str,  # "full" | "impoverished"
+    sensory_regime: str,
+    grouping: str = "global",
 ) -> float:
-    """Hedges' g between best-reward-bin and worst-reward-bin, conditional on sensor regime.
-
-    H4 test: within a sensor regime, compute |Hedges' g| across reward quartiles.
-    A larger effect under "impoverished" than under "full" is evidence for H4.
-    """
-    i = _bin_quantile(reward_summary, 4)
-    if sensory_regime == "full":
-        mask = _bin_quantile(sensory_summary, 2) == 1  # top half = fuller sensors
-    elif sensory_regime == "impoverished":
-        mask = _bin_quantile(sensory_summary, 2) == 0  # bottom half
-    else:
-        raise ValueError(f"unknown regime: {sensory_regime}")
-
-    if mask.sum() < 4:
-        return float("nan")
-
-    f_in = fitnesses[mask]
-    i_in = i[mask]
-    best = f_in[i_in == i_in.max()]
-    worst = f_in[i_in == i_in.min()]
-    if len(best) < 2 or len(worst) < 2:
-        return float("nan")
-
-    # Hedges' g (positive = best > worst).
-    na, nb = len(best), len(worst)
-    import math
-
-    pooled = math.sqrt(((na - 1) * best.var(ddof=1) + (nb - 1) * worst.var(ddof=1)) / (na + nb - 2))
-    if pooled == 0:
-        return 0.0
-    d = (best.mean() - worst.mean()) / pooled
-    j = 1 - 3 / (4 * (na + nb) - 9)
-    return float(d * j)
+    """Signed Q4 minus Q1 fitness contrast, defaulting to the executed grouping."""
+    result = conditional_reward_contrast(
+        fitnesses, reward_summary, sensory_summary, sensory_regime, grouping
+    )
+    return float("nan") if result["g"] is None else result["g"]
 
 
 # Sensory-gene polarity within the 13-gene block (indices relative to the sensory

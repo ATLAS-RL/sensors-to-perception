@@ -57,9 +57,6 @@ The `legacy_` fields reproduce the previous cell sum of squares minus both margi
 The correction was necessary because the old naive mean was **not monotone in richness**:
 `summarize_x_halves` now negates the blur genes and drops the timing and shape genes.
 
-The signed C-H4 difference, *g* impoverished minus *g* full, changes from −0.048 to −0.126 under the
-corrected axis (*g* impoverished = −0.444, *g* full = −0.318); the corresponding magnitude gaps are
-+0.048 and +0.126. Neither value has a trajectory-calibrated test.
 The row-permutation *p*-values and associated power curve are retired because the 40 optimiser-run
 trajectories, not the 3,200 adaptively chosen rows, are the independent experimental units. C-H2
 is withdrawn because its registered selected-configuration usage analysis was not executed; the
@@ -106,6 +103,16 @@ landed only 5 of 9 tasks. **The thesis headline uses the executed B=80 numbers.*
   across four reward settings and four sensor regimes.
 
 The April campaign produced 70 Phase-1 records, 80 Phase-2 reassessments and 200 Phase-3 records in 40 cells.
+
+## C-H4 reward quartiles
+
+Run `uv run python scripts/analyze_phase3.py` and read the H4 table in `tmp/phase3-audit/analysis.md` or the full-precision `h4_conditional.json` beside it. The historical `tmp/phase3-analysis/` remains unchanged.
+
+The executed analysis cut the mean of five normalised reward genes into **global** quartiles across 3,200 search evaluations. The thesis described **within-regime** quartiles computed separately in each sensory half. On each axis, rows below the median are labelled impoverished and the rest full. The registered naive axis averages all 13 sensory genes. The post hoc corrected axis reverses the two blur genes and omits five timing and shape genes.
+
+Hedges’ g measures Q4 minus Q1 fitness, ordered by mean reward weight. All eight contrasts are negative. The magnitude gap, |g impoverished| minus |g full|, changes from +0.048 to +0.064 on the naive axis and from +0.126 to +0.118 on the corrected axis when switching from global to within-regime cutoffs. Rows cluster within 40 optimiser trajectories. C-H4 remains unresolved.
+
+Linear quantiles put cutoff ties in the higher bin. The original binning helper puts effectively constant inputs in the first bin. No saved score tied a cutoff. The audit requires at least two rows in each of Q1 and Q4 and positive pooled sample SD. Otherwise it leaves g unestimated. The historical helper used the outermost occupied bins and returned zero for zero pooled SD. Neither fallback affected these rows.
 
 ## Phase 3 budget audit
 

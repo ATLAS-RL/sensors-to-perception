@@ -131,6 +131,10 @@ The [budget audit](experiments/strand-c-coevo/README.md#phase-3-budget-audit) up
 
 The [interaction diagnostics](experiments/strand-c-coevo/README.md#interaction-diagnostics) compare additive and cell fits on both sensory axes. The analysis patch from `d824f01` covers `exp5/analysis/interaction_analysis.py`, `scripts/analyze_phase3.py`, `scripts/analyze_h3_power.py` and `tests/test_interaction_analysis.py`. The verifier pins these files by digest. The Phase 3 report retains the earlier marginal subtraction for comparison. The simulation writes separately from the historical outputs and gives no inference about the optimiser trajectories. The training snapshot and saved evaluations are unchanged.
 
+### Strand C reward quartiles
+
+The [C-H4 audit](experiments/strand-c-coevo/README.md#c-h4-reward-quartiles) reconstructs global and within-regime quartiles from the same Phase 1 records on both sensory axes. The patch from `fb4ad9c` updates the digest pins for `exp5/analysis/interaction_analysis.py`, `scripts/analyze_phase3.py`, `tests/test_interaction_analysis.py`, README and new `tests/test_h4.py`. The historical report under `tmp/phase3-analysis/` remains unchanged.
+
 ## Recovered payload
 
 A `git archive` export carries only files the source repository **tracked**. Four trees that the
