@@ -104,6 +104,8 @@ cd analysis/compute-manifest && python3 build_compute_manifest.py
 Walks the per-seed trees and outer-loop search records across every study and reprints the current
 thesis compute-manifest table: all ten rows, the total, and the Strand A inner-loop cost model.
 
+The B.1 phase row estimates 457 cumulative compute-hours for 218 runs. The [individual budgets](experiments/strand-b1-prescribed/PLAN.md#phase-breakdown) add to 446 hours before the plan rounds to 450. At the planned half-hour per reassessment, the [30 commands](experiments/strand-b1-prescribed/tmp/phase3/commands.txt) replace the planned 20 and the May recheck adds 12. The separate power and Crafter rows use recorded timings.
+
 **Tier 1c — rebuild the transform-overhead table.** Seconds, no GPU.
 
 ```bash
@@ -135,9 +137,9 @@ default. The printed gap is an illustrative unmatched-budget integration check, 
 the canonical n=15 paired-offset catalogue cell.
 
 **Tier 3 — full retraining.** The source trees and retained campaign records are bundled, but a
-one-click rerun of the complete programme is not. The accounted programme used about 1,706
-cumulative compute-hours, mixing GPU and CPU wall time, across a two-worker RTX 3090 fleet. Most
-studies retain resolved configurations, lockfiles, and per-seed
+one-click rerun of the complete programme is not. The manifest accounts for about 1,702 cumulative compute-hours across two RTX 3090 workers. It combines recorded job times with estimates for mixed CPU and GPU work.
+
+Most studies retain resolved configurations, lockfiles, and per-seed
 metadata in `runs/`. Strand A's cross-space study instead retains its outer-loop records under
 `tmp/`, and Strand C combines campaign narratives in `runs/` with its complete per-trial records
 under `tmp/`. [`PROVENANCE.md`](PROVENANCE.md) maps each exception. Thread T's README gives the

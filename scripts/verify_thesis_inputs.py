@@ -126,6 +126,11 @@ NAMED_ARTIFACTS = [
         0,
     ),
     (
+        "experiments/strand-b1-prescribed/PLAN.md",
+        "B.1 phase budgets and planned reassessment rate (appendix compute manifest)",
+        0,
+    ),
+    (
         "experiments/strand-b1-prescribed/tmp/phase3/commands.txt",
         "B.1 Phase-3 command set, 30 emitted commands (appendix compute manifest)",
         0,

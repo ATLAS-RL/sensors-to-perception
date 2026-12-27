@@ -398,6 +398,20 @@ def is_exp3_power_campaign(run_dir_name: str) -> bool:
     return "corl-seed-bump" in run_dir_name and not run_dir_name.startswith("2026-05-15")
 
 
+# Footnote c uses the individual budgets in strand-b1-prescribed/PLAN.md.
+# The planned 20 reassessments cost ~10 h. Apply that rate to the emitted
+# 5 x 3 x 2 commands and the May recheck, without carrying the plan's
+# rounding of 446 to ~450 h into the revised estimate.
+B1_PHASES = (
+    # Run records, estimated mixed compute-hours
+    (2, 1),      # smoke
+    (30, 75),    # gaze comparison
+    (144, 360),  # BO-TPE
+    (30, 15),    # reassessment
+    (12, 6),     # Trial 9 recheck
+)
+
+
 # Hand-curated aggregates that override the auto-extracted ones for the
 # appendix table. Sourced from retained PLAN.md and campaign run.md files
 # where on-disk metadata is partial (no per-seed dirs, no timestamps, or
@@ -413,16 +427,17 @@ MANUAL_OVERRIDES: dict[str, Override] = {
                "one of the 254 matched records; the walked 488 h supersedes it."),
     ),
     "exp-3 (prescribed foveation)": Override(
-        seeds=218, env_steps=11_400_000, gpu_hours=461.0,
+        seeds=sum(runs for runs, _ in B1_PHASES),
+        env_steps=11_400_000,
+        gpu_hours=sum(hours for _, hours in B1_PHASES),
         hardware="worker-1",
-        notes=("Phases 0-3 plus the trial-9 recheck: 2 + 30 + 144 + 30 + 12 runs. "
-               "Source: experiments/strand-b1-prescribed/PLAN.md compute table, with "
-               "Phase 3 corrected to the 30 commands actually emitted into "
-               "experiments/strand-b1-prescribed/tmp/phase3/commands.txt "
-               "(PLAN.md's 20 is the pre-execution 5x2x2 design, superseded by the "
-               "5x3x2 that ran). This is the whole appendix row, recheck included, "
-               "so the printed LaTeX needs no hand-addition. The later B.1 power "
-               "campaign is walked separately by is_exp3_power_campaign."),
+        notes=("Phases 0-3 and the May Trial 9 recheck: "
+               + " + ".join(str(runs) for runs, _ in B1_PHASES) + " runs, "
+               + " + ".join(str(hours) for _, hours in B1_PHASES)
+               + " estimated CPU/GPU compute-h. Use the individual budgets in "
+               "experiments/strand-b1-prescribed/PLAN.md, with 0.5 h each for the "
+               "30 commands in tmp/phase3/commands.txt and 12 rechecks. This estimate "
+               "replaces the partial walk. Power and Crafter have separate rows."),
     ),
     "exp-5 (reward x sensory coevolution)": Override(
         seeds=350, env_steps=3_509 * 25_000 + 2 * 50, gpu_hours=150.0,
