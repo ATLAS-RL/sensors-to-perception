@@ -52,11 +52,11 @@ more than from byte-matching a commit they cannot fetch anyway.
 
 ## Declared patches
 
-Beyond the removals and recovered payload described below, thirty-three exported files were modified
+Beyond the removals and recovered payload described below, thirty-six exported files were modified
 after export: eight `pyproject.toml` dependency declarations, nine experiment `README.md` files
 rewritten for external readers, four `.gitignore` files narrowed to admit recovered evidence,
 seven repository locks regenerated after the dependency rewrites, four historical aggregate
-JSON files normalized by removing trailing NUL padding and the Strand C Phase 3 analyser.
+JSON files normalized by removing trailing NUL padding and four Strand C analysis and test files.
 Strand C’s budget regression test, Strand B.4's release lock and the
 release-native Strand A umbrella README were added rather than exported. The snapshot verifier
 recognises these paths separately and rejects every undeclared difference.
@@ -126,6 +126,10 @@ exceptions above.
 ### Strand C substitution audit
 
 The [budget audit](experiments/strand-c-coevo/README.md#phase-3-budget-audit) updates `scripts/analyze_phase3.py` and adds `tests/test_phase3_factorial.py` within Strand C. The verifier pins both files by digest. The historical export stays at `d9afe6c`, including its trainer, campaign narratives and all recovered records. The new analysis separates one short run and leaves the Top1 full-perception effect unestimated. The compute manifest counts its training cap as 100 steps.
+
+### Strand C interaction audit
+
+The [interaction diagnostics](experiments/strand-c-coevo/README.md#interaction-diagnostics) compare additive and cell fits on both sensory axes. The analysis patch from `d824f01` covers `exp5/analysis/interaction_analysis.py`, `scripts/analyze_phase3.py`, `scripts/analyze_h3_power.py` and `tests/test_interaction_analysis.py`. The verifier pins these files by digest. The Phase 3 report retains the earlier marginal subtraction for comparison. The simulation writes separately from the historical outputs and gives no inference about the optimiser trajectories. The training snapshot and saved evaluations are unchanged.
 
 ## Recovered payload
 

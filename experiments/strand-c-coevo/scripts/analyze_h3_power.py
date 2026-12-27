@@ -1,26 +1,16 @@
-"""L1.3 — Monte-Carlo power analysis for the H3 interaction null.
+"""Illustrative row-level simulation only. It cannot calibrate C-H3.
 
-Observed H3 result: η²_interaction = 0.00204, permutation p = 0.627 on n=3200.
-Question: given this sample size and binning, what interaction sizes could we
-*reliably* have detected? A null is only informative if power is high against
-reasonable alternatives.
+The simulated rows omit dependence within optimiser trajectories. The
+historical row permutation p-value used a different statistic and sensory axis.
 
-Design:
-1. Bootstrap from the observed Phase-1 eval data: use its reward/sensory quantile
-   bins (4×4) and its residual variance as the base null distribution.
-2. Plant an interaction pattern with target η²_int ∈ {0.005, 0.01, 0.02, 0.05, 0.10}.
-3. For each target, run M=200 Monte-Carlo draws: resample cells with a planted
-   interaction effect + noise matching the observed residual std, run the same
-   `permutation_p_interaction` test, count rejections at α=0.05.
-4. Report detection rate (power) per target.
-
-Reuses `two_way_anova` and `permutation_p_interaction` from
-`exp5/analysis/interaction_analysis.py`.
+Hold the observed bin assignments fixed and add Gaussian noise to a planted
+checkerboard pattern. Report the fraction of simulated datasets for which the
+row shuffle rejects at the specified level.
 
 Usage:
     uv run python scripts/analyze_h3_power.py \
         --phase1-dir tmp/phase1 \
-        --out tmp/phase3-analysis \
+        --out tmp/phase3-simulation \
         --n-mc 200 --n-perm 200 --seed 0
 """
 
@@ -73,14 +63,8 @@ def simulate_under_h1(
 ) -> np.ndarray:
     """Simulate fitness values under an H1 with planted interaction.
 
-    We keep the reward/sensory bin assignments as in the observed data and add:
-    - a small reward main effect (same size as observed, to keep realism)
-    - a small sensory main effect (same)
-    - an interaction pattern whose SS scales to the target η²_int
-    - residual Gaussian noise matching the observed residual std
-
-    Interaction pattern: alternating +1/-1 checkerboard across the 4×4 grid,
-    scaled so that its contribution to SS equals target_eta_sq_int × ss_total.
+    The target sets the nominal signal-to-noise ratio. On unbalanced grids
+    some of the checkerboard can be absorbed by the additive model.
     """
     n = len(r_bins)
     # checkerboard pattern {-1, +1} indexed by (r_bin + s_bin) parity, rescaled
@@ -103,7 +87,7 @@ def simulate_under_h1(
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--phase1-dir", type=Path, default=Path("tmp/phase1"))
-    parser.add_argument("--out", type=Path, default=Path("tmp/phase3-analysis"))
+    parser.add_argument("--out", type=Path, default=Path("tmp/phase3-simulation"))
     parser.add_argument(
         "--targets",
         default="0.001,0.002,0.003,0.005,0.01,0.02,0.05",
@@ -209,26 +193,26 @@ def main() -> int:
     summary = {
         "phase1_dir": str(args.phase1_dir),
         "n_obs": len(fs),
-        "n_cells": args.bins_reward * args.bins_sensory,
+        "n_cells": obs.n_cells,
         "base_mean": base_mean,
         "residual_std": residual_std,
         "observed_eta_sq_interaction": float(obs.eta_sq_interaction),
-        "observed_permutation_p": 0.627,  # from tmp/phase3-analysis/anova.json
+        "scope": "Simulated rows only. No trajectory-level calibration for C-H3.",
         "power_table": power_table,
         "mde_80pct_power": mde,
     }
     (args.out / "h3_power.json").write_text(json.dumps(summary, indent=2))
 
     md = [
-        "# H3 interaction null — power analysis",
+        "# Row-level simulation (exploratory only)",
         "",
-        f"n_obs = {len(fs)} ({args.bins_reward}×{args.bins_sensory} binning, {args.bins_reward * args.bins_sensory} cells)",
+        f"n_obs = {len(fs)} ({args.bins_reward}×{args.bins_sensory} binning, {obs.n_cells} occupied cells)",
         f"residual std = {residual_std:.4f}",
-        f"observed η²_interaction = {obs.eta_sq_interaction:.5f}, permutation p = 0.627",
+        f"observed η²_interaction = {obs.eta_sq_interaction:.5f}",
         "",
-        "Monte-Carlo setup: plant a checkerboard interaction with the target η²; "
+        "Plant a checkerboard interaction with the target η² and "
         f"run {args.n_mc} simulated datasets per target and the same permutation "
-        "p-test with α = 0.05. Power = fraction of sims that reject the null.",
+        f"test with α = {args.alpha}. Power = fraction of simulations that reject the null.",
         "",
         "| Target η²_int | Realised η² (mean ± std) | Rejections | Power |",
         "|--------------:|:------------------------|-----------:|------:|",
@@ -248,22 +232,15 @@ def main() -> int:
         "",
         "## Interpretation",
         "",
-        f"Observed interaction = {obs.eta_sq_interaction:.5f}. At planted interaction "
-        f"η² = {mde if mde is not None else 'tested max'} the design detects the effect ≥ 80 % of the time. "
-        "The observed effect sits well below the detection threshold, so the H3 null is "
-        "**informative** rather than underpowered: no reward × sensory interaction of "
-        "practical size (≥ 0.5 % of fitness variance) exists in this dataset.",
+        summary["scope"],
     ]
     (args.out / "h3_power.md").write_text("\n".join(md) + "\n")
 
-    # ---- CSV emit for thesis pgfplots standalone ----
+    # Keep the simulation separate from historical thesis inputs.
     try:
         import csv as _csv
 
-        repo_root = Path(__file__).resolve().parent.parent
-        thesis_data_dir = repo_root.parent / "thesis" / "figures" / "data"
-        thesis_data_dir.mkdir(parents=True, exist_ok=True)
-        csv_path = thesis_data_dir / "exp5_h3_power.csv"
+        csv_path = args.out / "exp5_h3_power.csv"
 
         # Single CSV: power-curve rows + a header-comment-style first row of
         # reference markers (observed eta, MDE) appended as separate columns
@@ -324,7 +301,7 @@ def main() -> int:
         ax.set_xscale("log")
         ax.set_xlabel("planted η²_interaction")
         ax.set_ylabel("detection rate (power)")
-        ax.set_title(f"H3 power curve (n_obs={len(fs)}, α=0.05)")
+        ax.set_title(f"Simulated rows (n={len(fs)}, α={args.alpha})")
         ax.set_ylim(-0.03, 1.03)
         ax.legend(loc="lower right")
         fig.tight_layout()

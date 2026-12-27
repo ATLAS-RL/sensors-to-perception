@@ -6,20 +6,11 @@ Consumes:
 
 Produces:
   <out>/factorial_summary.json   — per-variant mean / std / 95% CI / Hedges' g vs self
-  <out>/anova.json               — 2-way ANOVA decomposition on Phase 1 evals
+  <out>/anova.json               — descriptive nested fits on both Phase 1 sensory axes
   <out>/h4_conditional.json      — conditional Hedges' g per sensor regime
   <out>/phase3_figs/fig2_decoded_top5.png
   <out>/phase3_figs/fig3_interaction.png
-  <out>/analysis.md              — H2 / H3 / H4 / H5 verdicts with test, effect, CI
-
-Hypothesis mapping (from PLAN.md):
-  H2 compensation: are top-5 schedules non-trivial (blur_end_sigma > 0.5 OR
-    resolution_end < 50 OR fov_end < 0.9)?
-  H3 interaction: η²_interaction > 30% × max(η²_reward, η²_sensory)
-    and permutation p(interaction > 0) < 0.05
-  H4 conditional: |Hedges' g| of reward-bin variation larger under impoverished
-    than under full_perception sensors
-  H5 CD: CMA-ES mean post-correction ≥ GA mean (checked against Phase 2 output)
+  <out>/analysis.md              — descriptive projections and factorial audit
 
 Usage:
     uv run python scripts/analyze_phase3.py \
@@ -41,7 +32,6 @@ import numpy as np
 
 from exp5.analysis.interaction_analysis import (
     conditional_hedges_g,
-    permutation_p_interaction,
     summarize_x_halves,
     two_way_anova,
 )
@@ -184,22 +174,48 @@ def _collect_phase1_evals(phase1_dir: Path) -> Tuple[np.ndarray, np.ndarray]:
 
 
 def _anova_on_phase1(fitnesses: np.ndarray, xs: np.ndarray) -> dict:
-    if len(fitnesses) < 100:
-        return {"error": f"too few evals ({len(fitnesses)}) for reliable ANOVA"}
-    r_sum, s_sum = summarize_x_halves(xs)
-    result = two_way_anova(fitnesses, r_sum, s_sum, bins_reward=4, bins_sensory=4)
-    p_interaction = permutation_p_interaction(
-        fitnesses,
-        r_sum,
-        s_sum,
-        bins_reward=4,
-        bins_sensory=4,
-        n_permutations=500,
-        seed=0,
-    )
-    out = result.as_dict()
-    out["permutation_p_interaction"] = float(p_interaction)
-    return out
+    reward, richness = summarize_x_halves(xs)
+    # Keep the corrected richness grid at the top level for existing readers.
+    return {
+        **two_way_anova(fitnesses, reward, richness).as_dict(),
+        "sensory_axis": "post_hoc_corrected_richness",
+        "registered_axis": two_way_anova(fitnesses, reward, xs[:, 5:].mean(axis=1)).as_dict(),
+        "estimand": "Row-weighted reduction in residual SS from additive to occupied-cell means",
+        "denominator": "Centred total fitness SS across evaluations",
+        "scope": "Descriptive only. Adaptive rows cluster within optimiser trajectories.",
+    }
+
+
+def _interaction_report(result: dict) -> List[str]:
+    if not result:
+        return ["No Phase 1 evaluations.", ""]
+    lines = [
+        f"{result['n_obs']} evaluations. {result['scope']} C-H3 remains unresolved.",
+        f"{result['estimand']}. {result['denominator']} = {result['ss_total']:.8f}.",
+        "Counts run from low to high quartiles, with reward in rows and sensory score in columns.",
+        "",
+    ]
+
+    def share(value):
+        return f"{value:.8f}" if value is not None else "undefined (constant fitness)"
+
+    for name, grid in [
+        ("Registered mean of 13 sensory genes", result["registered_axis"]),
+        ("Post hoc corrected richness", result),
+    ]:
+        lines += [
+            f"### {name}",
+            "",
+            f"- Cell counts {grid['cell_counts']}",
+            f"- Additive and occupied-cell ranks {grid['rank_additive']} and {grid['rank_cell']} "
+            f"({grid['df_interaction']} additional degrees of freedom).",
+            f"- Previous marginal subtraction SS = {grid['legacy_ss_interaction']:.8f}, "
+            f"η² = {share(grid['legacy_eta_sq_interaction'])}.",
+            f"- Nested SS = {grid['rss_additive']:.8f} − {grid['ss_residual']:.8f} "
+            f"= {grid['ss_interaction']:.8f}, η² = {share(grid['eta_sq_interaction'])}.",
+            "",
+        ]
+    return lines
 
 
 def _h4_conditional(fitnesses: np.ndarray, xs: np.ndarray) -> dict:
@@ -210,7 +226,6 @@ def _h4_conditional(fitnesses: np.ndarray, xs: np.ndarray) -> dict:
         "hedges_g_reward_effect_under_full": float(g_full),
         "hedges_g_reward_effect_under_impoverished": float(g_poor),
         "delta": float(g_poor - g_full),
-        "h4_supported": bool(abs(g_poor) > abs(g_full)),
     }
 
 
@@ -237,36 +252,26 @@ def _interaction_plot(fitnesses: np.ndarray, xs: np.ndarray, out_path: Path) -> 
 
     fig, ax = plt.subplots(figsize=column(0.7))
     for s_label, s_idx, color in [
-        ("impoverished sensors", 0, THESIS_COLORS["red"]),
-        ("full sensors", 1, THESIS_COLORS["blue"]),
+        ("lower richness", 0, THESIS_COLORS["red"]),
+        ("higher richness", 1, THESIS_COLORS["blue"]),
     ]:
         means = []
-        lows = []
-        highs = []
         xs_bins = []
         for r_i in range(4):
             mask = (r_bin == r_i) & (s_bin == s_idx)
-            if mask.sum() < 3:
-                continue
-            vals = fitnesses[mask]
-            m = float(np.mean(vals))
-            lo, hi = _bootstrap_ci(list(vals), n_boot=2_000, seed=r_i + 10 * s_idx)
-            means.append(m)
-            lows.append(m - lo)
-            highs.append(hi - m)
-            xs_bins.append(r_i)
-        ax.errorbar(
+            if mask.any():
+                means.append(float(np.mean(fitnesses[mask])))
+                xs_bins.append(r_i)
+        ax.plot(
             xs_bins,
             means,
-            yerr=[lows, highs],
             marker="o",
-            capsize=2.5,
             color=color,
             label=s_label,
         )
     ax.set_xlabel("Reward-gene mean quartile (low → high)")
-    ax.set_ylabel("Mean fitness (bootstrap 95% CI)")
-    ax.set_title("Reward × sensory interaction on Phase 1 evals")
+    ax.set_ylabel("Mean fitness")
+    ax.set_title("Phase 1 means by sensory richness half")
     ax.legend()
     fig.tight_layout()
     save_figure(fig, Path(out_path).with_suffix(""))
@@ -393,7 +398,7 @@ def main() -> int:
                 _interaction_plot(fs, xs, args.out / "phase3_figs" / "fig3_interaction.png")
             except Exception as e:
                 (args.out / "phase3_figs" / "fig3_error.txt").write_text(str(e))
-    (args.out / "anova.json").write_text(json.dumps(anova_out, indent=2, default=float))
+    (args.out / "anova.json").write_text(json.dumps(anova_out, indent=2, allow_nan=False))
     (args.out / "h4_conditional.json").write_text(json.dumps(h4_out, indent=2, default=float))
 
     # Top-5 decoded schedule fig (placeholder for now).
@@ -402,7 +407,7 @@ def main() -> int:
     except Exception as e:
         (args.out / "phase3_figs" / "fig2_error.txt").write_text(str(e))
 
-    # ------ analysis.md (H2, H3, H4 verdicts) ------
+    # ------ analysis.md ------
     lines = [
         "# Phase 3 Mechanism Analysis",
         "",
@@ -412,32 +417,15 @@ def main() -> int:
         "## H3 — Reward × sensory interaction",
         "",
     ]
-    if anova_out and "eta_sq_reward" in anova_out:
-        er = anova_out["eta_sq_reward"]
-        es = anova_out["eta_sq_sensory"]
-        ei = anova_out["eta_sq_interaction"]
-        p = anova_out["permutation_p_interaction"]
-        thresh = 0.30 * max(er, es)
-        h3 = ei > thresh and p < 0.05
-        lines += [
-            f"- η²_reward     = {er:.4f}",
-            f"- η²_sensory    = {es:.4f}",
-            f"- η²_interaction = {ei:.4f}",
-            f"- permutation p(interaction > 0) = {p:.4f}",
-            f"- threshold 30%·max(main) = {thresh:.4f}",
-            f"- **H3 verdict: {'SUPPORTED' if h3 else 'NOT SUPPORTED'}**",
-            "",
-        ]
-    else:
-        lines += ["(No Phase 1 evals yet — rerun after Phase 1 completes.)", ""]
+    lines += _interaction_report(anova_out)
 
     lines += ["## H4 — Conditional positivity", ""]
     if h4_out:
         lines += [
-            f"- Hedges' g (reward effect | full sensors):         {h4_out['hedges_g_reward_effect_under_full']:+.3f}",
-            f"- Hedges' g (reward effect | impoverished sensors): {h4_out['hedges_g_reward_effect_under_impoverished']:+.3f}",
+            f"- Hedges' g (reward effect | higher richness):         {h4_out['hedges_g_reward_effect_under_full']:+.3f}",
+            f"- Hedges' g (reward effect | lower richness): {h4_out['hedges_g_reward_effect_under_impoverished']:+.3f}",
             f"- Δ = {h4_out['delta']:+.3f}",
-            f"- **H4 verdict: {'SUPPORTED' if h4_out['h4_supported'] else 'NOT SUPPORTED'}**",
+            "Descriptive row contrasts only. C-H4 remains unresolved.",
             "",
         ]
     else:

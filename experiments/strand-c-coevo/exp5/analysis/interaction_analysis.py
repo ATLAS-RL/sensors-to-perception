@@ -1,25 +1,8 @@
-"""2-way ANOVA + conditional Hedges' g for Phase 3 mechanism study.
-
-Decomposes fitness variance on Phase 1 evals into reward-main effect,
-sensory-main effect, and reward × sensory interaction. The 3 numbers are the
-primary evidence for H3 (interaction) and H4 (conditional positivity).
-
-Approach: bin the 18-D normalized candidates into k quantiles along a chosen
-reward-summary dim and a sensory-summary dim, then fit a standard Type-II
-ANOVA decomposition (or compute η² partials directly from sums of squares).
-
-Also exposes a permutation-test fallback for cases where Gaussianity is
-dubious.
-
-Scope: this module is ≤200 lines and deliberately does not attempt full
-linear-model infrastructure (we don't need it). For thesis-grade statistics,
-validate the key findings via statsmodels' `anova_lm` on the same data.
-"""
+"""Descriptive reward × sensory projections of the visited Phase 1 candidates."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from itertools import product
+from dataclasses import asdict, dataclass
 from typing import Tuple
 
 import numpy as np
@@ -36,22 +19,22 @@ class AnovaResult:
     df_sensory: int
     df_interaction: int
     df_residual: int
-    eta_sq_reward: float
-    eta_sq_sensory: float
-    eta_sq_interaction: float
-    f_reward: float
-    f_sensory: float
-    f_interaction: float
+    eta_sq_reward: float | None
+    eta_sq_sensory: float | None
+    eta_sq_interaction: float | None
     n_cells: int
     n_obs: int
     bins_reward: int
     bins_sensory: int
+    cell_counts: list[list[int]]
+    rank_additive: int
+    rank_cell: int
+    rss_additive: float
+    legacy_ss_interaction: float
+    legacy_eta_sq_interaction: float | None
 
     def as_dict(self) -> dict:
-        return {
-            k: (float(v) if isinstance(v, (int, float, np.floating)) else v)
-            for k, v in self.__dict__.items()
-        }
+        return asdict(self)
 
 
 def _bin_quantile(x: np.ndarray, n_bins: int) -> np.ndarray:
@@ -73,90 +56,81 @@ def two_way_anova(
     bins_reward: int = 4,
     bins_sensory: int = 4,
 ) -> AnovaResult:
-    """Type-II 2-way ANOVA on binned reward × sensory summaries.
+    """Compare additive and occupied-cell models, weighting each evaluation equally.
 
-    Args:
-        fitnesses: shape (n,) of best_fitness or per-eval fitness values.
-        reward_summary: shape (n,) of one scalar per observation (e.g. mean of
-            reward genes, or a single reward gene of interest).
-        sensory_summary: shape (n,) of one scalar per observation.
-        bins_reward / bins_sensory: number of quantile bins per axis.
-
-    Returns:
-        AnovaResult with sum-of-squares decomposition and η² partials.
+    Rows of cell_counts index reward quantiles and columns index sensory quantiles.
+    Each main effect adjusts for the other in the additive model. Their sums of
+    squares need not add to the joint fit. All shares use centred total SS.
     """
-    fitnesses = np.asarray(fitnesses, dtype=float)
-    reward_summary = np.asarray(reward_summary, dtype=float)
-    sensory_summary = np.asarray(sensory_summary, dtype=float)
-    n = len(fitnesses)
-    if not (n == len(reward_summary) == len(sensory_summary)):
-        raise ValueError("fitnesses, reward_summary, sensory_summary must have equal length")
-    if n < bins_reward * bins_sensory:
-        raise ValueError(f"too few observations ({n}) for {bins_reward}×{bins_sensory} grid")
+    y, reward, sensory = (
+        np.asarray(v, dtype=float) for v in (fitnesses, reward_summary, sensory_summary)
+    )
+    if y.ndim != 1 or y.shape != reward.shape or y.shape != sensory.shape or not y.size:
+        raise ValueError("expected non-empty vectors of equal length")
+    if not all(np.isfinite(v).all() for v in (y, reward, sensory)):
+        raise ValueError("expected finite fitnesses and summaries")
+    if min(bins_reward, bins_sensory) < 1:
+        raise ValueError("bin counts must be positive")
 
-    i = _bin_quantile(reward_summary, bins_reward)
-    j = _bin_quantile(sensory_summary, bins_sensory)
+    i = _bin_quantile(reward, bins_reward)
+    j = _bin_quantile(sensory, bins_sensory)
+    counts = np.zeros((bins_reward, bins_sensory), dtype=int)
+    np.add.at(counts, (i, j), 1)
+    # A rounded mean of repeated decimals can leave a spurious nonzero total.
+    y = y - (y[0] if np.all(y == y[0]) else y.mean())
+    ss_total = float(y @ y)
 
-    grand_mean = float(fitnesses.mean())
-    ss_total = float(np.sum((fitnesses - grand_mean) ** 2))
+    def group_means(labels):
+        sizes = np.bincount(labels)
+        return np.bincount(labels, weights=y)[labels] / sizes[labels]
 
-    # Main effects — group means then weighted SSQ.
-    ss_reward = 0.0
-    for k in range(bins_reward):
-        mask = i == k
-        if mask.sum() == 0:
-            continue
-        m_k = fitnesses[mask].mean()
-        ss_reward += mask.sum() * (m_k - grand_mean) ** 2
+    reward_means = group_means(i)
+    sensory_means = group_means(j)
+    cell_means = group_means(i * bins_sensory + j)
+    ss_reward_only = float(reward_means @ reward_means)
+    ss_sensory_only = float(sensory_means @ sensory_means)
+    ss_cells = float(cell_means @ cell_means)
+    legacy = max(0.0, ss_cells - ss_reward_only - ss_sensory_only)
 
-    ss_sensory = 0.0
-    for k in range(bins_sensory):
-        mask = j == k
-        if mask.sum() == 0:
-            continue
-        m_k = fitnesses[mask].mean()
-        ss_sensory += mask.sum() * (m_k - grand_mean) ** 2
+    # The full indicator blocks share an intercept. Use the fitted rank even
+    # when ties or empty cells make more columns dependent.
+    design = np.column_stack((np.eye(bins_reward)[i], np.eye(bins_sensory)[j]))
+    beta, _, rank, _ = np.linalg.lstsq(design, y, rcond=None)
+    rank = int(rank)
+    rank_cell = int(np.count_nonzero(counts))
+    fitted = design @ beta
+    # Squared distance between nested fits equals RSS(additive) - RSS(cell),
+    # without subtracting nearly equal residual sums on an additive surface.
+    ss_interaction = float(np.sum((cell_means - fitted) ** 2))
+    ss_reward = float(np.sum((fitted - sensory_means) ** 2))
+    ss_sensory = float(np.sum((fitted - reward_means) ** 2))
 
-    # Interaction SS = group-cell SS − main-effects SS
-    ss_cells = 0.0
-    n_cells = 0
-    for a, b in product(range(bins_reward), range(bins_sensory)):
-        mask = (i == a) & (j == b)
-        if mask.sum() == 0:
-            continue
-        m_ab = fitnesses[mask].mean()
-        ss_cells += mask.sum() * (m_ab - grand_mean) ** 2
-        n_cells += 1
+    def share(ss):
+        return ss / ss_total if ss_total else None
 
-    ss_interaction = max(0.0, ss_cells - ss_reward - ss_sensory)
-    ss_residual = max(1e-12, ss_total - ss_cells)
-
-    df_reward = max(1, bins_reward - 1)
-    df_sensory = max(1, bins_sensory - 1)
-    df_interaction = max(1, df_reward * df_sensory)
-    df_residual = max(1, n - bins_reward * bins_sensory)
-
-    ms_residual = ss_residual / df_residual
     return AnovaResult(
         ss_reward=ss_reward,
         ss_sensory=ss_sensory,
         ss_interaction=ss_interaction,
-        ss_residual=ss_residual,
+        ss_residual=float(np.sum((y - cell_means) ** 2)),
         ss_total=ss_total,
-        df_reward=df_reward,
-        df_sensory=df_sensory,
-        df_interaction=df_interaction,
-        df_residual=df_residual,
-        eta_sq_reward=ss_reward / ss_total if ss_total > 0 else 0.0,
-        eta_sq_sensory=ss_sensory / ss_total if ss_total > 0 else 0.0,
-        eta_sq_interaction=ss_interaction / ss_total if ss_total > 0 else 0.0,
-        f_reward=(ss_reward / df_reward) / ms_residual,
-        f_sensory=(ss_sensory / df_sensory) / ms_residual,
-        f_interaction=(ss_interaction / df_interaction) / ms_residual,
-        n_cells=n_cells,
-        n_obs=n,
+        df_reward=rank - int(np.count_nonzero(counts.sum(axis=0))),
+        df_sensory=rank - int(np.count_nonzero(counts.sum(axis=1))),
+        df_interaction=rank_cell - rank,
+        df_residual=len(y) - rank_cell,
+        eta_sq_reward=share(ss_reward),
+        eta_sq_sensory=share(ss_sensory),
+        eta_sq_interaction=share(ss_interaction),
+        n_cells=rank_cell,
+        n_obs=len(y),
         bins_reward=bins_reward,
         bins_sensory=bins_sensory,
+        cell_counts=counts.tolist(),
+        rank_additive=rank,
+        rank_cell=rank_cell,
+        rss_additive=float(np.sum((y - fitted) ** 2)),
+        legacy_ss_interaction=legacy,
+        legacy_eta_sq_interaction=share(legacy),
     )
 
 
@@ -169,7 +143,7 @@ def permutation_p_interaction(
     n_permutations: int = 2000,
     seed: int = 0,
 ) -> float:
-    """Permutation-test p-value for the interaction effect.
+    """Row shuffle for simulations only. Adaptive Phase 1 rows are not exchangeable.
 
     Randomly reshuffles the sensory-bin assignment while holding reward bins
     fixed, and counts the fraction of permuted samples whose interaction SS

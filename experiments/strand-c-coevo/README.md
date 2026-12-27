@@ -41,11 +41,18 @@ C-H5, that CMA-ES closes the GA gap, is not supported descriptively.
 
 ## Interaction diagnostics
 
-**C-H3 and C-H4 are unresolved.** The descriptive values change with the measurement axis and must
-be quoted with that axis attached:
+**C-H3 and C-H4 are unresolved.** The following estimates describe candidates visited during search.
 
-- Under the **pre-registered naive sensory mean**, the row-level interaction is η² = 0.0020.
-- Under the **post-hoc polarity-aware richness axis**, it is η² = 0.0056.
+Run `uv run python scripts/analyze_phase3.py --out tmp/interaction-audit`. The report and `anova.json` describe the 3,200 search evaluations in `tmp/phase1`. Each evaluation has equal weight. The JSON gives the post hoc richness grid at top level and the original 13-gene mean under `registered_axis`. In each count matrix, reward quartiles index rows and sensory quartiles index columns, both low to high.
+
+| Sensory score | Rows per cell | Previous SS (share) | Nested SS (share) |
+| --- | ---: | ---: | ---: |
+| Registered mean | 183 to 220 | 0.14342 (0.00204) | 0.14607 (0.00208) |
+| Post hoc richness | 175 to 217 | 0.39176 (0.00557) | 0.36558 (0.00520) |
+
+The interaction measures how much the residual sum of squares falls when a separate mean per occupied cell replaces additive quartile effects. All 16 cells are occupied on both grids. The ranks rise from 7 to 16, leaving 3,184 residual degrees of freedom. Each share divides by the centred total fitness sum of squares (70.29121). The adjusted main effects each control for the other and need not add to the joint fit.
+
+The `legacy_` fields reproduce the previous cell sum of squares minus both marginal sums, clipped at zero. Unequal counts invalidate that shortcut here. The original `tmp/phase3-analysis/anova.json` used the registered axis. C-H3 remains unresolved because the rows cluster within 40 optimiser trajectories. The historical row shuffle and simulations in `scripts/analyze_h3_power.py` cannot calibrate this study.
 
 The correction was necessary because the old naive mean was **not monotone in richness**:
 `summarize_x_halves` now negates the blur genes and drops the timing and shape genes.
