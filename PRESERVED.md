@@ -15,6 +15,8 @@ are not presented here as claims relocated from an earlier file.
 
 The [December correction to the B.1 cross-environment comparison](experiments/strand-b1-crossenv/README.md#audit-findings) is one such later addition. It withdraws only the supporting Δ-IRIS interpretation in the frozen June narrative.
 
+The [Strand A sampling correction](experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/README.md#random-search-and-the-uniform-control) distinguishes the clipped Gaussian proposals in both phases from the fixed Uniform control. The [substrate note](experiments/strand-a-reward/exp-0-ga-optimized-reward-weights/README.md#random-search) records the discrepancy with the original plan and frozen docstring.
+
 ## Why this matters
 
 Most of what was carried across is **unflattering**: retracted statistics, superseded result states,

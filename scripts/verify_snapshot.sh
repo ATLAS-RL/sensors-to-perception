@@ -46,10 +46,10 @@ EXPECTED_REMOVED=( "CLAUDE.md" "AGENTS.md" )
 # makes later edits to the declared patch set fail until reviewed here.
 # Each entry is "<release subtree>|<relative path>|<sha256>".
 EXPECTED_MODIFIED_PATHS=(
-  "experiments/strand-a-reward/exp-0-ga-optimized-reward-weights|README.md|37a4cf18ad0b7c519ee40c2a8e8fe517af87bbf515bb063d9643bacd1db76020"
+  "experiments/strand-a-reward/exp-0-ga-optimized-reward-weights|README.md|6d3e02c474c9ff4f00aed8e4a0681fa69e7d6db22b99ff18693d85e03e9d68e1"
   "experiments/strand-a-reward/exp-0-ga-optimized-reward-weights|pyproject.toml|b6b04024fab09cb1930449cc420e214c040c0dee529f623bf52e81d90d4808b6"
   "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison|.gitignore|72b8ba1f027eaade74a8c6a029f3f1fec9df444663feac45a933c8e232a580f8"
-  "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison|README.md|6962a48ea3b197e737c2662f34d95fdbf7be9d8c622438e768bdbe6c98c32506"
+  "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison|README.md|93d166f45e2a270e9cd122c9468b17bc7d462557e06b0824f76904abedd47ad1"
   "experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison|pyproject.toml|9439a7580807a26068a51824baa7acc5edbec3562389733532c717787539fdb9"
   "experiments/strand-b1-prescribed|.gitignore|7b33b4247a40b3f4bae84de29fe4439a4f1d390159c410ad36130fec533bc503"
   "experiments/strand-b1-prescribed|README.md|5b466e3676397463c2e469377771c255442969ef6a9135978ff42d2a85861037"

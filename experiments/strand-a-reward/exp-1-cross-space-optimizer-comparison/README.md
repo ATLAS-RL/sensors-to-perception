@@ -18,6 +18,14 @@ This is where the thesis's winner's-curse methodology originates; Thread T
 The DDQN agent, intrinsic-reward stack, and trainer are **not** vendored here. They come from the
 GA substrate as an editable dependency, imported as `from exp0.* import ...`.
 
+## Random Search and the Uniform control
+
+[Random Search](exp1/baselines/random_search.py) draws each normalised gene independently from its configured Gaussian. The [sampler](../exp-0-ga-optimized-reward-weights/exp0/ga/chromosome.py) clips values outside [0, 1] to the nearest endpoint. For example, the [blur end gene](exp1/design_spaces/sensory_schedules.py) has mean zero, so half its draws become exactly zero. The separate [Strand C implementation](../../strand-c-coevo/exp5/baselines/random_search.py) draws uniformly across all 18 normalised coordinates.
+
+**Uniform** evaluates a single fixed candidate. Phase 1 uses decoded weights (1, 1, 1, 1, 0.1) because action entropy is capped at 0.1. Phase 2 fixes all thirteen normalised genes at 0.5.
+
+To recover a Random Search winner, initialise NumPy’s `default_rng` with the seed in `results.json`. Draw in the saved `best_chromosome.gene_configs` order using each gene’s `initial_mean` and `initial_std`. Clip each draw and take the candidate at the first maximum of the one-based fitness history. This reproduces all ten winners in [Phase 1](tmp/phase1-full/random_search/) and all ten in [Phase 2](tmp/phase2/random_search/) to floating-point precision.
+
 ## Canonical result
 
 **Both phases invert after fresh-run reassessment. Search does not beat not searching.**
@@ -90,7 +98,7 @@ by the later methodology paper and an unimplemented PBT stub:
 | Module | Method |
 |---|---|
 | `ga.py` | DEAP: tournament selection, blend crossover, Gaussian mutation |
-| `random_search.py` | Uniform sampling baseline |
+| `random_search.py` | Independent clipped Gaussian draws in both phases |
 | `bayesian_opt.py` | Optuna TPE |
 | `cma_es.py` | pycma |
 | `extrinsic_only.py`, `uniform.py`, `hand_tuned.py` | Fixed-point sanity baselines |

@@ -12,6 +12,10 @@ Craftax-Classic, over a 5-gene reward-weight space. This is the original Strand 
 The genes, with their bounds: `curiosity` [0, 2], `exploration` [0, 1], `skill_completion` [0, 5],
 `death_penalty` [0, 10], `action_entropy` [0, 0.1] — all stored normalised to [0, 1].
 
+## Random Search
+
+The [original plan](PLAN.md) proposed uniform sampling. The frozen [optimizer docstring](exp0/baselines/random_search.py) repeats that description. In the executed code, the [chromosome factory](exp0/ga/chromosome.py) draws independent Gaussian genes and clips them to [0, 1]. The [two-phase comparison](../exp-1-cross-space-optimizer-comparison/README.md#random-search-and-the-uniform-control) used this factory in both spaces.
+
 ## Status: closed substrate
 
 The GA-versus-baselines hypotheses were refuted at Run 014: extrinsic-only wins once the winner's
