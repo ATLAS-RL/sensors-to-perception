@@ -7,7 +7,7 @@ Pixel-Based Reinforcement Learning*.
 
 Does degrading an agent's early sensory input, then sharpening it over training, help? A Double DQN
 on Craftax-Classic runs under biologically inspired sensory curricula, holding reward weights fixed
-at the Strand A values (`curiosity=1.0, exploration=0.5, skill=2.0, death=5.0, entropy=0.05`) so
+at the [Strand A `hand_tuned` values](../../README.md#fixed-rewards-in-b1-to-b3) (`curiosity=1.0, exploration=0.5, skill=2.0, death=5.0, entropy=0.05`) so
 that only the perceptual schedule varies.
 
 The programme also tests two privileged-perception mechanisms: an auxiliary symbolic-prediction

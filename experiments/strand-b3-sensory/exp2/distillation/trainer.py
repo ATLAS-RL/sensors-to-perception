@@ -86,6 +86,7 @@ def _make_env(cfg: DictConfig, seed: int, use_dummy_env: bool, mode: str = "pixe
 
 def _create_composite_reward(cfg: DictConfig, obs_shape, num_actions: int, device: str):
     """Create standard composite reward with fixed weights."""
+    # Teacher and student both use exp-0 FIXED_CONFIGS["hand_tuned"].
     reward_cfg = OmegaConf.to_container(cfg.reward, resolve=True)
     reward_factory = CompositeRewardFactory(
         obs_shape=obs_shape,

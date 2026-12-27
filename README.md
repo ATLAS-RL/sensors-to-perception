@@ -83,6 +83,26 @@ Run the [CPU check](scripts/check_reward_paths.py) from the release root. It use
 uv run --project experiments/strand-c-coevo --locked python -B scripts/check_reward_paths.py
 ```
 
+## Fixed rewards in B.1 to B.3
+
+All five training paths use the [`hand_tuned` control](experiments/strand-a-reward/exp-0-ga-optimized-reward-weights/exp0/baselines/fixed_weights.py), which matches the [`RewardWeights` defaults](experiments/strand-a-reward/exp-0-ga-optimized-reward-weights/exp0/rewards/composite.py). The coefficients are **1 for curiosity, 0.5 for exploration, 2 for skill completion, 5 for the death penalty and 0.05 for action entropy**. The GA attribution in the [original plans](PROVENANCE.md#fixed-reward-provenance) was incorrect.
+
+| Path | Fixed weights | Standardize total | Clip total |
+| --- | --- | --- | --- |
+| [B.1 Craftax](experiments/strand-b1-prescribed/exp3/training/trainer.py) | `hand_tuned` | Yes | ±10 |
+| [B.1 Crafter](experiments/strand-b1-crossenv/exp3/training/trainer.py) | `hand_tuned` | Yes | ±10 |
+| [B.2 soft mask](experiments/strand-b2-emergent/exp4/training/trainer.py) | `hand_tuned` | Yes | ±10 |
+| [B.3 developmental schedule](experiments/strand-b3-sensory/exp2/training/trainer.py) | `hand_tuned` | Yes | ±10 |
+| [B.3 teacher and student](experiments/strand-b3-sensory/exp2/distillation/trainer.py) | `hand_tuned` | Yes | ±10 |
+
+Each study loads its own `configs/reward/intrinsic.yaml`. Curiosity clips normalized inputs to ±5 and returns raw error until its first predictor update. Thereafter it standardizes the error and clips it to ±5 before weighting. The [composite](experiments/strand-b1-prescribed/exp3/rewards/composite.py) adds weighted signals to the environment reward. Running standardization begins on computation 12. Clipping applies from computation 1, after any standardization.
+
+The [CPU check](scripts/check_perception_rewards.py) constructs each reward with the study defaults and checks the two [A.1 fixed controls](experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/tmp/phase1-full). For each of ten labels it averages success at +10,000 and +20,000. A.1 averaged 97.75% for Extrinsic Only and 53.125% for Hand-tuned. Both A.1 controls used unstandardized, unclipped totals. Differences in reward processing, learner settings and sensor inputs prevent using the A.1 gap to estimate an effect in B.
+
+```bash
+uv run --project experiments/strand-a-reward/exp-0-ga-optimized-reward-weights --locked python -B scripts/check_perception_rewards.py
+```
+
 ## Reproduction tiers
 
 **Tier 1 — recompute the B.1 statistics from cached data.** Minutes, no GPU.
@@ -172,9 +192,7 @@ Craftax backend; the analysis layer runs CPU-only.
 This is a curated snapshot assembled from nine study repositories at fixed commits, plus
 the pinned shared-utilities and dispatcher and the release-native analysis adaptations listed in
 [`PROVENANCE.md`](PROVENANCE.md). It includes all surviving raw per-seed records and documents the
-historical campaigns that retained only summary or results-only forms. At this release state the
-tracked payload contains 7,475 files, because several thesis tables are computed by walking those
-trees and a reproducibility claim that cannot be checked is not worth much.
+historical campaigns that retained only summary or results-only forms. Several thesis tables are computed directly from those records.
 
 It excludes post-thesis work, unsubmitted manuscripts, and third-party PDFs.
 

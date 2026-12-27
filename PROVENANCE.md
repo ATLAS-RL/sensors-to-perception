@@ -52,11 +52,11 @@ more than from byte-matching a commit they cannot fetch anyway.
 
 ## Declared patches
 
-Beyond the removals and recovered payload described below, thirty-six exported files were modified
+Beyond the removals and recovered payload described below, forty-one exported files were modified
 after export: eight `pyproject.toml` dependency declarations, nine experiment `README.md` files
 rewritten for external readers, four `.gitignore` files narrowed to admit recovered evidence,
 seven repository locks regenerated after the dependency rewrites, four historical aggregate
-JSON files normalized by removing trailing NUL padding and four Strand C analysis and test files.
+JSON files normalized by removing trailing NUL padding, four Strand C analysis and test files and five B.1 to B.3 trainers with comment-only corrections.
 Strand C’s budget regression test, Strand B.4's release lock and the
 release-native Strand A umbrella README were added rather than exported. The snapshot verifier
 recognises these paths separately and rejects every undeclared difference.
@@ -122,6 +122,12 @@ explain their relationship.
 per-seed results, campaign `run.md` narratives, `PLAN.md` documents, and resolved configurations.
 The four byte-normalized JSON files and release-reconstructed repository locks are the explicit
 exceptions above.
+
+### Fixed reward provenance
+
+The [B.1 plan](experiments/strand-b1-prescribed/PLAN.md#L49), [B.2 plan](experiments/strand-b2-emergent/PLAN.md#L285) and [B.3 scheduling proposal](experiments/strand-b3-sensory/PLAN3.md#L152) retain their original wording. The five implemented paths match the [hand-tuned defaults](README.md#fixed-rewards-in-b1-to-b3). Strand A records a different vector under `ga_evolved`.
+
+The 27 December correction changes only comments in `exp3/training/trainer.py` in both B.1 trees, `exp4/training/trainer.py` in B.2 and `exp2/{training,distillation}/trainer.py` in B.3. The snapshot verifier pins each file and the revised Strand A pilot and B.3 READMEs by digest. Export commits, executable statements, configurations and results are unchanged.
 
 ### Strand C substitution audit
 
@@ -211,7 +217,7 @@ and recomputes all 80 Strand A candidate rows from the now-released source recor
 
 ### Historical documents are frozen
 
-The [B.1 cross-environment correction](experiments/strand-b1-crossenv/README.md#audit-findings) of 26 December 2026 supersedes the Δ-IRIS interpretation in [the June narrative, line 33](experiments/strand-b1-crossenv/runs/2026-06-20_01-40_slice02-crafter-crossenv/run.md#L33). The export remains at `6eabcd2`. Only the curated README changed within this subtree, with its new digest pinned in the snapshot verifier.
+The [B.1 cross-environment correction](experiments/strand-b1-crossenv/README.md#audit-findings) of 26 December 2026 supersedes the Δ-IRIS interpretation in [the June narrative, line 33](experiments/strand-b1-crossenv/runs/2026-06-20_01-40_slice02-crafter-crossenv/run.md#L33). The export remains at `6eabcd2`. That correction affected only the curated README. The later reward annotation is listed separately above.
 
 `runs/*/run.md` and `PLAN.md` files are **contemporaneous records**, left exactly as written. They
 therefore contain things a reader should expect and not mistake for errors in the release:

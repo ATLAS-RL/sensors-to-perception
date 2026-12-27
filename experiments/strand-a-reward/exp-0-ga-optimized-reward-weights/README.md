@@ -25,9 +25,7 @@ superseded this project's plan.
 
 This tree now serves as a **dependency supplier** to the rest of the thesis:
 
-- The fixed reward weights derived here — `curiosity=1.0, exploration=0.5, skill=2.0, death=5.0,
-  entropy=0.05` — are consumed by Strand B.3
-  ([`../../strand-b3-sensory/`](../../strand-b3-sensory/)).
+- The [`hand_tuned` control](exp0/baselines/fixed_weights.py) supplies the [five coefficients used in B.1 to B.3](../../../README.md#fixed-rewards-in-b1-to-b3). The `ga_evolved` entry has different values.
 - Its 5-D `RewardWeightSpace`, DDQN agent, trainer, environment wrappers, and reward stack are
   imported as an editable dependency by the optimiser comparison and by Strand C
   ([`../../strand-c-coevo/`](../../strand-c-coevo/)), via `from exp0.* import ...`.

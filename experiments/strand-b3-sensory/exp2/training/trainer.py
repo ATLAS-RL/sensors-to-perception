@@ -128,7 +128,7 @@ def train_single_run(
 
     agent = DQNAgent(dqn_config)
 
-    # Create composite reward with fixed weights
+    # Fixed at exp-0 FIXED_CONFIGS["hand_tuned"], matching its RewardWeights defaults.
     reward_cfg = OmegaConf.to_container(cfg.reward, resolve=True)
     reward_factory = CompositeRewardFactory(
         obs_shape=obs_shape,
