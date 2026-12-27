@@ -106,6 +106,11 @@ SEED_EVIDENCE = [
 # `min_files` is used when the path is a directory whose contents matter.
 NAMED_ARTIFACTS = [
     (
+        "scripts/check_reward_paths.py",
+        "Strands A and C reward configuration and replay fixture",
+        0,
+    ),
+    (
         "experiments/strand-b1-prescribed/trial9_cohorts.csv",
         "B.1 run-level Trial 9 selection, extension and control records",
         0,

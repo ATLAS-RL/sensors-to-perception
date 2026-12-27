@@ -63,6 +63,26 @@ coverage, lock, and generated-analysis gates.
 Every experiment directory has its own `README.md` with that study's canonical result, audit
 findings, and superseded states.
 
+## Training rewards in Strands A and C
+
+Search and fresh reassessment use the same reward rule. The drivers omit `reward_config`, so the evaluators pass `{}` to the [trainer](experiments/strand-a-reward/exp-0-ga-optimized-reward-weights/exp0/training/trainer.py). Its [reward factory](experiments/strand-a-reward/exp-0-ga-optimized-reward-weights/exp0/rewards/composite.py) sets `normalize_total=False` and `clip_range=None`. Replay receives the environment reward plus the weighted intrinsic signals unchanged, even after the first 11 entries. The sigmoid applied to mean extrinsic return belongs to fitness scoring.
+
+| Path | Effective weights |
+|---|---|
+| [A.1 reward search and reassessment](experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/scripts/) | The five genes or fixed baseline set the weights. Extrinsic Only sets all five to zero. |
+| [A.2 sensory search and reassessment](experiments/strand-a-reward/exp-1-cross-space-optimizer-comparison/exp1/evaluation/sensory.py) | Every schedule uses Extrinsic Only. The 13 genes affect observations. |
+| [C joint search, reassessment and fixed substitutions](experiments/strand-c-coevo/scripts/) | The first five of 18 coordinates set the weights. Extrinsic Only zeros those five. |
+
+The [module factory](experiments/strand-a-reward/exp-0-ga-optimized-reward-weights/exp0/rewards/intrinsic.py) still computes curiosity, count-based exploration, skill completion, death penalty and action entropy at zero weight. Only nonzero weights can affect the sum. Curiosity normalizes and clips its input to ±5. It returns raw prediction error until the first predictor update, then standardizes the error using running moments of buffered losses and clips it to ±5 **before** weighting.
+
+For reproduction, keep both total transformations off. Loading the GA substrate's [reward YAML](experiments/strand-a-reward/exp-0-ga-optimized-reward-weights/configs/reward/intrinsic.yaml) would enable running standardization and ±10 clipping. The separate [Thread T example](experiments/thread-t-reeval/scripts/quick_test.py) explicitly loads [those settings](experiments/thread-t-reeval/configs/reward_intrinsic.yaml). B.1 through B.3 also read their own reward configurations. For a new protocol, record component scaling, `normalization.enabled` and `normalization.clip_range` separately. A supplied clip range applies independently of the enabled flag.
+
+Run the [CPU check](scripts/check_reward_paths.py) from the release root. It uses the released drivers and reward factories with a synthetic environment and a mock agent. At a simulated post-update error of 100, curiosity contributes 5 × 2. With an environment reward of 25, replay receives 35 on the twelfth reward computation, or 25 with zero intrinsic weights. No training or saved results are needed.
+
+```bash
+uv run --project experiments/strand-c-coevo --locked python -B scripts/check_reward_paths.py
+```
+
 ## Reproduction tiers
 
 **Tier 1 — recompute the B.1 statistics from cached data.** Minutes, no GPU.
