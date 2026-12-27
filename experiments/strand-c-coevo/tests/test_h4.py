@@ -49,7 +49,8 @@ def test_saved_phase1_quartiles():
     root = Path(__file__).resolve().parents[1] / "tmp/phase1"
     if not root.is_dir():
         pytest.skip("Historical Phase 1 inputs are in the thesis release")
-    fitness, xs = _collect_phase1_evals(root)
+    fitness, xs, trajectories = _collect_phase1_evals(root)
+    assert trajectories == 40
     assert len(fitness) == 3200
     report = _h4_conditional(fitness, xs)
     balanced = [400] * 4

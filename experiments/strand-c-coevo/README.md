@@ -62,6 +62,8 @@ trajectories, not the 3,200 adaptively chosen rows, are the independent experime
 is withdrawn because its registered selected-configuration usage analysis was not executed; the
 Phase-3 one-axis substitution study does not estimate that hypothesis.
 
+The report counts each contributing method and run label as one optimizer trajectory. Shuffling sensory labels across rows destroys the sensory main effect as well as any interaction and ignores dependence within trajectories. Only the separate simulation shuffles labels on synthetic outcomes. Disregard the row tests, power estimates and C-H3/C-H4 verdicts in the original `tmp/phase3-analysis/` archive. The separate Phase 3 substitutions have their own controls.
+
 ## Superseded / withdrawn
 
 The historical paired Wilcoxon comparison reported Extrinsic minus GA = +0.042 with *p* = 0.014
@@ -154,7 +156,8 @@ uv run python scripts/run_campaign.py --budget 150 --training-episodes 100 \
     --eval-episodes 80 --max-steps 500 --device cuda
 uv run python scripts/reevaluate.py --results-dir tmp/phase1 --seed-offsets 10000,20000
 uv run python scripts/run_phase3_factorial.py
-uv run python scripts/analyze_phase{1,3}.py
+uv run python scripts/analyze_phase1.py
+uv run python scripts/analyze_phase3.py
 ```
 
 There is no current canonical Phase-2 analyser; Phase 2 folds into the Phase-1 outputs. The retained

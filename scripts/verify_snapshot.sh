@@ -64,11 +64,11 @@ EXPECTED_MODIFIED_PATHS=(
   "experiments/strand-b4-cfs|README.md|5f42eaa8f4412c30649dc92c320f0c8bdb5b1e5f47e3b85ea6597e8eb7258e44"
   "experiments/strand-b4-cfs|pyproject.toml|364cb4e39487ad490bde923a2b7b9ed4bd426c5bc4273f5c675a3ac273cafa87"
   "experiments/strand-c-coevo|.gitignore|b13dc3a7c5b949afa6dc2c4bcdd0f894f1a5bdd109bfb2ea9b6217ae33c4ace5"
-  "experiments/strand-c-coevo|README.md|8ec438f0c752e69218113cea1c054a0b8b52c0dc38266de68c6a7f1e16a9777f"
-  "experiments/strand-c-coevo|scripts/analyze_phase3.py|b8040e5cc32785b8640397909cb27e4b6ff685dbd1bcef6a8676cfda2a80afd5"
-  "experiments/strand-c-coevo|scripts/analyze_h3_power.py|fa37ad1f0a119f1a34b596e0477c87fa36e239d32f4c6e6e0c99290065e852fb"
-  "experiments/strand-c-coevo|exp5/analysis/interaction_analysis.py|25c18c4478b712338d0d7764f0caa196fc20649ede9407cbcecfc8106f832b24"
-  "experiments/strand-c-coevo|tests/test_interaction_analysis.py|fda227a073ff408b857ef3f5fcb395ced9b3b79e438f73f204c89da496d51c87"
+  "experiments/strand-c-coevo|README.md|27c631bf74c10422324fb9ccbeb34f2ff6f1d4efe79f51969aeadc822f00b4c3"
+  "experiments/strand-c-coevo|scripts/analyze_phase3.py|69977775652c3fe6f083587988d8fe9eb34545379a5756db15805343ddf342a3"
+  "experiments/strand-c-coevo|scripts/analyze_h3_power.py|28163a5260fae60c5aea9f82d979842acee29fca18083930c80d9a485b2e8dbe"
+  "experiments/strand-c-coevo|exp5/analysis/interaction_analysis.py|7183befe1daeb9d1b8c197622334d47deeed89b61f0700ff65c18456f6df4730"
+  "experiments/strand-c-coevo|tests/test_interaction_analysis.py|771e863d1b24894af8ff16fada4a4d6430a60e9e8a27bdeb097982586f5e5a39"
   "experiments/strand-c-coevo|pyproject.toml|9572bc21960e1e0739ab1ef8a5ee92878753a886151f2deebafc2454fa9e6173"
   "experiments/thread-t-reeval|README.md|7b137bf7c81bc5860337604a2e98a7805dbbf190c753f14f5eb46efd9bc2d81c"
   "experiments/strand-a-reward/exp-0-ga-optimized-reward-weights|uv.lock|c985831d538c3c88860f4031d15b8d853c8a1b7ee7b3cab00b5219f6eb0df0d4"
@@ -86,7 +86,7 @@ EXPECTED_MODIFIED_PATHS=(
 
 # Exact release-added files are approved by path and digest, like modified files.
 EXPECTED_ADDED_FILE_PATHS=(
-  "experiments/strand-c-coevo|tests/test_h4.py|9ac19fa7883ffbd667fd817486f80f6e985160778aa6ca79fd42cdb851153f0c"
+  "experiments/strand-c-coevo|tests/test_h4.py|d7cc906631af996bf12223acb2cb5034cac8c93476ac713d393fde7e30377030"
   "experiments/strand-c-coevo|tests/test_phase3_factorial.py|1f093718b85e37c211fc7bbec475262a988eb027a89c778d4cd9e3ceb4dc7591"
   "experiments/strand-b4-cfs|uv.lock|29314c25d4a1433e481a32d8402398ab7b2b47c4a8c284c391b546762c1249ae"
 )

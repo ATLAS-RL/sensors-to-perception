@@ -24,7 +24,6 @@ from typing import List, Tuple
 import numpy as np
 
 from exp5.analysis.interaction_analysis import (
-    permutation_p_interaction,
     summarize_x_halves,
     two_way_anova,
 )
@@ -49,6 +48,45 @@ def _bin_quantile(x: np.ndarray, n_bins: int) -> np.ndarray:
         return np.zeros_like(x, dtype=int)
     qs = np.quantile(x, np.linspace(0, 1, n_bins + 1))
     return np.clip(np.digitize(x, qs[1:-1], right=False), 0, n_bins - 1)
+
+
+def _simulated_shuffle_p(
+    fitnesses: np.ndarray,
+    reward_summary: np.ndarray,
+    sensory_summary: np.ndarray,
+    bins_reward: int = 4,
+    bins_sensory: int = 4,
+    n_permutations: int = 2000,
+    seed: int = 0,
+) -> float:
+    """Shuffle simulated outcomes' sensory labels only.
+
+    Applied to observed rows this would erase the sensory main effect as well
+    as any interaction and ignore dependence within optimizer trajectories.
+
+    Randomly reshuffles the sensory-bin assignment while holding reward bins
+    fixed, and counts the fraction of permuted samples whose interaction SS
+    exceeds the observed interaction SS.
+    """
+    rng = np.random.default_rng(seed)
+    fitnesses = np.asarray(fitnesses, dtype=float)
+    reward_summary = np.asarray(reward_summary, dtype=float)
+    sensory_summary = np.asarray(sensory_summary, dtype=float)
+    obs = two_way_anova(fitnesses, reward_summary, sensory_summary, bins_reward, bins_sensory)
+
+    count = 0
+    for _ in range(n_permutations):
+        perm = rng.permutation(len(sensory_summary))
+        r = two_way_anova(
+            fitnesses,
+            reward_summary,
+            sensory_summary[perm],
+            bins_reward,
+            bins_sensory,
+        )
+        if r.ss_interaction >= obs.ss_interaction:
+            count += 1
+    return (count + 1) / (n_permutations + 1)
 
 
 def simulate_under_h1(
@@ -137,7 +175,7 @@ def main() -> int:
                 args.bins_sensory,
                 rng,
             )
-            p = permutation_p_interaction(
+            p = _simulated_shuffle_p(
                 y,
                 r_sum,
                 s_sum,

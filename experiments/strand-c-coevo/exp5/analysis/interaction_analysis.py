@@ -134,42 +134,6 @@ def two_way_anova(
     )
 
 
-def permutation_p_interaction(
-    fitnesses: np.ndarray,
-    reward_summary: np.ndarray,
-    sensory_summary: np.ndarray,
-    bins_reward: int = 4,
-    bins_sensory: int = 4,
-    n_permutations: int = 2000,
-    seed: int = 0,
-) -> float:
-    """Row shuffle for simulations only. Adaptive Phase 1 rows are not exchangeable.
-
-    Randomly reshuffles the sensory-bin assignment while holding reward bins
-    fixed, and counts the fraction of permuted samples whose interaction SS
-    exceeds the observed interaction SS.
-    """
-    rng = np.random.default_rng(seed)
-    fitnesses = np.asarray(fitnesses, dtype=float)
-    reward_summary = np.asarray(reward_summary, dtype=float)
-    sensory_summary = np.asarray(sensory_summary, dtype=float)
-    obs = two_way_anova(fitnesses, reward_summary, sensory_summary, bins_reward, bins_sensory)
-
-    count = 0
-    for _ in range(n_permutations):
-        perm = rng.permutation(len(sensory_summary))
-        r = two_way_anova(
-            fitnesses,
-            reward_summary,
-            sensory_summary[perm],
-            bins_reward,
-            bins_sensory,
-        )
-        if r.ss_interaction >= obs.ss_interaction:
-            count += 1
-    return (count + 1) / (n_permutations + 1)
-
-
 def conditional_reward_contrast(
     fitnesses: np.ndarray,
     reward_summary: np.ndarray,

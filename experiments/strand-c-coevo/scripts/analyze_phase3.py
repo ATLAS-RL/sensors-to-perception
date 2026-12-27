@@ -1,22 +1,9 @@
-"""Phase 3 analysis: factorial slice + 2-way ANOVA on Phase 1 evals.
+"""Describe Phase 1 search histories separately from Phase 3 one-axis substitutions.
 
-Consumes:
-  tmp/phase3-factorial/*/seed_*/results.json   — factorial cells (run_fixed_x outputs)
-  tmp/phase1/*/seed_*/results.json             — Phase 1 evaluations (for ANOVA)
-
-Produces:
-  <out>/factorial_summary.json   — per-variant mean / std / 95% CI / Hedges' g vs self
-  <out>/anova.json               — descriptive nested fits on both Phase 1 sensory axes
-  <out>/h4_conditional.json      — Q4 minus Q1 fitness by axis, grouping and sensory half
-  <out>/phase3_figs/fig2_decoded_top5.png
-  <out>/phase3_figs/fig3_interaction.png
-  <out>/analysis.md              — descriptive projections and factorial audit
-
-Usage:
-    uv run python scripts/analyze_phase3.py \
-        --phase1-dir tmp/phase1 \
-        --phase3-dir tmp/phase3-factorial \
-        --out tmp/phase3-audit
+The default output directory is tmp/phase3-audit. The search summaries
+(anova.json, h4_conditional.json and fig3_interaction) describe clustered rows.
+Only factorial_summary.json uses bootstrap intervals, within substitution cells.
+Use --factorial-only to omit the search histories.
 """
 
 from __future__ import annotations
@@ -159,8 +146,9 @@ def _factorial_summary(factorial: Dict[str, Dict]) -> Dict[str, Dict]:
 # ---------------------------------------------------------------------------
 
 
-def _collect_phase1_evals(phase1_dir: Path) -> Tuple[np.ndarray, np.ndarray]:
-    """Returns (fitnesses[n], x[n, 18]) across all Phase 1 search-optimizer history."""
+def _collect_phase1_evals(phase1_dir: Path) -> Tuple[np.ndarray, np.ndarray, int]:
+    """Count each contributing method and seed history once."""
+    trajectories = set()
     xs, fs = [], []
     for rj in sorted(phase1_dir.glob("*/seed_*/results.json")):
         d = json.loads(rj.read_text())
@@ -168,9 +156,10 @@ def _collect_phase1_evals(phase1_dir: Path) -> Tuple[np.ndarray, np.ndarray]:
             continue
         for rec in d.get("history", []):
             if "x" in rec and len(rec["x"]) == 18:
+                trajectories.add((d["method"], d["seed"]))
                 xs.append(rec["x"])
                 fs.append(rec["fitness"])
-    return np.asarray(fs, dtype=float), np.asarray(xs, dtype=float)
+    return np.asarray(fs, dtype=float), np.asarray(xs, dtype=float), len(trajectories)
 
 
 def _anova_on_phase1(fitnesses: np.ndarray, xs: np.ndarray) -> dict:
@@ -190,7 +179,7 @@ def _interaction_report(result: dict) -> List[str]:
     if not result:
         return ["No Phase 1 evaluations.", ""]
     lines = [
-        f"{result['n_obs']} evaluations. {result['scope']} C-H3 remains unresolved.",
+        "C-H3 remains unresolved.",
         f"{result['estimand']}. {result['denominator']} = {result['ss_total']:.8f}.",
         "Counts run from low to high quartiles, with reward in rows and sensory score in columns.",
         "",
@@ -204,7 +193,7 @@ def _interaction_report(result: dict) -> List[str]:
         ("Post hoc corrected richness", result),
     ]:
         lines += [
-            f"### {name}",
+            f"#### {name}",
             "",
             f"- Cell counts {grid['cell_counts']}",
             f"- Additive and occupied-cell ranks {grid['rank_additive']} and {grid['rank_cell']} "
@@ -216,6 +205,25 @@ def _interaction_report(result: dict) -> List[str]:
             "",
         ]
     return lines
+
+
+def _search_summaries(
+    fitnesses: np.ndarray, xs: np.ndarray, n_trajectories: int
+) -> tuple[dict, dict]:
+    scope = {
+        "analysis": "descriptive",
+        "phase": 1,
+        "row": "candidate evaluation",
+        "n_obs": len(fitnesses),
+        "experimental_unit": "optimizer trajectory",
+        "n_trajectories": n_trajectories,
+    }
+    if not len(fitnesses):
+        return scope, scope
+
+    anova = {**scope, **_anova_on_phase1(fitnesses, xs)}
+    conditional = {**scope, **_h4_conditional(fitnesses, xs)}
+    return anova, conditional
 
 
 def _h4_conditional(fitnesses: np.ndarray, xs: np.ndarray) -> dict:
@@ -247,9 +255,9 @@ def _h4_report(results: dict) -> list[str]:
         return f"{value:+.3f}" if value is not None else "unestimated"
 
     lines = [
-        "## H4 conditional magnitude",
+        "### C-H4 · Conditional magnitude",
         "",
-        "Descriptive Phase 1 rows clustered within optimiser runs. H4 remains unresolved.",
+        "Descriptive Phase 1 rows clustered within optimiser runs. C-H4 remains unresolved.",
         "Full and impoverished denote the upper and lower sensory halves.",
         "The original analysis used global cutoffs. The thesis specifies within-regime cutoffs.",
         "Hedges’ g compares fitness in Q4 minus Q1 of mean reward weight.",
@@ -274,7 +282,9 @@ def _h4_report(results: dict) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-def _interaction_plot(fitnesses: np.ndarray, xs: np.ndarray, out_path: Path) -> None:
+def _interaction_plot(
+    fitnesses: np.ndarray, xs: np.ndarray, trajectories: int, out_path: Path
+) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
@@ -292,77 +302,51 @@ def _interaction_plot(fitnesses: np.ndarray, xs: np.ndarray, out_path: Path) -> 
 
     fig, ax = plt.subplots(figsize=column(0.7))
     for s_label, s_idx, color in [
-        ("lower richness", 0, THESIS_COLORS["red"]),
-        ("higher richness", 1, THESIS_COLORS["blue"]),
+        ("Lower richness", 0, THESIS_COLORS["red"]),
+        ("Higher richness", 1, THESIS_COLORS["blue"]),
     ]:
         means = []
-        xs_bins = []
         for r_i in range(4):
             mask = (r_bin == r_i) & (s_bin == s_idx)
-            if mask.any():
-                means.append(float(np.mean(fitnesses[mask])))
-                xs_bins.append(r_i + 1)
-        ax.plot(
-            xs_bins,
-            means,
-            marker="o",
-            color=color,
-            label=s_label,
-        )
-    ax.set_xticks([1, 2, 3, 4])
-    ax.set_xlabel("Global reward-weight quartile (low → high)")
+            means.append(fitnesses[mask].mean() if mask.any() else np.nan)
+        ax.plot(range(1, 5), means, marker="o", color=color, label=s_label)
+    ax.set_xticks(range(1, 5))
+    ax.set_xlabel("Global reward-weight quartile")
     ax.set_ylabel("Mean fitness")
-    ax.set_title("Phase 1 fitness by corrected richness")
+    ax.set_title(
+        "Phase 1 · Means by corrected richness\n"
+        f"{len(fitnesses):,} rows in {trajectories} optimizer trajectories"
+    )
     ax.legend()
     fig.tight_layout()
     save_figure(fig, Path(out_path).with_suffix(""))
 
 
-def _decoded_top5_plot(factorial: Dict[str, Dict], out_path: Path) -> None:
-    """For each top config, plot decoded schedule trajectories (blur, res, fov, color vs progress)."""
-    import matplotlib
+def _search_report(anova: dict, conditional: dict) -> List[str]:
+    lines = ["## Phase 1 search histories (descriptive only)", ""]
+    if not anova["n_obs"]:
+        return lines + ["No eligible search rows.", ""]
 
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from atlas_commons import apply_thesis_style, save_figure, wide
-
-    apply_thesis_style()
-
-    # Pull "self" sensor variant per config — those carry the top config's original schedule.
-    selfs = [
-        (v["config_idx"], v)
-        for v in factorial.values()
-        if v["variant_axis"] == "sensor" and v["variant_name"] == "self"
+    lines += [
+        f"{anova['n_obs']:,} candidate evaluations from {anova['n_trajectories']} optimizer trajectories. "
+        "The experimental unit is the optimizer trajectory. Adaptive proposals depend on "
+        "earlier outcomes, so rows within a trajectory cannot serve as independent replicates.",
+        "",
+        "### C-H3 · Reward × sensory interaction",
+        "",
+        *_interaction_report(anova),
+        *_h4_report(conditional),
     ]
-    selfs.sort(key=lambda x: x[0])
-
-    if not selfs:
-        return
-
-    fig, axes = plt.subplots(2, 2, figsize=wide(0.7), sharex=True)
-    for cfg_idx, entry in selfs:
-        # See file history for the placeholder TODO note.
-        pass
-    for ax in axes.flat:
-        ax.set_xlabel("training progress")
-    axes[0, 0].set_title("blur_sigma")
-    axes[0, 1].set_title("resolution")
-    axes[1, 0].set_title("fov")
-    axes[1, 1].set_title("color_alpha")
-    fig.suptitle("Top-5 decoded sensory schedules (placeholder — TODO)")
-    fig.tight_layout()
-    save_figure(fig, Path(out_path).with_suffix(""))
-    plt.close(fig)
-
-
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
+    return lines
 
 
 def _factorial_report(factorial: dict, budget: dict, seeds: tuple) -> List[str]:
-    lines = ["## Phase 3 factorial variant effects (Hedges' g vs self-control)", ""]
-    lines += [
+    lines = [
+        "## Phase 3 one-axis substitutions",
+        "",
+        "These separate runs change one component of a selected configuration at a time. "
+        "Each axis has its own self-control. Effects are descriptive.",
+        "",
         f"Required budget (train/eval/step cap): {budget['training_episodes']}/"
         f"{budget['eval_episodes']}/{budget['max_steps']}. Expected labels: {seeds}.",
         "Incomplete means are sensitivities only. Both cells must be complete to report g.",
@@ -426,45 +410,24 @@ def main() -> int:
         (args.out / "analysis.md").write_text("\n".join(lines) + "\n")
         return 0
 
-    # Phase 1 ANOVA.
-    (args.out / "phase3_figs").mkdir(parents=True, exist_ok=True)
-    anova_out: dict = {}
-    h4_out: dict = {}
-    if args.phase1_dir.exists():
-        fs, xs = _collect_phase1_evals(args.phase1_dir)
-        if len(fs) > 0:
-            anova_out = _anova_on_phase1(fs, xs)
-            h4_out = _h4_conditional(fs, xs)
-            try:
-                _interaction_plot(fs, xs, args.out / "phase3_figs" / "fig3_interaction.png")
-            except Exception as e:
-                (args.out / "phase3_figs" / "fig3_error.txt").write_text(str(e))
-    (args.out / "anova.json").write_text(json.dumps(anova_out, indent=2, allow_nan=False))
-    (args.out / "h4_conditional.json").write_text(json.dumps(h4_out, indent=2, allow_nan=False))
+    fs, xs, trajectories = _collect_phase1_evals(args.phase1_dir)
+    anova, conditional = _search_summaries(fs, xs, trajectories)
+    (args.out / "anova.json").write_text(json.dumps(anova, indent=2, allow_nan=False))
+    (args.out / "h4_conditional.json").write_text(
+        json.dumps(conditional, indent=2, allow_nan=False)
+    )
+    if len(fs):
+        _interaction_plot(fs, xs, trajectories, args.out / "phase3_figs" / "fig3_interaction.png")
 
-    # Top-5 decoded schedule fig (placeholder for now).
-    try:
-        _decoded_top5_plot(factorial, args.out / "phase3_figs" / "fig2_decoded_top5.png")
-    except Exception as e:
-        (args.out / "phase3_figs" / "fig2_error.txt").write_text(str(e))
-
-    # ------ analysis.md ------
     lines = [
-        "# Phase 3 Mechanism Analysis",
+        "# Joint search and substitution study",
         "",
-        f"Phase 1 dir: `{args.phase1_dir}`",
-        f"Phase 3 dir: `{args.phase3_dir}`",
+        f"Phase 1 directory `{args.phase1_dir}`",
         "",
-        "## H3 — Reward × sensory interaction",
+        f"Phase 3 directory `{args.phase3_dir}`",
         "",
+        *_search_report(anova, conditional),
     ]
-    lines += _interaction_report(anova_out)
-
-    if h4_out:
-        lines += _h4_report(h4_out)
-    else:
-        lines += ["## H4 conditional magnitude", "", "(No Phase 1 evals yet.)", ""]
-
     if factorial:
         lines += _factorial_report(factorial, budget, seeds)
 

@@ -135,6 +135,8 @@ The [interaction diagnostics](experiments/strand-c-coevo/README.md#interaction-d
 
 The [C-H4 audit](experiments/strand-c-coevo/README.md#c-h4-reward-quartiles) reconstructs global and within-regime quartiles from the same Phase 1 records on both sensory axes. The patch from `fb4ad9c` updates the digest pins for `exp5/analysis/interaction_analysis.py`, `scripts/analyze_phase3.py`, `tests/test_interaction_analysis.py`, README and new `tests/test_h4.py`. The historical report under `tmp/phase3-analysis/` remains unchanged.
 
+The follow-up in `a479cd4` counts the contributing trajectories in both search summaries and the plot, separates the substitution study and confines the row shuffle to synthetic outcomes in the simulation script. The verifier pins the updated analysis files and tests listed above, including the additive example and the 40-trajectory check.
+
 ## Recovered payload
 
 A `git archive` export carries only files the source repository **tracked**. Four trees that the

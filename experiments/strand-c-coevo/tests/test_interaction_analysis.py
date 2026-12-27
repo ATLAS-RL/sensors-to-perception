@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import json
+import sys
+
 import numpy as np
 import pytest
 
 from exp5.analysis.interaction_analysis import (
     conditional_hedges_g,
-    permutation_p_interaction,
     summarize_x_halves,
     two_way_anova,
 )
+from scripts import analyze_phase3
+from scripts.analyze_h3_power import _simulated_shuffle_p
 from scripts.analyze_phase3 import _anova_on_phase1, _interaction_report
 
 
@@ -125,12 +129,51 @@ def test_conditional_hedges_g_sign():
     assert g_poor > 0, "same under impoverished sensors"
 
 
-def test_permutation_p_interaction_returns_valid_probability():
+def test_simulated_shuffle_returns_valid_probability():
     """Check the simulation helper only. Adaptive trajectories are not exchangeable rows."""
     rng = np.random.default_rng(3)
     n = 200
     r = rng.random(n)
     s = rng.random(n)
     f = r + s + 0.1 * rng.standard_normal(n)
-    p = permutation_p_interaction(f, r, s, bins_reward=3, bins_sensory=3, n_permutations=50, seed=0)
+    p = _simulated_shuffle_p(f, r, s, bins_reward=3, bins_sensory=3, n_permutations=50, seed=0)
     assert 0.0 < p <= 1.0
+
+
+def test_additive_search_report_is_descriptive(tmp_path, monkeypatch):
+    # Strong additive main effects on a balanced grid, repeated within trajectories.
+    history = []
+    for r in (0.1, 0.3, 0.6, 0.9):
+        for s in (0.1, 0.3, 0.6, 0.9):
+            x = [r] * 5 + [1 - s] * 2 + [s] * 11
+            history.append({"x": x, "fitness": 0.6 * r + 0.4 * s})
+    for method in ("ga", "random_search", "uniform"):
+        path = tmp_path / "tmp" / "phase1" / method / "seed_0042" / "results.json"
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps({"method": method, "seed": 42, "history": history * 4}))
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["analysis"])
+    # No substitution records here, so even the plot must never resample rows.
+    monkeypatch.setattr(analyze_phase3, "_bootstrap_ci", lambda *a, **kw: pytest.fail("row CI"))
+    assert analyze_phase3.main() == 0
+    out = tmp_path / "tmp" / "phase3-audit"
+    anova = json.loads((out / "anova.json").read_text())
+    conditional = json.loads((out / "h4_conditional.json").read_text())
+    for summary in (anova, conditional):
+        assert summary["analysis"] == "descriptive"
+        assert summary["experimental_unit"] == "optimizer trajectory"
+        assert summary["n_obs"] == 128 and summary["n_trajectories"] == 2
+        assert not any(k.startswith(("f_", "p_", "ci_")) for k in summary)
+        assert (
+            not {"permutation_p_interaction", "h4_supported", "power", "verdict"} & summary.keys()
+        )
+    assert anova["eta_sq_reward"] > 0.2 and anova["eta_sq_sensory"] > 0.2
+    assert anova["eta_sq_interaction"] == pytest.approx(0, abs=1e-12)
+    assert conditional["axes"]["post_hoc_corrected"]["global"]["full"]["g"] > 0
+    report = (out / "analysis.md").read_text()
+    assert "128 candidate evaluations from 2 optimizer trajectories" in report
+    assert "C-H3 remains unresolved" in report and "C-H4 remains unresolved" in report
+    for token in ("verdict", "supported", "permutation", "threshold", "power"):
+        assert token not in report.lower()
+    assert (out / "phase3_figs" / "fig3_interaction.png").is_file()
